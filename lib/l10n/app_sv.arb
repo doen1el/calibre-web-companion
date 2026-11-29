@@ -628,5 +628,32 @@
     "readerCacheLimit": "Lagringsgräns",
     "readerCacheUsage": "Används just nu: {size}",
     "readerCacheClear": "Rensa",
-    "opdsReadOnlyHint": "Med OPDS kan du bläddra bland, hämta och läsa böcker. För att redigera metadata, hyllor och lässtatus behöver du logga in direkt. För Calibre-Web eller dess grenar använder du fliken ”Calibre Web”."
+    "opdsReadOnlyHint": "Med OPDS kan du bläddra bland, hämta och läsa böcker. För att redigera metadata, hyllor och lässtatus behöver du logga in direkt. För Calibre-Web eller dess grenar använder du fliken ”Calibre Web”.",
+    "downloadFileName": "Filnamn",
+    "useServerFileName": "Använd serverns filnamn",
+    "useServerFileNameDescription": "Namnge nedladdningar på exakt samma sätt som servern gör (krävs för synkronisering i KOReader). Mappar följer fortfarande nedladdningsschemat.",
+    "asciiFileName": "Ersätt specialtecken",
+    "asciiFileNameDescription": "ä → a, ß → ss, é → e, som servrar som sparar filer utan specialtecken",
+    "showBookDetailsOnCovers": "Visa titel & författare",
+    "readerContents": "Innehåll",
+    "readerBookmarks": "Bokmärken",
+    "readerNoBookmarks": "Inga bokmärken än. Tryck på bokmärkesikonen medan du läser för att spara en sida.",
+    "readerAddBookmark": "Lägg till bokmärke",
+    "readerRemoveBookmark": "Ta bort bokmärke",
+    "readerBookmarkAdded": "Bokmärke tillagt",
+    "readerBookmarkRemoved": "Bokmärke borttaget",
+    "readerBookmarkPage": "Sida {page}",
+    "@readerBookmarkPage": {
+        "placeholders": {
+            "page": {
+                "type": "int"
+            }
+        }
+    },
+    "metadataSourceIssues": "Vissa källor kunde inte sökas igenom",
+    "metadataStatusRateLimited": "Hastighetsbegränsad",
+    "metadataStatusBlocked": "Blockerad av källa",
+    "metadataStatusMissingKey": "API nyckel saknas",
+    "metadataStatusError": "Fel",
+    "unsupportedUploadFormat": "Filtyp som inte stöds. Tillåtna: {formats}"
 }
