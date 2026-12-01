@@ -1,0 +1,11 @@
+Új funkció: A beépített olvasó mostantól PDF- és CBZ-formátumú könyveket is megnyit
+Új funkció: Az olvasóban megnyitott könyvek az eszközön maradnak, így offline is használhatók
+Új funkció: A könyvek elolvasottként kerülnek megjelölésre, ha a beépített olvasóban végigolvasod őket
+Új funkció: A letöltött könyvek eltávolíthatók az eszközről az offline könyvtárból
+Új funkció: Áttekintheted az általános OPDS-katalógusokat mappák, lapozás és keresési javaslatok segítségével
+Javítás: A jelszóval védett OPDS-hírcsatornák mostantól megkérik a bejelentkezési adatokat
+Javítás: A nagy méretű könyvek helyi tárhelyre mentése már nem „memóriahiány” hibaüzenettel végződik
+Javítás: A könyvek cím szerinti rendezésekor a Calibre-Web Automated már nem jeleníti meg a „Nincs könyv” üzenetet
+Javítás: A keresési javaslatok most már tartalmazzák az egyező könyvcímeket is
+Javítás: A WebDAV-szinkronizálás most már csatlakozik az OpenCloud-kiszolgálókhoz
+Javítás: A könyvespolcról megnyitott könyvek letöltése és megjelölése ismét működik

@@ -1,0 +1,1 @@
+Javítás: Az „E-olvasóra küldés” funkció mostantól a BookDrop (bookdrop.cc) szolgáltatást használja, amely a megszűnt send2ereader szolgáltatás utódja; a send.djazz.se-n mentett beállítások automatikusan átállnak
