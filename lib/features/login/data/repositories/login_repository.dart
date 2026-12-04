@@ -149,6 +149,10 @@ class LoginRepository {
     return dataSource.getSavedAccounts();
   }
 
+  Future<void> renameAccount(LoginCredentials credentials, String name) {
+    return dataSource.renameAccount(credentials, name);
+  }
+
   Future<void> removeAccount(LoginCredentials credentials) async {
     return dataSource.removeAccount(credentials);
   }

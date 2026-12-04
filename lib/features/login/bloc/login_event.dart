@@ -108,6 +108,14 @@ class SwitchAccount extends LoginEvent {
   List<Object?> get props => [credentials];
 }
 
+class RenameAccount extends LoginEvent {
+  final LoginCredentials credentials;
+  final String name;
+  const RenameAccount(this.credentials, this.name);
+  @override
+  List<Object?> get props => [credentials, name];
+}
+
 class DeleteAccount extends LoginEvent {
   final LoginCredentials credentials;
   const DeleteAccount(this.credentials);

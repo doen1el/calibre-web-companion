@@ -25,6 +25,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     on<LoadStoredCredentials>(_onLoadStoredCredentials);
     on<LoadSavedAccounts>(_onLoadSavedAccounts);
     on<SwitchAccount>(_onSwitchAccount);
+    on<RenameAccount>(_onRenameAccount);
     on<DeleteAccount>(_onDeleteAccount);
   }
 
@@ -362,6 +363,15 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     );
 
     add(const SubmitLogin());
+  }
+
+  Future<void> _onRenameAccount(
+    RenameAccount event,
+    Emitter<LoginState> emit,
+  ) async {
+    await loginRepository.renameAccount(event.credentials, event.name);
+    final accounts = await loginRepository.getSavedAccounts();
+    emit(state.copyWith(savedAccounts: accounts));
   }
 
   Future<void> _onDeleteAccount(
