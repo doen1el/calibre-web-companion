@@ -25,7 +25,13 @@ enum LoginStatus { initial, loading, success, failure, redirect }
 
 enum LoginLoadingType { initial, standard, sso }
 
-enum LoginErrorType { none, invalidCredentials, unreachable, generic }
+enum LoginErrorType {
+  none,
+  invalidCredentials,
+  unreachable,
+  plainHttpOnly,
+  generic,
+}
 
 enum EndpointStatus { idle, checking, reachable, authRequired, unreachable }
 

@@ -645,5 +645,13 @@
                 "type": "int"
             }
         }
-    }
+    },
+    "showBookDetailsOnCovers": "Cím és szerző megjelenítése",
+    "readerGeneral": "Olvasás",
+    "autoMarkAsReadDescription": "Amint elolvasta a könyvet a beépített olvasóban, a szerver olvasottként jelöli meg a könyvet.",
+    "readerCacheClear": "Törlés",
+    "unsupportedUploadFormat": "Nem támogatott fájltípus. Megengedett: {formats}",
+    "downloadPathTemplate": "Útvonal-sablon",
+    "readerContents": "Tartalom",
+    "metadataStatusBlocked": "A forrás blokkolta"
 }

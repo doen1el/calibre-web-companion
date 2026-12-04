@@ -1,3 +1,4 @@
+import 'package:calibre_web_companion/core/utils/app_locale.dart';
 import 'package:calibre_web_companion/core/utils/book_drop.dart';
 import 'package:calibre_web_companion/features/settings/data/models/download_path_template.dart';
 import 'package:calibre_web_companion/features/settings/data/models/download_schema.dart';
@@ -80,7 +81,7 @@ class SettingsState extends Equatable {
     this.errorMessage,
     this.appVersion,
     this.buildNumber,
-    this.languageCode = 'en',
+    this.languageCode = systemLanguageCode,
     this.showReadNowButton = false,
     this.showSendToEReaderButton = true,
     this.storeReadNowAndSendToEReaderOnDevice = false,

@@ -40,6 +40,8 @@ android {
         applicationId = "de.doen1el.calibreWebCompanion"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
+        // iOS appends the same "3" to its build number (Info.plist,
+        // CURRENT_PROJECT_VERSION) so both stores show one number.
         versionCode = flutter.versionCode * 10 + 3
         versionName = flutter.versionName
 

@@ -1,0 +1,4 @@
+New: Give your servers a name in the account switcher (Me → account icon → pencil) instead of seeing only their web address
+Fix: The app follows the device language until you pick one (iOS always started in English)
+Fix: WebDAV progress sync keeps the newest reading when two devices were offline and uploads progress saved offline later
+Fix: Logging in with https:// to a server that only speaks http:// shows a clear hint instead of loading endlessly

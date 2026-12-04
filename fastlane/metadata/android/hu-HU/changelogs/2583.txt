@@ -1,0 +1,2 @@
+Javítás: A polc-widget mostantól egy polc vagy mágikus polc összes könyvét (valamint az összes letöltött könyvet) megjeleníti, ahelyett, hogy 40 darab után leállna (#233)
+Új: A rácsos nézetekben el lehet rejteni a címet és a szerzőt, így csak a borítók jelennek meg (Nézet menü → „Cím és szerző megjelenítése”) (#234)

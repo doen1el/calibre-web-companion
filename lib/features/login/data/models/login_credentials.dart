@@ -5,13 +5,18 @@ class LoginCredentials extends Equatable {
   final String password;
   final String baseUrl;
   final String? serverType;
+  // Optional label for the account switcher, shown instead of the address.
+  final String? name;
 
   const LoginCredentials({
     required this.username,
     required this.password,
     required this.baseUrl,
     this.serverType,
+    this.name,
   });
+
+  bool get hasName => name != null && name!.trim().isNotEmpty;
 
   Map<String, String> toFormData() {
     return {'username': username, 'password': password};
@@ -23,6 +28,7 @@ class LoginCredentials extends Equatable {
       'password': password,
       'baseUrl': baseUrl,
       'serverType': serverType,
+      if (hasName) 'name': name!.trim(),
     };
   }
 
@@ -32,9 +38,10 @@ class LoginCredentials extends Equatable {
       password: json['password'] ?? '',
       baseUrl: json['baseUrl'] ?? '',
       serverType: json['serverType'],
+      name: json['name'] as String?,
     );
   }
 
   @override
-  List<Object?> get props => [username, password, baseUrl, serverType];
+  List<Object?> get props => [username, password, baseUrl, serverType, name];
 }

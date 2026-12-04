@@ -8,6 +8,7 @@ import 'package:calibre_web_companion/features/homepage/presentation/pages/home_
 import 'package:calibre_web_companion/features/login/bloc/login_bloc.dart';
 import 'package:calibre_web_companion/features/login/bloc/login_event.dart';
 import 'package:calibre_web_companion/features/login/bloc/login_state.dart';
+import 'package:calibre_web_companion/features/login/data/models/login_credentials.dart';
 import 'package:calibre_web_companion/features/login/presentation/pages/login_page.dart';
 import 'package:calibre_web_companion/features/me/bloc/me_bloc.dart';
 import 'package:calibre_web_companion/features/me/bloc/me_event.dart';
@@ -222,10 +223,15 @@ class MePage extends StatelessWidget {
                         final isCurrent =
                             account.baseUrl == state.url &&
                             account.username == state.username;
+                        final label = _accountLabel(account, localizations);
                         final firstLetter =
-                            account.username.isNotEmpty
-                                ? account.username[0].toUpperCase()
+                            account.hasName || account.username.isNotEmpty
+                                ? label[0].toUpperCase()
                                 : localizations.userFirstLetter;
+                        final subtitle =
+                            account.hasName && account.username.isNotEmpty
+                                ? '${account.username} · ${account.baseUrl}'
+                                : account.baseUrl;
 
                         return ListTile(
                           leading: CircleAvatar(
@@ -246,9 +252,7 @@ class MePage extends StatelessWidget {
                             child: Text(firstLetter),
                           ),
                           title: Text(
-                            account.username.isEmpty
-                                ? localizations.user
-                                : account.username,
+                            label,
                             style: TextStyle(
                               fontWeight:
                                   isCurrent
@@ -257,11 +261,23 @@ class MePage extends StatelessWidget {
                             ),
                           ),
                           subtitle: Text(
-                            account.baseUrl,
+                            subtitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          trailing:
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.edit_outlined),
+                                tooltip: localizations.renameAccount,
+                                onPressed:
+                                    () => _showRenameAccountDialog(
+                                      context,
+                                      account,
+                                      localizations,
+                                    ),
+                              ),
                               isCurrent
                                   ? IconButton(
                                     onPressed: null,
@@ -283,6 +299,8 @@ class MePage extends StatelessWidget {
                                       );
                                     },
                                   ),
+                            ],
+                          ),
                           onTap: () {
                             if (!isCurrent) {
                               _showSwitchAccountDialog(
@@ -348,14 +366,63 @@ class MePage extends StatelessWidget {
     );
   }
 
+  String _accountLabel(
+    LoginCredentials account,
+    AppLocalizations localizations,
+  ) {
+    if (account.hasName) return account.name!.trim();
+    return account.username.isNotEmpty ? account.username : localizations.user;
+  }
+
+  void _showRenameAccountDialog(
+    BuildContext context,
+    LoginCredentials account,
+    AppLocalizations localizations,
+  ) {
+    final controller = TextEditingController(text: account.name ?? '');
+    void save(BuildContext dialogContext) {
+      Navigator.of(dialogContext).pop();
+      context.read<LoginBloc>().add(RenameAccount(account, controller.text));
+    }
+
+    showDialog(
+      context: context,
+      builder:
+          (dialogContext) => AlertDialog(
+            title: Text(localizations.renameAccount),
+            content: TextField(
+              controller: controller,
+              autofocus: true,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: localizations.accountName,
+                hintText: localizations.accountNameHint,
+                helperText: account.baseUrl,
+                helperMaxLines: 2,
+              ),
+              onSubmitted: (_) => save(dialogContext),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(localizations.cancel),
+              ),
+              AppDialogButton(
+                onPressed: () => save(dialogContext),
+                label: localizations.save,
+              ),
+            ],
+          ),
+    ).whenComplete(controller.dispose);
+  }
+
   void _showSwitchAccountDialog(
     BuildContext sheetContext,
     BuildContext context,
-    dynamic account,
+    LoginCredentials account,
     AppLocalizations localizations,
   ) {
-    final username =
-        account.username.isNotEmpty ? account.username : localizations.user;
+    final username = _accountLabel(account, localizations);
 
     showDialog(
       context: context,

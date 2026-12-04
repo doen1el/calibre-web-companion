@@ -4,6 +4,7 @@ import 'package:calibre_web_companion/core/di/injection_container.dart';
 import 'package:calibre_web_companion/core/services/app_transition.dart';
 import 'package:calibre_web_companion/core/services/snackbar.dart';
 import 'package:calibre_web_companion/core/services/widget_service.dart';
+import 'package:calibre_web_companion/core/utils/app_locale.dart';
 import 'package:calibre_web_companion/core/utils/book_drop.dart';
 import 'package:calibre_web_companion/features/download_service/bloc/download_service_bloc.dart';
 import 'package:calibre_web_companion/features/download_service/bloc/download_service_event.dart';
@@ -1195,6 +1196,7 @@ class _SettingsPageState extends State<SettingsPage> {
     AppLocalizations localizations,
   ) {
     final availableLanguages = [
+      {'code': systemLanguageCode, 'name': localizations.system, 'flag': '📱'},
       {'code': 'en', 'name': 'English', 'flag': '🇬🇧'},
       {'code': 'de', 'name': 'Deutsch', 'flag': '🇩🇪'},
       {'code': 'fr', 'name': 'Français', 'flag': '🇫🇷'},

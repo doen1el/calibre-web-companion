@@ -403,11 +403,16 @@ class LoginRemoteDataSource {
     final prefs = await SharedPreferences.getInstance();
     final List<String> history = prefs.getStringList('saved_accounts') ?? [];
 
+    String? name;
     history.removeWhere((item) {
       try {
         final Map<String, dynamic> json = jsonDecode(item);
-        return json['baseUrl'] == credentials.baseUrl &&
+        final match =
+            json['baseUrl'] == credentials.baseUrl &&
             json['username'] == credentials.username;
+        // A new login must not drop the name given to this account.
+        if (match) name ??= json['name'] as String?;
+        return match;
       } catch (_) {
         return false;
       }
@@ -415,6 +420,7 @@ class LoginRemoteDataSource {
 
     final entry = credentials.toJson();
     entry['serverType'] = type == ServerType.booklore ? 'grimmory' : type.name;
+    if (name != null && !entry.containsKey('name')) entry['name'] = name;
 
     history.insert(0, jsonEncode(entry));
 
@@ -469,6 +475,30 @@ class LoginRemoteDataSource {
         })
         .whereType<LoginCredentials>()
         .toList();
+  }
+
+  Future<void> renameAccount(LoginCredentials credentials, String name) async {
+    final prefs = await SharedPreferences.getInstance();
+    final history = prefs.getStringList('saved_accounts') ?? [];
+    final trimmed = name.trim();
+
+    for (var i = 0; i < history.length; i++) {
+      try {
+        final Map<String, dynamic> json = jsonDecode(history[i]);
+        if (json['baseUrl'] != credentials.baseUrl ||
+            json['username'] != credentials.username) {
+          continue;
+        }
+        if (trimmed.isEmpty) {
+          json.remove('name');
+        } else {
+          json['name'] = trimmed;
+        }
+        history[i] = jsonEncode(json);
+      } catch (_) {}
+    }
+
+    await prefs.setStringList('saved_accounts', history);
   }
 
   Future<void> removeAccount(LoginCredentials credentials) async {

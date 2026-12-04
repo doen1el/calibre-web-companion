@@ -60,6 +60,8 @@ class _LoginFormState extends State<LoginForm> {
         return localizations.loginErrorInvalidCredentials;
       case LoginErrorType.unreachable:
         return localizations.loginErrorUnreachable;
+      case LoginErrorType.plainHttpOnly:
+        return localizations.loginErrorPlainHttpOnly;
       case LoginErrorType.generic:
       case LoginErrorType.none:
         final raw = state.errorMessage?.replaceFirst('Exception: ', '').trim();

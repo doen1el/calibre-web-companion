@@ -1,5 +1,6 @@
 import 'package:calibre_web_companion/core/exceptions/redirect_exception.dart';
 import 'package:calibre_web_companion/core/utils/network_error.dart';
+import 'package:calibre_web_companion/core/utils/plain_http_hint.dart';
 import 'package:calibre_web_companion/features/login/bloc/login_state.dart';
 import 'package:calibre_web_companion/features/login/data/datasources/login_remote_datasource.dart';
 import 'package:calibre_web_companion/features/login/data/models/login_credentials.dart';
@@ -53,8 +54,19 @@ class LoginRepository {
 
       return LoginResult.redirect(redirectUrl);
     } catch (e) {
+      if (await _isPlainHttpOnly(baseUrl, e)) {
+        logger.w('$baseUrl fails over TLS but answers over plain http');
+        return LoginResult.plainHttpOnly(e.toString());
+      }
       return LoginResult.failure(e.toString());
     }
+  }
+
+  Future<bool> _isPlainHttpOnly(String baseUrl, Object error) async {
+    final uri = Uri.tryParse(baseUrl);
+    if (uri == null || uri.scheme != 'https') return false;
+    if (!looksLikeTlsToPlainHttp(error)) return false;
+    return answersOverPlainHttp(uri);
   }
 
   Future<bool> isLoggedIn() async {
@@ -137,6 +149,10 @@ class LoginRepository {
     return dataSource.getSavedAccounts();
   }
 
+  Future<void> renameAccount(LoginCredentials credentials, String name) {
+    return dataSource.renameAccount(credentials, name);
+  }
+
   Future<void> removeAccount(LoginCredentials credentials) async {
     return dataSource.removeAccount(credentials);
   }
@@ -151,12 +167,14 @@ class LoginResult {
   final bool isRedirect;
   final String? redirectUrl;
   final String? errorMessage;
+  final bool plainHttpOnly;
 
   LoginResult._({
     required this.isSuccess,
     required this.isRedirect,
     this.redirectUrl,
     this.errorMessage,
+    this.plainHttpOnly = false,
   });
 
   factory LoginResult.success() =>
@@ -167,4 +185,12 @@ class LoginResult {
 
   factory LoginResult.failure(String message) =>
       LoginResult._(isSuccess: false, isRedirect: false, errorMessage: message);
+
+  // https:// was used for a server that only answers over plain http.
+  factory LoginResult.plainHttpOnly(String message) => LoginResult._(
+    isSuccess: false,
+    isRedirect: false,
+    errorMessage: message,
+    plainHttpOnly: true,
+  );
 }

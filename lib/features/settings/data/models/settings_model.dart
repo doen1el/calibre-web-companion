@@ -1,3 +1,4 @@
+import 'package:calibre_web_companion/core/utils/app_locale.dart';
 import 'package:calibre_web_companion/core/utils/book_drop.dart';
 import 'package:calibre_web_companion/features/settings/data/models/book_details_action.dart';
 import 'package:calibre_web_companion/features/settings/data/models/book_details_section.dart';
@@ -101,7 +102,7 @@ class SettingsModel extends Equatable {
       downloadPathTemplate:
           json['download_path_template'] ??
           DownloadPathTemplate.defaultTemplate,
-      languageCode: json['language_code'] ?? 'en',
+      languageCode: json['language_code'] ?? systemLanguageCode,
       showReadNowButton: json['show_read_now_button'] ?? false,
       showSendToEReaderButton: json['show_send_to_ereader_button'] ?? true,
       storeReadNowAndSendToEReaderOnDevice:
