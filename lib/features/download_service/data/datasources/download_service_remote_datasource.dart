@@ -1,12 +1,15 @@
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:calibre_web_companion/core/services/session_reauth_service.dart';
+import 'package:calibre_web_companion/core/utils/app_locale.dart';
 import 'package:calibre_web_companion/features/download_service/data/downloader_request_headers.dart';
 import 'package:calibre_web_companion/features/download_service/data/models/download_config_model.dart';
 import 'package:calibre_web_companion/features/download_service/data/models/download_filter_model.dart';
 import 'package:calibre_web_companion/features/download_service/data/models/download_service_book_model.dart';
 import 'package:calibre_web_companion/features/download_service/data/models/download_service_status.dart';
 import 'package:calibre_web_companion/features/download_service/data/models/download_status_response.dart';
+import 'package:calibre_web_companion/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -353,7 +356,14 @@ class DownloadServiceRemoteDataSource {
   }
 
   Future<DownloadFilterModel> getSavedFilterSettings() async {
-    final appLanguage = sharedPreferences.getString('language_code') ?? 'en';
+    final appLanguage =
+        chosenAppLocale(
+          sharedPreferences.getString('language_code'),
+        )?.languageCode ??
+        resolveAppLocale(
+          PlatformDispatcher.instance.locales,
+          AppLocalizations.supportedLocales,
+        ).languageCode;
 
     try {
       final jsonString = sharedPreferences.getString('dl_filter_settings');

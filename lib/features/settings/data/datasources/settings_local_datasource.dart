@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:calibre_web_companion/core/utils/app_locale.dart';
 import 'package:calibre_web_companion/core/utils/book_drop.dart';
 import 'package:calibre_web_companion/features/download_service/data/downloader_request_headers.dart';
 import 'package:calibre_web_companion/features/settings/data/models/book_details_action.dart';
@@ -53,7 +54,8 @@ class SettingsLocalDataSource {
         'download_path_template':
             sharedPreferences.getString('download_path_template') ??
             DownloadPathTemplate.defaultTemplate,
-        'language_code': sharedPreferences.getString('language_code') ?? 'en',
+        'language_code':
+            sharedPreferences.getString('language_code') ?? systemLanguageCode,
         'show_read_now_button':
             sharedPreferences.getBool('show_read_now_button') ?? false,
         'show_send_to_ereader_button':
@@ -268,7 +270,7 @@ class SettingsLocalDataSource {
 
   Future<String> getLanguage() async {
     try {
-      return sharedPreferences.getString('language_code') ?? 'en';
+      return sharedPreferences.getString('language_code') ?? systemLanguageCode;
     } catch (e) {
       logger.e('Error getting language: $e');
       throw Exception('Failed to get language: $e');

@@ -11,6 +11,7 @@ import 'package:calibre_web_companion/core/services/download_manager.dart';
 import 'package:calibre_web_companion/core/services/session_reauth_service.dart';
 import 'package:calibre_web_companion/core/services/snackbar.dart';
 import 'package:calibre_web_companion/core/services/widget_service.dart';
+import 'package:calibre_web_companion/core/utils/app_locale.dart';
 import 'package:calibre_web_companion/core/utils/sandbox_path.dart';
 import 'package:calibre_web_companion/features/book_details/bloc/book_details_bloc.dart';
 import 'package:calibre_web_companion/features/book_details/presentation/pages/book_details_page.dart';
@@ -449,18 +450,9 @@ class _MyAppState extends State<MyApp> {
                 },
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
-                locale: Locale(settingsState.languageCode ?? 'en'),
+                locale: chosenAppLocale(settingsState.languageCode),
                 debugShowCheckedModeBanner: false,
-                localeResolutionCallback: (locale, supportedLocales) {
-                  if (locale != null) {
-                    for (final supportedLocale in supportedLocales) {
-                      if (supportedLocale.languageCode == locale.languageCode) {
-                        return supportedLocale;
-                      }
-                    }
-                  }
-                  return const Locale('en');
-                },
+                localeListResolutionCallback: resolveAppLocale,
                 home: FutureBuilder<bool>(
                   future: _loginFuture,
                   builder: (context, snapshot) {
