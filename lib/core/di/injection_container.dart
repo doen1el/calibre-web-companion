@@ -124,9 +124,17 @@ Future<void> init() async {
     ),
   );
 
-  getIt.registerLazySingleton<ConnectivityCubit>(
-    () => ConnectivityCubit(service: getIt<ConnectivityService>()),
-  );
+  getIt.registerLazySingleton<ConnectivityCubit>(() {
+    final cubit = ConnectivityCubit(service: getIt<ConnectivityService>());
+    // Reading progress saved while offline is uploaded once back online.
+    cubit.stream.where((s) => s == ConnectivityStatus.online).listen((_) {
+      final webDav = WebDavSyncService.fromPrefs(getIt(), logger);
+      webDav?.flushPending().catchError((Object e) {
+        logger.w('Could not upload pending WebDAV progress: $e');
+      });
+    });
+    return cubit;
+  });
 
   getIt.registerLazySingleton<OfflineBackfillService>(
     () => OfflineBackfillService(
