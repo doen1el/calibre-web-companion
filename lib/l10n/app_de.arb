@@ -507,6 +507,8 @@
     "diagHintUnreachable": "Der Daten-Endpunkt konnte nicht erreicht werden.",
     "loginErrorInvalidCredentials": "Benutzername oder Passwort falsch",
     "loginErrorUnreachable": "Server nicht erreichbar. Prüfe die URL und deine Verbindung.",
+    "loginErrorPlainHttpOnly": "Dieser Server antwortet über http://, nicht über https://. Tippe auf „https://“ vor der Adresse, um auf http:// umzustellen, und melde dich erneut an.",
+    "diagHintPlainHttpOnly": "Die sichere Verbindung schlägt fehl, aber der Server antwortet über einfaches http://. Der Port hat kein HTTPS: Verwende http:// in der Server-Adresse oder schalte HTTPS davor (Reverse-Proxy, tailscale serve).",
     "serverReachable": "Server erreichbar",
     "serverLoginRequired": "Server erreichbar – Login erforderlich",
     "serverUnreachable": "Server nicht erreichbar",

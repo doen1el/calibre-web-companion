@@ -27,6 +27,7 @@ class ApiService {
 
   final Logger _logger = Logger();
   HttpClient? _httpClient;
+  static const _connectionTimeout = Duration(seconds: 20);
   http.Client? _client;
   String? _baseUrl;
   String? _cookie;
@@ -113,7 +114,9 @@ class ApiService {
 
     _digest.reset();
 
-    _httpClient = HttpClient();
+    // Also bounds the TLS handshake, which a plain-HTTP server (https:// on
+    // a Calibre-Web port) never finishes, so a login does not spin forever.
+    _httpClient = HttpClient()..connectionTimeout = _connectionTimeout;
     if (_allowSelfSigned) {
       _logger.w('Allowing self-signed certificates.');
       _httpClient!.badCertificateCallback = (cert, host, port) => true;
@@ -128,7 +131,7 @@ class ApiService {
   }
 
   http.Client _createClient() {
-    final httpClient = HttpClient();
+    final httpClient = HttpClient()..connectionTimeout = _connectionTimeout;
     if (_allowSelfSigned) {
       httpClient.badCertificateCallback = (cert, host, port) => true;
     }

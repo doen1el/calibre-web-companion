@@ -2,6 +2,7 @@ import 'package:calibre_web_companion/core/services/api_service.dart';
 import 'package:calibre_web_companion/core/services/connection_diagnostics.dart';
 import 'package:calibre_web_companion/core/services/snackbar.dart';
 import 'package:calibre_web_companion/core/utils/http_header_utils.dart';
+import 'package:calibre_web_companion/core/utils/plain_http_hint.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
 import 'package:calibre_web_companion/shared/utils/status_colors.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +20,7 @@ class _ConnectionDiagnosticsPageState extends State<ConnectionDiagnosticsPage> {
   bool _isRunning = false;
   List<DiagnosticResult> _results = const [];
   List<CustomHeaderSummary> _customHeaders = const [];
+  bool _plainHttpOnly = false;
 
   @override
   void initState() {
@@ -31,10 +33,12 @@ class _ConnectionDiagnosticsPageState extends State<ConnectionDiagnosticsPage> {
     try {
       final customHeaders = await ApiService().describeCustomHeaders();
       final results = await ApiService().runConnectionDiagnostics();
+      final plainHttpOnly = await _checkPlainHttpOnly(results);
       if (!mounted) return;
       setState(() {
         _results = results;
         _customHeaders = customHeaders;
+        _plainHttpOnly = plainHttpOnly;
         _isRunning = false;
       });
     } catch (e) {
@@ -47,9 +51,24 @@ class _ConnectionDiagnosticsPageState extends State<ConnectionDiagnosticsPage> {
     }
   }
 
+  Future<bool> _checkPlainHttpOnly(List<DiagnosticResult> results) async {
+    final root = results.where(
+      (r) => r.id == DiagnosticProbeId.serverReachable,
+    );
+    if (root.isEmpty || root.first.verdict != ProbeVerdict.networkError) {
+      return false;
+    }
+    if (!looksLikeTlsToPlainHttp(root.first.detail)) return false;
+    final uri = Uri.tryParse(ApiService().getBaseUrl());
+    return uri != null && await answersOverPlainHttp(uri);
+  }
+
   String _buildReport() {
     final buffer = StringBuffer('Connection diagnostics\n');
     buffer.writeln('Base URL: ${ApiService().getBaseUrl()}');
+    if (_plainHttpOnly) {
+      buffer.writeln('Note: TLS fails, but the server answers over http://');
+    }
     buffer.writeln('---');
     buffer.writeln(
       _customHeaders.isEmpty
@@ -101,6 +120,8 @@ class _ConnectionDiagnosticsPageState extends State<ConnectionDiagnosticsPage> {
   }
 
   String? _interpretation(AppLocalizations l) {
+    if (_plainHttpOnly) return l.diagHintPlainHttpOnly;
+
     final cloudflare = _cloudflareHint(l);
     if (cloudflare != null) return cloudflare;
 

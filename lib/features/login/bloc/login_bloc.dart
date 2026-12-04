@@ -141,7 +141,10 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         );
       } else {
         logger.w('Login failed');
-        final errorType = _classifyLoginError(result.errorMessage);
+        final errorType =
+            result.plainHttpOnly
+                ? LoginErrorType.plainHttpOnly
+                : _classifyLoginError(result.errorMessage);
         emit(
           state.copyWith(
             status: LoginStatus.failure,
