@@ -655,5 +655,10 @@
     "metadataStatusMissingKey": "Falta la clau d'API",
     "metadataStatusError": "Error",
     "showBookDetailsOnCovers": "Mostra títol i autor",
-    "unsupportedUploadFormat": "Format de fitxer no admès. S'admet: {formats}"
+    "unsupportedUploadFormat": "Format de fitxer no admès. S'admet: {formats}",
+    "renameAccount": "Reanomena",
+    "accountName": "Nom",
+    "accountNameHint": "com ara: Biblioteca personal",
+    "loginErrorPlainHttpOnly": "Aquest servidor entén http://, no https://. Toca \"https://\" davant l'adreça per canviar-ho a http:// i torna a iniciar la sessió.",
+    "diagHintPlainHttpOnly": "La connexió segura falla, però el servidor entén la connexió a través de http://. El port no té HTTPS: utilitza http:// a l'adreça del servidor, i posa HTTPS davant d'aquesta (servidor intermediari invers, servidor tailscale)."
 }
