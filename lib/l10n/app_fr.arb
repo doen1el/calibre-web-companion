@@ -46,10 +46,10 @@
     "showAuthors": "Auteurs",
     "showCategories": "Afficher les catégories",
     "showSeries": "Afficher les séries",
-    "showFormats": "Formats",
+    "showFormats": "Afficher les formats",
     "showLanguages": "Langues",
     "showPublishers": "Éditeurs",
-    "showRatings": "Évaluations",
+    "showRatings": "Afficher les notes",
     "by": "par {author}",
     "book": "Livre",
     "publicationInfo": "Informations de publication",
@@ -654,5 +654,12 @@
     "metadataStatusRateLimited": "Limitation de débit",
     "metadataStatusBlocked": "Bloqué par la source",
     "metadataStatusMissingKey": "Clé API manquante",
-    "metadataStatusError": "Erreur"
+    "metadataStatusError": "Erreur",
+    "showBookDetailsOnCovers": "Afficher le titre et l'auteur",
+    "renameAccount": "Renommer",
+    "accountName": "Nom",
+    "accountNameHint": "par exemple : Bibliothèque personnelle",
+    "loginErrorPlainHttpOnly": "Ce serveur répond via http://, et non via https://. Appuyez sur « https:// » devant l'adresse pour passer à http://, puis reconnectez-vous.",
+    "diagHintPlainHttpOnly": "La connexion sécurisée échoue, mais le serveur répond via une connexion http:// en clair. Le port ne prend pas en charge le protocole HTTPS : utilisez « http:// » dans l'adresse du serveur, ou ajoutez « HTTPS » au début de celle-ci (proxy inverse, Tailscale Serve).",
+    "unsupportedUploadFormat": "Type de fichier non pris en charge. Formats autorisés : {formats}"
 }
