@@ -1,0 +1,4 @@
+Nou: Dona un nom als teus servidors al selector de comptes (Jo → icona del compte → llapis) en lloc de veure'n només l'adreça web
+Corregit: L'aplicació segueix l'idioma del dispositiu fins que n'esculls un (iOS sempre començava en anglès)
+Corregit: El procés de sincronització de WebDAV manté la lectura més recent quan dos dispositius eren fora de línia i s'ha carregat el progrés de lectura fora de línia més tard
+Corregit: L'inici de sessió amb https:// a un servidor que només entén http:// mostra un indici clar enlloc de carregar indefinidament
