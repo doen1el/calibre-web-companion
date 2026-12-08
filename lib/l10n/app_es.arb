@@ -656,5 +656,10 @@
     "internalReaderUnsupportedFormat": "El lector interno admite EPUB, PDF y CBZ. Formatos disponibles: {formats}",
     "readerCacheDescription": "Los libros abiertos en el lector interno permanecen en el dispositivo, se abren al instante la próxima vez y están disponibles sin conexión. Los más antiguos se eliminan cuando se alcanza el límite.",
     "opdsReadOnlyHint": "OPDS te permite buscar, descargar y leer libros. La edición de metadatos, estantes y estado de lectura requiere un inicio de sesión directo: para Calibre-Web o sus bifurcaciones, use la pestaña \"Calibre Web\".",
-    "metadataStatusRateLimited": "Proporción limitada"
+    "metadataStatusRateLimited": "Proporción limitada",
+    "renameAccount": "Renombrar",
+    "accountName": "Nombre",
+    "accountNameHint": "p.ej., biblioteca inicial",
+    "loginErrorPlainHttpOnly": "Estas respuestas del servidor en http://, no en https://. Pulse \"https://\" en frente de la dirección para intercambiar a http:// y iniciar sesión de nuevo.",
+    "diagHintPlainHttpOnly": "La conexión segura falla, pero el servidor responde a través de texto plano https://. El puerto no tiene HTTPSS: utilice http:// en la dirección del servidor, o ponga HTTPS en frente de esto (revierte proxy, servidor en escala de cola)."
 }
