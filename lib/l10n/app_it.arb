@@ -561,5 +561,7 @@
     "widgetTapAction": "Al tocco sul widget",
     "widgetTapActionDescription": "Scegli cosa aprire quando tocchi un libro nella schermata Home.",
     "widgetActionBookDetails": "Apri dettagli libro",
-    "widgetActionInternalReader": "Apri nel lettore integrato"
+    "widgetActionInternalReader": "Apri nel lettore integrato",
+    "showBookDetailsOnCovers": "Visualizza titolo & autore",
+    "widgetActionExternalReader": "Apri nel lettore esterno"
 }
