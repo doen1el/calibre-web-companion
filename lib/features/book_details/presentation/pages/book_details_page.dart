@@ -76,6 +76,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
   late final WebDavSyncService _webDavService;
   Timer? _readerProgressTimer;
   int? _koSyncBookId;
+  String? _koSyncDocument;
   String? _koSyncBookUuid;
   double? _koSyncPercentage;
   int _koSyncSpineIndex = -1;
@@ -294,6 +295,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
     if (!context.mounted) return;
 
     _koSyncBookId = bookDetailsModel.id;
+    _koSyncDocument = KoSyncService.partialMd5(bytes);
     _koSyncBookUuid = bookUuid;
     _koSyncPercentage = null;
     _koSyncSpineIndex = -1;
@@ -378,6 +380,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
       bookId: bookId,
       percentage: percentage,
       spineIndex: _koSyncSpineIndex,
+      document: _koSyncDocument,
     );
     if (!ok) return;
 

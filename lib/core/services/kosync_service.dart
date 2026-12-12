@@ -183,13 +183,76 @@ class KoSyncService {
   }
 
   /// Publishes [percentage] (0-100) as this user's position in [bookId].
+  ///
+  /// Calibre-Web NextGen takes it through its bookmark API. Calibre-Web
+  /// Automated has no such API but implements the KOSync `PUT`, so when the
+  /// bookmark API is not available the position is sent there instead,
+  /// keyed by the book's KOReader [document] hash.
   Future<bool> pushProgress({
     required int bookId,
     required double percentage,
     int spineIndex = -1,
+    String? document,
   }) async {
     if (percentage <= 0 || percentage > 100) return false;
 
+    if (await _pushViaBookmarkApi(
+      bookId: bookId,
+      percentage: percentage,
+      spineIndex: spineIndex,
+    )) {
+      return true;
+    }
+
+    if (document == null || document.isEmpty) return false;
+    return _pushViaKoSync(document: document, percentage: percentage);
+  }
+
+  /// Standard KOSync `PUT /kosync/syncs/progress`, the route Calibre-Web
+  /// Automated exposes. The server turns a position above zero into the
+  /// "in progress" read status.
+  Future<bool> _pushViaKoSync({
+    required String document,
+    required double percentage,
+  }) async {
+    try {
+      final response = await apiService.put(
+        endpoint: '/kosync/syncs/progress',
+        authMethod: AuthMethod.basic,
+        body: {
+          'document': document,
+          // Required and non-empty on the server. There is no KOReader
+          // locator to offer, so this carries the percentage as text.
+          'progress': percentage.toStringAsFixed(2),
+          // The wire format is a decimal fraction (0.4567 = 45.67%).
+          'percentage': percentage / 100,
+          'device': 'Calibre Web Companion',
+          'device_id': 'calibre-web-companion',
+        },
+        extraHeaders: _acceptHeaders,
+        checkStatus: false,
+      );
+
+      final ok = response.statusCode >= 200 && response.statusCode < 300;
+      if (!ok) {
+        logger.w('KOSync: PUT rejected with HTTP ${response.statusCode}');
+      } else {
+        logger.i(
+          'KOSync: pushed ${percentage.toStringAsFixed(1)}% for $document',
+        );
+      }
+      return ok;
+    } catch (e) {
+      logger.e('KOSync: PUT for $document failed: $e');
+      return false;
+    }
+  }
+
+  Future<bool> _pushViaBookmarkApi({
+    required int bookId,
+    required double percentage,
+    int spineIndex = -1,
+  }) async {
     try {
       final bookmark =
           spineIndex >= 0
