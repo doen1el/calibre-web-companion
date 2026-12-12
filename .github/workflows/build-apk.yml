@@ -1,0 +1,80 @@
+name: 'Build APK (fork)'
+
+# Lancement manuel : onglet Actions > "Build APK (fork)" > Run workflow.
+# Sans secrets de signature, le workflow produit un APK "debug" qui s'installe
+# à côté de l'appli officielle (identifiant .debug). Avec les 4 secrets
+# KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_PASSWORD et KEY_ALIAS, il produit un
+# APK "release" signé avec ta propre clé.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set Up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set Up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.3'
+          channel: 'stable'
+          cache: true
+
+      - name: Install Dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Generate Translation Files
+        run: flutter gen-l10n
+
+      - name: Signing configuration
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > android/keystore.jks
+            {
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyPassword=$KEY_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "storeFile=../keystore.jks"
+            } > android/key.properties
+            echo "MODE=release" >> "$GITHUB_ENV"
+          else
+            # Le build exige ce fichier, même pour un APK debug.
+            {
+              echo "storePassword=unused"
+              echo "keyPassword=unused"
+              echo "keyAlias=unused"
+              echo "storeFile=../keystore.jks"
+            } > android/key.properties
+            echo "MODE=debug" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build APK
+        run: |
+          if [ "$MODE" = "release" ]; then
+            flutter build apk --release --split-per-abi --no-tree-shake-icons
+          else
+            flutter build apk --debug --split-per-abi
+          fi
+          ls -la build/app/outputs/flutter-apk/*.apk
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ env.MODE }}
+          retention-days: 14
+          path: build/app/outputs/flutter-apk/*.apk
