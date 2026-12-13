@@ -9,7 +9,6 @@ import 'package:calibre_web_companion/core/services/kosync_service.dart';
 import 'package:calibre_web_companion/core/services/server_capabilities.dart';
 import 'package:calibre_web_companion/core/services/snackbar.dart';
 import 'package:calibre_web_companion/core/services/webdav_sync_service.dart';
-import 'package:calibre_web_companion/core/services/widget_service.dart';
 import 'package:calibre_web_companion/core/utils/pubdate.dart';
 import 'package:calibre_web_companion/features/book_details/bloc/book_details_bloc.dart';
 import 'package:calibre_web_companion/features/book_details/bloc/book_details_event.dart';
@@ -72,7 +71,6 @@ class BookDetailsPage extends StatefulWidget {
 class _BookDetailsPageState extends State<BookDetailsPage> {
   bool _didUpdateMetadata = false;
   bool _didAutoOpen = false;
-  int _lastWidgetPercent = -1;
   late final WebDavSyncService _webDavService;
   Timer? _readerProgressTimer;
   int? _koSyncBookId;
@@ -260,9 +258,6 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
         format: format,
         bookUuid: bookUuid,
         title: bookDetailsModel.title,
-        onPageChanged:
-            (page, pageCount) =>
-                _pushReadingProgressToWidget(bookUuid, page, pageCount),
       );
       if (context.mounted) _autoMarkAsRead(context, percentage);
       return;
@@ -312,7 +307,6 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
         bookmarkLabels: epubBookmarkLabels(localization),
         onPageFlip: (currentPage, totalPages) {
           _scheduleReaderProgressSync(bookUuid);
-          _pushReadingProgressToWidget(bookUuid, currentPage, totalPages);
         },
         onProgressChanged: (percentage, spineIndex) {
           _koSyncPercentage = percentage;
@@ -391,20 +385,6 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
     await prefs.setDouble('kosync_applied_$bookUuid', percentage);
   }
 
-  void _pushReadingProgressToWidget(
-    String bookUuid,
-    int currentPage,
-    int totalPages,
-  ) {
-    if (totalPages <= 0) return;
-    final percent = (((currentPage + 1) / totalPages) * 100).round().clamp(
-      0,
-      100,
-    );
-    if (percent == _lastWidgetPercent) return;
-    _lastWidgetPercent = percent;
-    getIt<WidgetService>().updateProgress(bookUuid, percent / 100);
-  }
 
   Future<void> _runAutoOpen(
     BuildContext context,

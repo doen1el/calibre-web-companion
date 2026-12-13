@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:cosmos_epub/Helpers/context_extensions.dart';
 import 'package:cosmos_epub/Helpers/epub_content_parser.dart';
 import 'package:cosmos_epub/Helpers/functions.dart';
@@ -184,7 +185,7 @@ class ShowEpubState extends State<ShowEpub> {
     List<EpubBookmark> bookmarks;
     if (existing != null) {
       bookmarks = await source.remove(existing.id);
-      CustomToast.showToast(labels.bookmarkRemoved);
+      CustomToast.showToast(labels.bookmarkRemoved, context);
     } else {
       final pageCount = _pageHtmls.length;
       bookmarks = await source.add(
@@ -194,7 +195,7 @@ class ShowEpubState extends State<ShowEpub> {
             _chapterWeights, _currentChapter, _currentPage, pageCount),
         excerpt: _pageExcerpt(_currentPage),
       );
-      CustomToast.showToast(labels.bookmarkAdded);
+      CustomToast.showToast(labels.bookmarkAdded, context);
     }
     if (mounted) setState(() => _bookmarks = bookmarks);
   }
@@ -267,7 +268,7 @@ class ShowEpubState extends State<ShowEpub> {
       setupNavButtons();
       await updateContentAccordingChapter(0);
       CustomToast.showToast(
-          "Invalid chapter number. Range [0-${chaptersList.length}]");
+          "Invalid chapter number. Range [0-${chaptersList.length}]", context);
     }
   }
 
@@ -765,7 +766,7 @@ class ShowEpubState extends State<ShowEpub> {
                             Align(
                               alignment: Alignment.bottomRight,
                               child: Visibility(
-                                visible: showBrightnessWidget,
+                                visible: showBrightnessWidget && defaultTargetPlatform != TargetPlatform.linux,
                                 child: Container(
                                     height: 150.h,
                                     width: 30.w,
@@ -1013,22 +1014,23 @@ class ShowEpubState extends State<ShowEpub> {
                               SizedBox(
                                 width: 5.w,
                               ),
-                              InkWell(
-                                  onTap: () async {
-                                    setState(() {
-                                      showBrightnessWidget = true;
-                                    });
-                                    await Future.delayed(
-                                        const Duration(seconds: 7));
-                                    setState(() {
-                                      showBrightnessWidget = false;
-                                    });
-                                  },
-                                  child: Icon(
-                                    Icons.brightness_high_sharp,
-                                    size: 20.h,
-                                    color: fontColor,
-                                  )),
+                              if (defaultTargetPlatform != TargetPlatform.linux)
+                                InkWell(
+                                    onTap: () async {
+                                      setState(() {
+                                        showBrightnessWidget = true;
+                                      });
+                                      await Future.delayed(
+                                          const Duration(seconds: 7));
+                                      setState(() {
+                                        showBrightnessWidget = false;
+                                      });
+                                    },
+                                    child: Icon(
+                                      Icons.brightness_high_sharp,
+                                      size: 20.h,
+                                      color: fontColor,
+                                    )),
                               SizedBox(
                                 width: 10.w,
                               )

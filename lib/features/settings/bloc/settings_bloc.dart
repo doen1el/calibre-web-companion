@@ -1,4 +1,3 @@
-import 'package:calibre_web_companion/core/services/widget_service.dart';
 import 'package:calibre_web_companion/core/utils/book_drop.dart';
 import 'package:calibre_web_companion/features/settings/bloc/settings_event.dart';
 import 'package:calibre_web_companion/features/settings/bloc/settings_state.dart';
@@ -11,9 +10,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   final SettingsRepository repository;
-  final WidgetService widgetService;
-
-  SettingsBloc({required this.repository, required this.widgetService})
+  SettingsBloc({required this.repository})
     : super(const SettingsState()) {
     on<LoadSettings>(_onLoadSettings);
     on<SetThemeMode>(_onSetThemeMode);
@@ -117,8 +114,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
         ),
       );
 
-      // Keep the home-screen widgets themed to match the app.
-      await widgetService.pushThemeColors();
     } catch (e) {
       emit(
         state.copyWith(
@@ -153,7 +148,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     try {
       await repository.setThemeSource(event.themeSource);
       emit(state.copyWith(themeSource: event.themeSource));
-      await widgetService.pushThemeColors();
     } catch (e) {
       emit(
         state.copyWith(
@@ -171,7 +165,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     try {
       await repository.setSelectedColor(event.colorKey);
       emit(state.copyWith(selectedColorKey: event.colorKey));
-      await widgetService.pushThemeColors();
     } catch (e) {
       emit(
         state.copyWith(
@@ -278,7 +271,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     try {
       await repository.setDownloaderEnabled(event.enabled);
       emit(state.copyWith(isDownloaderEnabled: event.enabled));
-      await widgetService.pushQuickActions();
     } catch (e) {
       emit(
         state.copyWith(

@@ -8,7 +8,6 @@ import 'package:calibre_web_companion/core/services/kosync_service.dart';
 import 'package:calibre_web_companion/core/services/reader_cache_service.dart';
 import 'package:calibre_web_companion/core/services/tag_service.dart';
 import 'package:calibre_web_companion/core/services/webdav_sync_service.dart';
-import 'package:calibre_web_companion/core/services/widget_service.dart';
 import 'package:calibre_web_companion/features/book_details/bloc/book_details_bloc.dart';
 import 'package:calibre_web_companion/features/book_details/data/datasources/book_details_remote_datasource.dart';
 import 'package:calibre_web_companion/features/book_details/data/repositories/book_details_repository.dart';
@@ -114,14 +113,6 @@ Future<void> init() async {
 
   getIt.registerLazySingleton<ConnectivityService>(
     () => ConnectivityService(apiService: getIt<ApiService>()),
-  );
-
-  getIt.registerLazySingleton<WidgetService>(
-    () => WidgetService(
-      prefs: getIt<SharedPreferences>(),
-      logger: getIt<Logger>(),
-      offlineRepository: getIt<OfflineLibraryRepository>(),
-    ),
   );
 
   getIt.registerLazySingleton<ConnectivityCubit>(() {
@@ -243,7 +234,6 @@ Future<void> init() async {
   getIt.registerFactory<MeBloc>(
     () => MeBloc(
       repository: getIt<MeRepository>(),
-      widgetService: getIt<WidgetService>(),
     ),
   );
 
@@ -339,7 +329,6 @@ Future<void> init() async {
   getIt.registerFactory<SettingsBloc>(
     () => SettingsBloc(
       repository: getIt<SettingsRepository>(),
-      widgetService: getIt<WidgetService>(),
     ),
   );
 
@@ -399,7 +388,6 @@ Future<void> init() async {
       logger: logger,
       progressRepository: getIt<ReadingProgressRepository>(),
       downloadManager: getIt<DownloadManager>(),
-      widgetService: getIt<WidgetService>(),
     ),
   );
 

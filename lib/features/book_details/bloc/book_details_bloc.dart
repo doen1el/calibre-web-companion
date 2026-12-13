@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:calibre_web_companion/core/exceptions/cancellation_exception.dart';
 import 'package:calibre_web_companion/core/services/download_manager.dart';
 import 'package:calibre_web_companion/core/services/reader_cache_service.dart';
-import 'package:calibre_web_companion/core/services/widget_service.dart';
 import 'package:calibre_web_companion/core/utils/document_bytes.dart';
 import 'package:calibre_web_companion/features/book_details/bloc/book_details_event.dart';
 import 'package:calibre_web_companion/features/book_details/bloc/book_details_state.dart';
@@ -23,14 +22,12 @@ class BookDetailsBloc extends Bloc<BookDetailsEvent, BookDetailsState> {
   final BookDetailsRepository repository;
   final ReadingProgressRepository progressRepository;
   final DownloadManager downloadManager;
-  final WidgetService widgetService;
   final Logger logger;
 
   BookDetailsBloc({
     required this.repository,
     required this.progressRepository,
     required this.downloadManager,
-    required this.widgetService,
     required this.logger,
   }) : super(const BookDetailsState()) {
     on<LoadBookDetails>(_onLoadBookDetails);
@@ -479,7 +476,6 @@ class BookDetailsBloc extends Bloc<BookDetailsEvent, BookDetailsState> {
             downloadProgress: 100,
           ),
         );
-        await _recordCurrentBookForWidget(format: format);
 
         final cachePath = localFilePath;
         if (cachePath != null) {
@@ -571,7 +567,6 @@ class BookDetailsBloc extends Bloc<BookDetailsEvent, BookDetailsState> {
           readerBytes: bytes,
         ),
       );
-      await _recordCurrentBookForWidget(format: event.format);
 
       // Lets the offline library show the cached copy with title and cover.
       if (cachedPath != null) {
@@ -604,7 +599,6 @@ class BookDetailsBloc extends Bloc<BookDetailsEvent, BookDetailsState> {
     try {
       logger.i('Opening book in browser: ${state.bookDetails!.title}');
       await repository.openInBrowser(state.bookDetails!);
-      await _recordCurrentBookForWidget();
     } catch (e) {
       logger.e('Error opening book in browser: $e');
     }
@@ -968,31 +962,4 @@ class BookDetailsBloc extends Bloc<BookDetailsEvent, BookDetailsState> {
     await progressRepository.saveProgress(event.bookUuid, event.locatorJson);
   }
 
-  Future<void> _recordCurrentBookForWidget({String? format}) async {
-    final details = state.bookDetails;
-    final vm = state.bookViewModel;
-    final uuid = vm?.uuid ?? details?.uuid ?? '';
-    if (uuid.isEmpty) return;
-
-    final formats = details?.formats ?? vm?.formats ?? const <String>[];
-    final resolvedFormat =
-        format ?? (formats.isNotEmpty ? formats.first.toLowerCase() : 'epub');
-
-    final detailsCover = details?.coverUrl ?? '';
-    final coverUrl =
-        detailsCover.isNotEmpty ? detailsCover : (vm?.coverUrl ?? '');
-
-    try {
-      await widgetService.recordCurrentBook(
-        uuid: uuid,
-        id: vm?.id ?? details?.id ?? 0,
-        title: details?.title ?? vm?.title ?? '',
-        authors: details?.authors ?? vm?.authors ?? '',
-        coverUrl: coverUrl,
-        format: resolvedFormat,
-      );
-    } catch (e) {
-      logger.w('Failed to record current book for widget: $e');
-    }
-  }
 }

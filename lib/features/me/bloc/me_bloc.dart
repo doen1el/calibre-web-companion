@@ -1,4 +1,3 @@
-import 'package:calibre_web_companion/core/services/widget_service.dart';
 import 'package:calibre_web_companion/features/me/bloc/me_event.dart';
 import 'package:calibre_web_companion/features/me/bloc/me_state.dart';
 import 'package:calibre_web_companion/features/me/data/repositories/me_repository.dart';
@@ -6,10 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MeBloc extends Bloc<MeEvent, MeState> {
   final MeRepository repository;
-  final WidgetService widgetService;
-
-  MeBloc({required this.repository, required this.widgetService})
-    : super(const MeState()) {
+  MeBloc({required this.repository}) : super(const MeState()) {
     on<LoadStats>(_onLoadStats);
     on<LogOut>(_onLogOut);
   }
@@ -32,14 +28,6 @@ class MeBloc extends Bloc<MeEvent, MeState> {
         ),
       );
 
-      if (showStats) {
-        await widgetService.pushStats(
-          books: stats.books,
-          authors: stats.authors,
-          categories: stats.categories,
-          series: stats.series,
-        );
-      }
     } catch (e) {
       emit(state.copyWith(status: MeStatus.error, errorMessage: e.toString()));
     }

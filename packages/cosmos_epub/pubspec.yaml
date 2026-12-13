@@ -24,7 +24,6 @@ dependencies:
   flutter_svg: ^2.2.3
   fading_edge_scrollview: ^4.1.1
   screen_brightness: ^1.0.1
-  fluttertoast: ^8.2.5
 
 dev_dependencies:
   flutter_test:
