@@ -85,6 +85,12 @@
                 android:resource="@xml/quick_actions_widget_info" />
         </receiver>
 
+        <!-- Exported so the launcher can load the shelf widget's cover thumbnails. Read-only. -->
+        <provider
+            android:name=".WidgetCoverProvider"
+            android:authorities="${applicationId}.widgetcovers"
+            android:exported="true" />
+
         <service
             android:name=".ShelfWidgetService"
             android:exported="false"
