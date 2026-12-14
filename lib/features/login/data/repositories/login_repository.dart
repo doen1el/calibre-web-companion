@@ -27,13 +27,15 @@ class LoginRepository {
     String username,
     String password,
     String baseUrl,
-    ServerType serverType,
-  ) async {
+    ServerType serverType, {
+    bool guest = false,
+  }) async {
     try {
       final credentials = LoginCredentials(
         username: username,
         password: password,
         baseUrl: baseUrl,
+        guest: guest,
       );
 
       await dataSource.login(credentials, serverType);

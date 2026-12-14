@@ -371,6 +371,7 @@ class MePage extends StatelessWidget {
     AppLocalizations localizations,
   ) {
     if (account.hasName) return account.name!.trim();
+    if (account.guest) return localizations.guest;
     return account.username.isNotEmpty ? account.username : localizations.user;
   }
 

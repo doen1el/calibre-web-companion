@@ -659,5 +659,8 @@
   "metadataStatusBlocked": "Blocked by the source",
   "metadataStatusMissingKey": "API key missing",
   "metadataStatusError": "Error",
-  "unsupportedUploadFormat": "Unsupported file type. Allowed: {formats}"
+  "unsupportedUploadFormat": "Unsupported file type. Allowed: {formats}",
+  "continueAsGuest": "Continue as guest",
+  "guest": "Guest",
+  "loginErrorGuestDisabled": "This server does not allow guest access. An admin has to enable \"Allow anonymous browsing\" in Calibre-Web's settings, or log in with an account."
 }

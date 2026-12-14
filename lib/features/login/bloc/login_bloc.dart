@@ -80,6 +80,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
   static LoginErrorType _classifyLoginError(String? message) {
     final m = (message ?? '').toLowerCase();
+    if (m.contains('guest access')) return LoginErrorType.guestDisabled;
     if (m.contains('invalid username') ||
         m.contains('invalid credentials') ||
         m.contains('401') ||
@@ -117,10 +118,11 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
     try {
       final result = await loginRepository.login(
-        state.username,
-        state.password,
+        event.guest ? '' : state.username,
+        event.guest ? '' : state.password,
         state.url,
         state.serverType,
+        guest: event.guest,
       );
 
       if (result.isSuccess) {
@@ -362,7 +364,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       ),
     );
 
-    add(const SubmitLogin());
+    add(SubmitLogin(guest: event.credentials.guest));
   }
 
   Future<void> _onRenameAccount(

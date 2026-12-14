@@ -661,5 +661,8 @@
     "accountNameHint": "par exemple : Bibliothèque personnelle",
     "loginErrorPlainHttpOnly": "Ce serveur répond via http://, et non via https://. Appuyez sur « https:// » devant l'adresse pour passer à http://, puis reconnectez-vous.",
     "diagHintPlainHttpOnly": "La connexion sécurisée échoue, mais le serveur répond via une connexion http:// en clair. Le port ne prend pas en charge le protocole HTTPS : utilisez « http:// » dans l'adresse du serveur, ou ajoutez « HTTPS » au début de celle-ci (proxy inverse, Tailscale Serve).",
-    "unsupportedUploadFormat": "Type de fichier non pris en charge. Formats autorisés : {formats}"
+    "unsupportedUploadFormat": "Type de fichier non pris en charge. Formats autorisés : {formats}",
+    "continueAsGuest": "Continuer en tant qu'invité",
+    "guest": "Invité",
+    "loginErrorGuestDisabled": "Ce serveur n'autorise pas l'accès invité. Un administrateur doit activer « Autoriser la navigation anonyme » dans les paramètres de Calibre-Web, ou connectez-vous avec un compte."
 }

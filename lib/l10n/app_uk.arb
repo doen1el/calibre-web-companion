@@ -660,5 +660,8 @@
     "metadataStatusBlocked": "Заблоковано джерелом",
     "metadataStatusMissingKey": "Відсутній ключ API",
     "metadataStatusError": "Помилка",
-    "unsupportedUploadFormat": "Непідтримуваний тип файлу. Дозволені: {formats}"
+    "unsupportedUploadFormat": "Непідтримуваний тип файлу. Дозволені: {formats}",
+    "continueAsGuest": "Продовжити як гість",
+    "guest": "Гість",
+    "loginErrorGuestDisabled": "Цей сервер не дозволяє гостьовий доступ. Адміністратор має увімкнути «Дозволити анонімний перегляд» у налаштуваннях Calibre-Web, або увійдіть з обліковим записом."
 }

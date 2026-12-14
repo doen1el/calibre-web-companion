@@ -30,6 +30,7 @@ enum LoginErrorType {
   invalidCredentials,
   unreachable,
   plainHttpOnly,
+  guestDisabled,
   generic,
 }
 

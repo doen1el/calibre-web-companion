@@ -563,5 +563,8 @@
     "widgetActionBookDetails": "Apri dettagli libro",
     "widgetActionInternalReader": "Apri nel lettore integrato",
     "showBookDetailsOnCovers": "Visualizza titolo & autore",
-    "widgetActionExternalReader": "Apri nel lettore esterno"
+    "widgetActionExternalReader": "Apri nel lettore esterno",
+    "continueAsGuest": "Continua come ospite",
+    "guest": "Ospite",
+    "loginErrorGuestDisabled": "Questo server non consente l'accesso come ospite. Un amministratore deve attivare \"Consenti navigazione anonima\" nelle impostazioni di Calibre-Web, oppure accedi con un account."
 }

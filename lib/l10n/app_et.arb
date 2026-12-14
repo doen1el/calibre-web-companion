@@ -472,5 +472,8 @@
     "downloadingBook": "",
     "archivedBookFailed": "",
     "bookDetailsAllSectionsDisabledDescription": "",
-    "syncsReadingProgress": ""
+    "syncsReadingProgress": "",
+    "continueAsGuest": "Jätka külalisena",
+    "guest": "Külaline",
+    "loginErrorGuestDisabled": "See server ei luba külalisjuurdepääsu. Administraator peab Calibre-Webi seadetes lubama anonüümse sirvimise või logi sisse kontoga."
 }

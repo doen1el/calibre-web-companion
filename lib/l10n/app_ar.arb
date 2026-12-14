@@ -488,5 +488,8 @@
     "searchFailed": "فشل البحث",
     "cover": "الغلاف",
     "coverImage": "صورة الغلاف",
-    "searchForMetadata": "البحث للعثور على البيانات الوصفية"
+    "searchForMetadata": "البحث للعثور على البيانات الوصفية",
+    "continueAsGuest": "المتابعة كضيف",
+    "guest": "ضيف",
+    "loginErrorGuestDisabled": "لا يسمح هذا الخادم بوصول الضيوف. يجب على المسؤول تفعيل \"السماح بالتصفح المجهول\" في إعدادات Calibre-Web، أو سجّل الدخول بحساب."
 }

@@ -487,5 +487,8 @@
     "selectMetadataToImport": "选择要导入的元数据",
     "providers": "服务提供商",
     "schemaCustom": "自定义路径",
-    "downloadPathTemplate": "路径示例"
+    "downloadPathTemplate": "路径示例",
+    "continueAsGuest": "以访客身份继续",
+    "guest": "访客",
+    "loginErrorGuestDisabled": "此服务器不允许访客访问。管理员需要在 Calibre-Web 设置中启用“允许匿名浏览”，或使用账户登录。"
 }

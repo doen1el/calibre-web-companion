@@ -661,5 +661,8 @@
     "accountName": "Nombre",
     "accountNameHint": "p.ej., biblioteca inicial",
     "loginErrorPlainHttpOnly": "Estas respuestas del servidor en http://, no en https://. Pulse \"https://\" en frente de la dirección para intercambiar a http:// y iniciar sesión de nuevo.",
-    "diagHintPlainHttpOnly": "La conexión segura falla, pero el servidor responde a través de texto plano https://. El puerto no tiene HTTPSS: utilice http:// en la dirección del servidor, o ponga HTTPS en frente de esto (revierte proxy, servidor en escala de cola)."
+    "diagHintPlainHttpOnly": "La conexión segura falla, pero el servidor responde a través de texto plano https://. El puerto no tiene HTTPSS: utilice http:// en la dirección del servidor, o ponga HTTPS en frente de esto (revierte proxy, servidor en escala de cola).",
+    "continueAsGuest": "Continuar como invitado",
+    "guest": "Invitado",
+    "loginErrorGuestDisabled": "Este servidor no permite el acceso de invitados. Un administrador debe activar \"Permitir navegación anónima\" en la configuración de Calibre-Web, o inicia sesión con una cuenta."
 }
