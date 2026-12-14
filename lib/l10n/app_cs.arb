@@ -613,5 +613,8 @@
     "diagHintCloudflareTokenRejected": "Servisní token Cloudflare Access je nastaven, ale Cloudflare stále přesměrovává na svou přihlašovací stránku. Zkontrolujte, zda pravidlo Access pro tuto aplikaci obsahuje daný token (Action: Service Auth), zda ID klienta končí na „.access“ a zda nejsou ID a tajný klíč prohozené.",
     "customColumns": "Vlastní sloupce",
     "yes": "Ano",
-    "no": "Ne"
+    "no": "Ne",
+    "continueAsGuest": "Pokračovat jako host",
+    "guest": "Host",
+    "loginErrorGuestDisabled": "Tento server nepovoluje přístup pro hosty. Správce musí v nastavení Calibre-Web zapnout „Povolit anonymní procházení“, nebo se přihlaste účtem."
 }

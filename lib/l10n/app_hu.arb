@@ -653,5 +653,8 @@
     "unsupportedUploadFormat": "Nem támogatott fájltípus. Megengedett: {formats}",
     "downloadPathTemplate": "Útvonal-sablon",
     "readerContents": "Tartalom",
-    "metadataStatusBlocked": "A forrás blokkolta"
+    "metadataStatusBlocked": "A forrás blokkolta",
+    "continueAsGuest": "Folytatás vendégként",
+    "guest": "Vendég",
+    "loginErrorGuestDisabled": "Ez a szerver nem engedélyezi a vendéghozzáférést. Egy adminisztrátornak be kell kapcsolnia az „Anonim böngészés engedélyezése” opciót a Calibre-Web beállításaiban, vagy jelentkezz be egy fiókkal."
 }

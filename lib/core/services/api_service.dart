@@ -558,6 +558,47 @@ class ApiService {
     }
   }
 
+  /// JSON `PUT` without CSRF handling, for CSRF-exempt APIs such as KOSync.
+  Future<http.Response> put({
+    String endpoint = '',
+    AuthMethod authMethod = AuthMethod.basic,
+    Map<String, String> queryParams = const {},
+    dynamic body,
+    String contentType = 'application/json',
+    Map<String, String> extraHeaders = const {},
+    bool checkStatus = true,
+  }) async {
+    await _ensureInitialized();
+    final uri = _buildUri(endpoint: endpoint, queryParams: queryParams);
+
+    final headers = getAuthHeaders(authMethod: authMethod);
+    headers['Content-Type'] = contentType;
+    if (_userAgent != null) {
+      headers['User-Agent'] = _userAgent!;
+    }
+    headers.addAll(await resolveCustomHeaders());
+    headers.addAll(extraHeaders);
+
+    final encodedBody = _encodeBody(body: body, contentType: contentType);
+
+    try {
+      final response = await _client!.put(
+        uri,
+        headers: headers,
+        body: encodedBody ?? '',
+      );
+      _logger.d('PUT $uri -> ${response.statusCode}');
+
+      if (checkStatus) {
+        _checkResponseStatus(statusCode: response.statusCode);
+      }
+      return response;
+    } catch (e) {
+      _logger.e('PUT request failed: $e');
+      rethrow;
+    }
+  }
+
   /// Parameters:
   ///
   /// - `endpoint`: The API endpoint to request

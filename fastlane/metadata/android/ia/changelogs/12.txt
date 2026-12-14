@@ -1,0 +1,1 @@
+- se solucionó un problema que permitía iniciar sesión con credenciales incorrectas

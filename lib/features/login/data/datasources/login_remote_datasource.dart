@@ -29,6 +29,7 @@ class LoginRemoteDataSource {
       await prefs.setString('username', credentials.username);
       await prefs.setString('password', credentials.password);
       await prefs.setString('server_type', storedServerType);
+      await prefs.setBool('is_guest_session', credentials.guest);
 
       bool isLoggedIn = false;
 
@@ -65,6 +66,8 @@ class LoginRemoteDataSource {
         await prefs.setString('base_url', credentials.baseUrl);
         await apiService.initialize();
         isLoggedIn = true;
+      } else if (credentials.guest) {
+        isLoggedIn = await _loginCalibreWebGuest();
       } else {
         await apiService.initialize();
         isLoggedIn = await _loginCalibreWeb(credentials);
@@ -197,6 +200,36 @@ class LoginRemoteDataSource {
     }
   }
 
+  /// Calibre-Web serves the Guest user to requests without a session when
+  /// "anonymous browsing" is on; otherwise they land on the login page.
+  Future<bool> _loginCalibreWebGuest() async {
+    final prefs = await SharedPreferences.getInstance();
+    // A previous account's session would otherwise be sent along later.
+    await prefs.remove('calibre_web_cookie');
+    await prefs.remove('calibre_web_session');
+    await prefs.setBool('is_sso_session', false);
+    await apiService.initialize();
+
+    if (await _guestCanBrowse()) {
+      logger.i('Guest access granted');
+      return true;
+    }
+    throw Exception(
+      'Guest access is not enabled on this server (anonymous browsing is off)',
+    );
+  }
+
+  Future<bool> _guestCanBrowse() async {
+    final response = await apiService.get(
+      endpoint: '/ajax/listbooks',
+      authMethod: AuthMethod.none,
+      queryParams: const {'limit': '1'},
+      checkStatus: false,
+    );
+    return response.statusCode == 200 &&
+        !response.body.trimLeft().startsWith('<');
+  }
+
   Future<bool> _loginCalibreWeb(LoginCredentials credentials) async {
     final prefs = await SharedPreferences.getInstance();
     if (credentials.username.isEmpty && credentials.password.isEmpty) {
@@ -316,6 +349,11 @@ class LoginRemoteDataSource {
         );
         return false;
       }
+    }
+
+    if (prefs.getBool('is_guest_session') ?? false) {
+      await apiService.initialize();
+      return _guestCanBrowse();
     }
 
     final cookie =

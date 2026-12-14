@@ -472,5 +472,8 @@
     "archivedBookFailed": "",
     "bookDetailsAllSectionsDisabledDescription": "",
     "failed": "",
-    "syncsReadingProgress": ""
+    "syncsReadingProgress": "",
+    "continueAsGuest": "Misafir olarak devam et",
+    "guest": "Misafir",
+    "loginErrorGuestDisabled": "Bu sunucu misafir erişimine izin vermiyor. Bir yöneticinin Calibre-Web ayarlarında \"Anonim gezinmeye izin ver\" seçeneğini etkinleştirmesi gerekir veya bir hesapla giriş yapın."
 }

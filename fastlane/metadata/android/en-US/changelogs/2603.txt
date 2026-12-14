@@ -1,0 +1,3 @@
+New: "Continue as guest" logs in to Calibre-Web servers that allow anonymous browsing, without an account
+Fix: KOReader sync now saves reading progress on Calibre-Web Automated too, so books read in the app show up as "in progress" (#239)
+Fix: The shelf widget shows every book of long shelves and magic shelves on Android 15 and newer instead of stopping after about 40 (#238)

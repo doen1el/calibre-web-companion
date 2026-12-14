@@ -203,7 +203,7 @@
     "logoutConfirmation": "Weet u zeker dat u wilt uitloggen?",
     "pleaseConfigureServerURL": "Stel eerst de server-URL in bij instellingen",
     "ssoLogin": "SSO-inlog",
-    "authentication": "",
+    "authentication": "Authenticatie",
     "edit": "Bewerken",
     "noFolderWasSelected": "Er is geen map geselecteerd",
     "pleaseLoginWithYourSSOAccount": "Log alstublieft in met uw SSO-account. U wordt teruggestuurd naar de app na het inloggen.",
@@ -427,7 +427,7 @@
     "helpAndInfo": "Hulp & Informatie",
     "removeFromShelf": "Weghalen",
     "basePathDescription": "Voer een aangepast pad in voor API-verzoeken",
-    "author": "",
+    "author": "Auteur",
     "webViewAuthDescription": "Log in via een browser voor geavanceerde authenticatiesystemen, zoals SSO",
     "removeCover": "Verwijder boekomslag",
     "updated": "Geüpdatet",
@@ -501,5 +501,8 @@
     "downloadPathTemplateCalibreHint": "Calibre's sjabloonsyntax werkt als volgt: kort een tekstveld af, met een voor- en achtervoegsel dat alleen zichtbaar is als er tekst in het veld staat en gebruik eigen kolommen. Bijvoorbeeld:",
     "reachabilityCheckHint": "bijv. /ajax/listbooks?limit=1",
     "reachabilityCheckDescription": "Het eindpunt dat gebruikt is om te zien of de server online is. Laat dit leeg om het standaardtype van uw server te gebruiken.",
-    "errorOpeningBook": "Fout bij het openen van het boek"
+    "errorOpeningBook": "Fout bij het openen van het boek",
+    "continueAsGuest": "Doorgaan als gast",
+    "guest": "Gast",
+    "loginErrorGuestDisabled": "Deze server staat geen gasttoegang toe. Een beheerder moet \"Anoniem bladeren toestaan\" inschakelen in de instellingen van Calibre-Web, of log in met een account."
 }

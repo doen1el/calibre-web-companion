@@ -1,0 +1,1 @@
+- se eliminó la información de dependencias para la compilación de f-droid

@@ -79,6 +79,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
   String? _koSyncBookUuid;
   double? _koSyncPercentage;
   int _koSyncSpineIndex = -1;
+  String? _koSyncDocument;
   double? _koSyncPushedPercentage;
   KoSyncProgress? _koSyncProgress;
   // Shelf books open with id 0 until the details resolve the real one.
@@ -297,6 +298,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
     _koSyncBookUuid = bookUuid;
     _koSyncPercentage = null;
     _koSyncSpineIndex = -1;
+    _koSyncDocument = KoSyncService.partialMd5(bytes);
     _koSyncPushedPercentage = startPercentage;
 
     try {
@@ -378,6 +380,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
       bookId: bookId,
       percentage: percentage,
       spineIndex: _koSyncSpineIndex,
+      document: _koSyncDocument,
     );
     if (!ok) return;
 

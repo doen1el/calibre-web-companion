@@ -37,7 +37,12 @@ class EnterPassword extends LoginEvent {
 }
 
 class SubmitLogin extends LoginEvent {
-  const SubmitLogin();
+  final bool guest;
+
+  const SubmitLogin({this.guest = false});
+
+  @override
+  List<Object?> get props => [guest];
 }
 
 class SubmitSsoLogin extends LoginEvent {

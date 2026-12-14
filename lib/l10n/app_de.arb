@@ -646,5 +646,8 @@
   "metadataStatusBlocked": "Von der Quelle blockiert",
   "metadataStatusMissingKey": "API-Schlüssel fehlt",
   "metadataStatusError": "Fehler",
-  "unsupportedUploadFormat": "Nicht unterstützter Dateityp. Erlaubt: {formats}"
+  "unsupportedUploadFormat": "Nicht unterstützter Dateityp. Erlaubt: {formats}",
+    "continueAsGuest": "Als Gast fortfahren",
+    "guest": "Gast",
+    "loginErrorGuestDisabled": "Dieser Server erlaubt keinen Gastzugang. Ein Admin muss in den Calibre-Web-Einstellungen „Anonymes Durchsuchen erlauben“ aktivieren, oder melde dich mit einem Konto an."
 }

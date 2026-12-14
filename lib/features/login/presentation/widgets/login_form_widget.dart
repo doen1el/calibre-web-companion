@@ -62,6 +62,8 @@ class _LoginFormState extends State<LoginForm> {
         return localizations.loginErrorUnreachable;
       case LoginErrorType.plainHttpOnly:
         return localizations.loginErrorPlainHttpOnly;
+      case LoginErrorType.guestDisabled:
+        return localizations.loginErrorGuestDisabled;
       case LoginErrorType.generic:
       case LoginErrorType.none:
         final raw = state.errorMessage?.replaceFirst('Exception: ', '').trim();
@@ -622,6 +624,16 @@ class _LoginFormState extends State<LoginForm> {
                             ),
                           ),
                         ),
+                        const SizedBox(height: 8),
+                        TextButton.icon(
+                          onPressed:
+                              state.status == LoginStatus.loading
+                                  ? null
+                                  : () =>
+                                      _handleGuestLogin(context, localizations),
+                          icon: const Icon(Icons.person_outline_rounded),
+                          label: Text(localizations.continueAsGuest),
+                        ),
                       ],
                     ],
                   ),
@@ -674,6 +686,21 @@ class _LoginFormState extends State<LoginForm> {
     context.read<LoginBloc>().add(EnterUsername(_usernameController.text));
     context.read<LoginBloc>().add(EnterPassword(_passwordController.text));
     context.read<LoginBloc>().add(const SubmitSsoLogin());
+  }
+
+  void _handleGuestLogin(BuildContext context, AppLocalizations localizations) {
+    if (_urlController.text.trim().isEmpty) {
+      context.showSnackBar(localizations.pleaseFillInAllFields, isError: true);
+      return;
+    }
+
+    var domain = _urlController.text.trim();
+    if (domain.endsWith('/')) domain = domain.substring(0, domain.length - 1);
+    final fullUrl = '${_isHttps ? "https://" : "http://"}$domain';
+
+    final bloc = context.read<LoginBloc>();
+    bloc.add(EnterUrl(fullUrl));
+    bloc.add(const SubmitLogin(guest: true));
   }
 
   void _handleLogin(BuildContext context, AppLocalizations localizations) {

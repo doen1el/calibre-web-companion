@@ -1,0 +1,4 @@
+Nuevo: Asigna un nombre a tus servidores en el selector de cuentas (Yo → icono de cuenta → lápiz) en lugar de ver solo su dirección web
+Corrección: La aplicación sigue el idioma del dispositivo hasta que selecciones uno (iOS siempre se iniciaba en inglés)
+Corrección: La sincronización del progreso de WebDAV conserva la lectura más reciente cuando dos dispositivos estaban sin conexión y sube el progreso guardado sin conexión posteriormente
+Corrección: Al iniciar sesión con https:// en un servidor que solo admite http://, se muestra una indicación clara en lugar de quedarse cargando indefinidamente

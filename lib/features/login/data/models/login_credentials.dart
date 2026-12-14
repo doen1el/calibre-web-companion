@@ -7,6 +7,8 @@ class LoginCredentials extends Equatable {
   final String? serverType;
   // Optional label for the account switcher, shown instead of the address.
   final String? name;
+  // Calibre-Web's "anonymous browsing": no account, the server's Guest user.
+  final bool guest;
 
   const LoginCredentials({
     required this.username,
@@ -14,6 +16,7 @@ class LoginCredentials extends Equatable {
     required this.baseUrl,
     this.serverType,
     this.name,
+    this.guest = false,
   });
 
   bool get hasName => name != null && name!.trim().isNotEmpty;
@@ -29,6 +32,7 @@ class LoginCredentials extends Equatable {
       'baseUrl': baseUrl,
       'serverType': serverType,
       if (hasName) 'name': name!.trim(),
+      if (guest) 'guest': true,
     };
   }
 
@@ -39,9 +43,17 @@ class LoginCredentials extends Equatable {
       baseUrl: json['baseUrl'] ?? '',
       serverType: json['serverType'],
       name: json['name'] as String?,
+      guest: json['guest'] == true,
     );
   }
 
   @override
-  List<Object?> get props => [username, password, baseUrl, serverType, name];
+  List<Object?> get props => [
+    username,
+    password,
+    baseUrl,
+    serverType,
+    name,
+    guest,
+  ];
 }

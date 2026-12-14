@@ -182,14 +182,94 @@ class KoSyncService {
     }
   }
 
+  /// Servers that answered the bookmark API with "no such route", so later
+  /// pushes to them go straight to the KOSync `PUT`.
+  final Set<String> _serversWithoutBookmarkApi = {};
+
+  String _serverKey() {
+    try {
+      return apiService.getBaseUrl();
+    } catch (_) {
+      return '';
+    }
+  }
+
   /// Publishes [percentage] (0-100) as this user's position in [bookId].
+  ///
+  /// NextGen takes it through its bookmark API. Calibre-Web Automated has no
+  /// such API, so there the standard KOSync `PUT` is used, keyed by the
+  /// book's KOReader [document] hash (#239).
   Future<bool> pushProgress({
     required int bookId,
     required double percentage,
     int spineIndex = -1,
+    String? document,
   }) async {
     if (percentage <= 0 || percentage > 100) return false;
 
+    if (!_serversWithoutBookmarkApi.contains(_serverKey()) &&
+        await _pushViaBookmarkApi(
+          bookId: bookId,
+          percentage: percentage,
+          spineIndex: spineIndex,
+        )) {
+      return true;
+    }
+
+    if (document == null || document.isEmpty || spineIndex < 0) return false;
+    return _pushViaKoSync(
+      document: document,
+      percentage: percentage,
+      spineIndex: spineIndex,
+    );
+  }
+
+  /// crengine's xpointer for the start of spine item [spineIndex]. KOReader
+  /// numbers DocFragments by spine position, starting at 1, so other KOReader
+  /// devices can jump to it.
+  static String spineStartXPointer(int spineIndex) =>
+      '/body/DocFragment[${spineIndex + 1}]/body';
+
+  Future<bool> _pushViaKoSync({
+    required String document,
+    required double percentage,
+    required int spineIndex,
+  }) async {
+    try {
+      final response = await apiService.put(
+        endpoint: '/kosync/syncs/progress',
+        authMethod: AuthMethod.basic,
+        body: {
+          'document': document,
+          'progress': spineStartXPointer(spineIndex),
+          'percentage': percentage / 100,
+          'device': 'Calibre Web Companion',
+          'device_id': 'calibre-web-companion',
+        },
+        extraHeaders: _acceptHeaders,
+        checkStatus: false,
+      );
+
+      final ok = response.statusCode >= 200 && response.statusCode < 300;
+      if (!ok) {
+        logger.w('KOSync: PUT rejected with HTTP ${response.statusCode}');
+      } else {
+        logger.i(
+          'KOSync: pushed ${percentage.toStringAsFixed(1)}% for $document',
+        );
+      }
+      return ok;
+    } catch (e) {
+      logger.e('KOSync: PUT for $document failed: $e');
+      return false;
+    }
+  }
+
+  Future<bool> _pushViaBookmarkApi({
+    required int bookId,
+    required double percentage,
+    required int spineIndex,
+  }) async {
     try {
       final bookmark =
           spineIndex >= 0
@@ -215,6 +295,12 @@ class KoSyncService {
         },
         checkStatus: false,
       );
+
+      if (response.statusCode == 404 || response.statusCode == 405) {
+        logger.i('KOSync: no bookmark API, using the KOSync PUT from now on');
+        _serversWithoutBookmarkApi.add(_serverKey());
+        return false;
+      }
 
       // The route answers 204 on success.
       final ok = response.statusCode >= 200 && response.statusCode < 300;

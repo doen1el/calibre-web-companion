@@ -550,5 +550,8 @@
     "widgetTapAction": "Ao tocar no widget",
     "widgetTapActionDescription": "Escolha o que será aberto ao tocar em um livro na tela inicial.",
     "widgetActionOpenApp": "Apenas abrir o app",
-    "widgetHowToAddDescription": "Mantenha pressionada a tela inicial, selecione Widgets e escolha Calibre Web Companion."
+    "widgetHowToAddDescription": "Mantenha pressionada a tela inicial, selecione Widgets e escolha Calibre Web Companion.",
+    "continueAsGuest": "Continuar como convidado",
+    "guest": "Convidado",
+    "loginErrorGuestDisabled": "Este servidor não permite acesso de convidados. Um administrador precisa ativar \"Permitir navegação anônima\" nas configurações do Calibre-Web, ou entre com uma conta."
 }

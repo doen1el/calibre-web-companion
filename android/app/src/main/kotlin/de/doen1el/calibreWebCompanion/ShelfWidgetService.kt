@@ -7,14 +7,8 @@ import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import es.antonborri.home_widget.HomeWidgetPlugin
 import org.json.JSONArray
-import java.io.File
-import kotlin.math.sqrt
 
-private const val MIN_COVER_DIMEN = 96
-private const val MAX_COVER_DIMEN = 256
-// The factory serves items lazily and the host only caches a window of them,
-// so long shelves must not shrink every cover to the minimum.
-private const val COVER_BUDGET_ITEMS = 40
+private const val COVER_DIMEN = 256
 
 class ShelfWidgetService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory =
@@ -25,7 +19,8 @@ private data class ShelfItem(
     val uuid: String,
     val title: String,
     val authors: String,
-    val cover: String
+    val cover: String,
+    val coverUri: Uri? = null
 )
 
 private class ShelfRemoteViewsFactory(private val context: Context) :
@@ -33,27 +28,31 @@ private class ShelfRemoteViewsFactory(private val context: Context) :
 
     private var items: List<ShelfItem> = emptyList()
     private var palette: WidgetTheming.Palette? = null
-    private var coverDimen: Int = MAX_COVER_DIMEN
 
     override fun onCreate() = Unit
 
     override fun onDataSetChanged() {
         val data = HomeWidgetPlugin.getData(context)
-        items = parse(data.getString("sh_json", "") ?: "")
         palette = WidgetTheming.palette(context, data)
-        coverDimen = coverDimenFor(items.size)
-    }
 
-    private fun coverDimenFor(count: Int): Int {
-        if (count <= 0) return MAX_COVER_DIMEN
-
-        val metrics = context.resources.displayMetrics
-        val hostLimit =
-            metrics.widthPixels.toLong() * metrics.heightPixels.toLong() * 4L * 3L / 2L
-        val perItem = hostLimit * 30 / 100 / minOf(count, COVER_BUDGET_ITEMS)
-        val height = sqrt(perItem / 2.7).toInt()
-
-        return height.coerceIn(MIN_COVER_DIMEN, MAX_COVER_DIMEN)
+        // Thumbnails are made here, off the host's thread, so getViewAt only
+        // hands out URIs (#238).
+        val radius = 8f * context.resources.displayMetrics.density
+        items = parse(data.getString("sh_json", "") ?: "").map { item ->
+            if (item.cover.isEmpty()) {
+                item
+            } else {
+                item.copy(
+                    coverUri = runCatching {
+                        WidgetCoverProvider.thumbnailUri(context, item.cover, COVER_DIMEN, radius)
+                    }.getOrNull()
+                )
+            }
+        }
+        WidgetCoverProvider.pruneThumbnails(
+            context,
+            items.mapNotNull { it.coverUri?.lastPathSegment }.toSet()
+        )
     }
 
     override fun onDestroy() {
@@ -70,15 +69,9 @@ private class ShelfRemoteViewsFactory(private val context: Context) :
         views.setTextViewText(R.id.item_authors, item.authors)
         views.setContentDescription(R.id.item_cover, item.title)
 
-        val decoded =
-            if (item.cover.isNotEmpty() && File(item.cover).exists()) {
-                WidgetImages.decodeScaledCover(item.cover, maxDimen = coverDimen)
-            } else {
-                null
-            }
-        if (decoded != null) {
-            val radius = 8f * context.resources.displayMetrics.density
-            views.setImageViewBitmap(R.id.item_cover, WidgetImages.roundBitmap(decoded, radius))
+        val coverUri = item.coverUri
+        if (coverUri != null) {
+            views.setImageViewUri(R.id.item_cover, coverUri)
         } else {
             views.setImageViewResource(R.id.item_cover, R.drawable.widget_cover_placeholder)
         }
