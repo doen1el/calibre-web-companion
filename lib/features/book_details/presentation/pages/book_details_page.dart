@@ -805,6 +805,8 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                 appBar: AppBar(
                   title: Text(localizations.error),
                   leading: IconButton(
+                    tooltip:
+                        MaterialLocalizations.of(context).backButtonTooltip,
                     icon: const Icon(Icons.arrow_back),
                     onPressed:
                         () => Navigator.of(context).pop(_didUpdateMetadata),
@@ -945,6 +947,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                               : book.title,
                         ),
                 leading: IconButton(
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                   onPressed:
                       () => Navigator.of(context).pop(_didUpdateMetadata),
                   icon: const Icon(Icons.arrow_back),

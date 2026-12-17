@@ -133,6 +133,10 @@ class _CloudflareAccessDialogState extends State<CloudflareAccessDialog> {
                 border: const OutlineInputBorder(),
                 labelText: l.cloudflareAccessClientSecret,
                 suffixIcon: IconButton(
+                  tooltip:
+                      _obscureSecret
+                          ? AppLocalizations.of(context)!.showHiddenText
+                          : AppLocalizations.of(context)!.hideText,
                   icon: Icon(
                     _obscureSecret
                         ? Icons.visibility_rounded
