@@ -1,0 +1,28 @@
+Inoffizielle Begleit-App für Calibre-Web. Sie funktioniert auch mit Calibre-Web Automated, Calibre-Web-NextGen, Grimmory, dem calibre Content-Server und anderen OPDS-Katalogen.
+
+Du brauchst einen eigenen Server: Die App enthält keine Bücher, sie zeigt, was in deiner Bibliothek liegt.
+
+Funktionen:
+
+- Anmeldung mit Passwort, über einen SSO-Proxy, im Browser mit Passkey (Magic Link) oder als Gast. Eigene HTTP-Header und selbstsignierte Zertifikate werden unterstützt.
+- Bibliothek als Raster oder Liste durchsuchen, sortieren und Serien als Ordner öffnen.
+- Bücher nach Autor, Serie, Kategorie, Verlag und Bewertung entdecken, dazu beliebte und neue Bücher.
+- Alle Details eines Buchs ansehen, Metadaten bearbeiten und neue Cover hochladen.
+- Bücher als gelesen oder ungelesen markieren, archivieren und in Regalen ordnen.
+- Magic Shelves anlegen und bearbeiten: Regale nach Regeln (nur Calibre-Web Automated und Calibre-Web-NextGen).
+- Bücher per ISBN-Barcode hinzufügen.
+- EPUB, PDF und CBZ im eingebauten Reader lesen, mit Lesezeichen.
+- Lesefortschritt mit KOReader Sync oder deinem eigenen WebDAV-Server abgleichen.
+- Bücher an Kindle oder Kobo senden, über BookDrop oder die E-Mail-Funktion von Calibre-Web.
+- Bücher auf deinen Server hochladen.
+- Die ganze Bibliothek oder einzelne Bücher zum Offline-Lesen auf dem Gerät behalten.
+- Widgets für den Startbildschirm: das aktuelle Buch und deine Bibliotheksstatistik.
+- Bücher mit Shelfmark in deine Sammlung laden. Diese App unterstützt keine Piraterie urheberrechtlich geschützter Werke und ermutigt nicht dazu; bitte lade nur Inhalte herunter, zu denen du rechtlich berechtigt bist.
+- Buchaktionen und Abschnitte umsortieren oder ausblenden, ein Theme wählen, den E-Ink-Modus einschalten und die Textgröße ändern.
+- In 19 Sprachen verfügbar, übersetzt von der Community auf Weblate.
+
+Open Source: Die App ist freie Software (GNU GPL v3), der Quellcode liegt auf GitHub.
+
+Die App wird aktiv weiterentwickelt. Fehler und Ideen bitte als Issue auf GitHub melden.
+
+Danke an: Calibre-Web, Calibre-Web Automated, Shelfmark, BookDrop, Flutter.
