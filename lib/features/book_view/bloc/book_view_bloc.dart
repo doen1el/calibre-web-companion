@@ -9,9 +9,12 @@ class BookViewBloc extends Bloc<BookViewEvent, BookViewState> {
   final Logger logger;
 
   static const int _seriesFolderLimit = 1000;
+  static const String _seriesFoldersOption = 'series:folders';
 
+  // The saved sort is read here, not in LoadViewSettings, because LoadBooks
+  // is dispatched right after it and must already page in that order (#245).
   BookViewBloc({required this.repository, required this.logger})
-    : super(const BookViewState()) {
+    : super(_withSavedSort(const BookViewState(), repository)) {
     on<LoadViewSettings>(_onLoadSettings);
     on<LoadBooks>(_onLoadBooks);
     on<LoadMoreBooks>(_onLoadMoreBooks);
@@ -28,10 +31,36 @@ class BookViewBloc extends Bloc<BookViewEvent, BookViewState> {
     on<ChangeLibrary>(_onChangeLibrary);
   }
 
+  static BookViewState _withSavedSort(
+    BookViewState state,
+    BookViewRepository repository,
+  ) {
+    final saved = repository.getSortOption();
+    if (saved == null) return state;
+    if (saved == _seriesFoldersOption) {
+      final folders = repository.getCapabilities().discover;
+      return state.copyWith(
+        sortBy: 'series',
+        sortOrder: 'asc',
+        seriesFolderMode: folders,
+      );
+    }
+    final parts = saved.split(':');
+    if (parts.length != 2) return state;
+    return state.copyWith(
+      sortBy: parts[0],
+      sortOrder: parts[1],
+      seriesFolderMode: false,
+    );
+  }
+
   Future<void> _onLoadSettings(
     LoadViewSettings event,
     Emitter<BookViewState> emit,
   ) async {
+    // Synchronous on purpose: an account switch sends LoadViewSettings and
+    // RefreshBooks together, and the new load must see the restored sort.
+    emit(_withSavedSort(state, repository));
     try {
       final columnCount = await repository.getColumnCount();
       final isListView = await repository.getIsListView();
@@ -159,6 +188,7 @@ class BookViewBloc extends Bloc<BookViewEvent, BookViewState> {
     Emitter<BookViewState> emit,
   ) async {
     logger.i('Sorting by ${event.sortBy} ${event.sortOrder}');
+    await repository.setSortOption('${event.sortBy}:${event.sortOrder}');
 
     emit(
       state.copyWith(
@@ -178,6 +208,7 @@ class BookViewBloc extends Bloc<BookViewEvent, BookViewState> {
     EnterSeriesFolderMode event,
     Emitter<BookViewState> emit,
   ) async {
+    await repository.setSortOption(_seriesFoldersOption);
     emit(
       state.copyWith(
         sortBy: 'series',

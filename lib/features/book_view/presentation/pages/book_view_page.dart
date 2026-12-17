@@ -405,6 +405,10 @@ class _BookViewPageState extends State<BookViewPage> {
     return PopupMenuButton<String>(
       icon: const Icon(Icons.sort),
       tooltip: localizations.sorting,
+      initialValue:
+          state.seriesFolderMode
+              ? 'series:folders'
+              : '${state.sortBy}:${state.sortOrder}',
       onSelected: (String value) {
         if (value == 'series:folders') {
           context.read<BookViewBloc>().add(const EnterSeriesFolderMode());

@@ -54,6 +54,10 @@ class BookViewRepository {
     await datasource.setColumnCount(count);
   }
 
+  String? getSortOption() => datasource.getSortOption();
+
+  Future<void> setSortOption(String option) => datasource.setSortOption(option);
+
   bool getShowCoverDetails() => datasource.getShowCoverDetails();
 
   Future<void> setShowCoverDetails(bool show) =>
