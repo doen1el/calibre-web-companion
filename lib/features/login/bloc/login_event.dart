@@ -49,6 +49,10 @@ class SubmitSsoLogin extends LoginEvent {
   const SubmitSsoLogin();
 }
 
+class CompleteMagicLinkLogin extends LoginEvent {
+  const CompleteMagicLinkLogin();
+}
+
 class ResetLoginStatus extends LoginEvent {
   const ResetLoginStatus();
 }

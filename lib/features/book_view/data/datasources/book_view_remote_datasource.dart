@@ -458,6 +458,12 @@ class BookViewRemoteDatasource {
     await _preferences.setBool('is_list_view', isList);
   }
 
+  // 'series:folders' stands for the series folder view.
+  String? getSortOption() => _preferences.getString('book_view_sort');
+
+  Future<void> setSortOption(String option) =>
+      _preferences.setString('book_view_sort', option);
+
   bool getShowCoverDetails() {
     return _preferences.getBool('grid_show_cover_details') ?? true;
   }

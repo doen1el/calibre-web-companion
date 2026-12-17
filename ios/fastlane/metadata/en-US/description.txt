@@ -4,8 +4,8 @@ You need your own server: the app does not include any books, it shows what is s
 
 Features:
 
-- Connect to your Calibre-Web (Automated), Grimmory, calibre and OPDS servers, including reverse proxy / SSO setups, custom HTTP headers and self-signed certificates.
-- Browse your whole library with smooth, fast navigation.
+- Connect to your Calibre-Web (Automated), Grimmory, calibre and OPDS servers, including reverse proxy / SSO setups, custom HTTP headers and self-signed certificates. Sign in via the browser with a passkey (magic link) or as a guest.
+- Browse your library as a grid or list, sort it, search it and open series as folders.
 - Discover books by category, author, series, publisher, rating, hot & trending, and more.
 - View rich details for every book, edit its metadata and upload new covers.
 - Mark books as read or unread, archive them and organize them into shelves.
@@ -18,7 +18,7 @@ Features:
 - Sync your whole library or selected books for offline reading; downloads also show up in the Files app.
 - Check your collection statistics at a glance.
 - Make it yours: reorder or hide book actions, detail sections and Discover sections, choose a theme, enable e-ink mode and adjust the text size.
-- Available in 20 languages.
+- Available in 19 languages.
 
 Open source: the app is free software (GNU GPL v3). The price only covers Apple's yearly developer fee, it is not meant to make a profit. The source code is on GitHub, and you can build the app yourself.
 

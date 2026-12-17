@@ -1,0 +1,7 @@
+New: Sign in via the browser with a magic link, so passkey logins (for example Pocket ID) work with Calibre-Web
+New: "Continue as guest" opens Calibre-Web servers that allow anonymous browsing, without an account
+Fix: The Books screen remembers the chosen sort order
+Fix: No empty placeholder card at the end of short book lists
+Fix: Books load reliably with "Strong" session protection, also when the network changes
+Fix: KOReader sync now saves reading progress on Calibre-Web Automated too
+Fix: Clear hint when a calibre content server is added as "Calibre Web"

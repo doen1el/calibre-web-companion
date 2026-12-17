@@ -74,7 +74,7 @@
     "diagProbeOpdsStats": "OPDS istatistikleri",
     "diagProbeCoverImage": "Kapak resmi",
     "diagHintOk": "Veri uç noktası çalışıyor. Uygulama yine de kitap göstermiyorsa kitaplık / sunucu türü seçimini kontrol edin.",
-    "diagHintBlocked": "Veri uç noktası bir kimlik doğrulama katmanı tarafından engelleniyor (ters proxy / SSO). OPDS (HTTP Basic) hâlâ çalışabilir, ancak AJAX uç noktaları gerçek bir proxy oturumuna ihtiyaç duyar — SSO girişini veya bir başlık belirteci atlamasını kullanın.",
+    "diagHintBlocked": "Veri uç noktası bir kimlik doğrulama katmanı tarafından engelleniyor (ters proxy / SSO). OPDS (HTTP Basic) hâlâ çalışabilir, ancak AJAX uç noktaları gerçek bir proxy oturumuna ihtiyaç duyar, SSO girişini veya bir başlık belirteci atlamasını kullanın.",
     "diagHintAuth": "Sunucu oturumu reddetti (401/403). Yeniden giriş yapın. \"Strong session protection\" etkinse oturumu IP + User-Agent ile bağlar.",
     "diagHintServerError": "Sunucu, veri uç noktası için 5xx hatası döndürdü.",
     "diagHintUnreachable": "Veri uç noktasına ulaşılamadı.",
@@ -362,7 +362,6 @@
     "systemThemeDescription": "",
     "completed": "",
     "successfullyDeletedShelf": "",
-    "errorOpeningBookInInternalReaderPdf": "",
     "noCover": "",
     "successfullyDownloadedBook": "",
     "syncing": "",
@@ -475,5 +474,13 @@
     "syncsReadingProgress": "",
     "continueAsGuest": "Misafir olarak devam et",
     "guest": "Misafir",
-    "loginErrorGuestDisabled": "Bu sunucu misafir erişimine izin vermiyor. Bir yöneticinin Calibre-Web ayarlarında \"Anonim gezinmeye izin ver\" seçeneğini etkinleştirmesi gerekir veya bir hesapla giriş yapın."
+    "loginErrorGuestDisabled": "Bu sunucu misafir erişimine izin vermiyor. Bir yöneticinin Calibre-Web ayarlarında \"Anonim gezinmeye izin ver\" seçeneğini etkinleştirmesi gerekir veya bir hesapla giriş yapın.",
+    "magicLinkLogin": "Tarayıcıda oturum aç (passkey)",
+    "magicLinkDescription": "Bu bağlantıyı Calibre-Web'e örneğin bir passkey ile giriş yapabildiğin bir tarayıcıda aç ve girişi onayla. Uygulama ardından kendiliğinden oturum açar. Bağlantı her cihazda çalışır.",
+    "magicLinkOpenBrowser": "Tarayıcıda aç",
+    "magicLinkCopy": "Bağlantıyı kopyala",
+    "magicLinkCopied": "Bağlantı kopyalandı",
+    "magicLinkWaiting": "Onay bekleniyor…",
+    "magicLinkExpired": "Bağlantının süresi doldu. Yeni bir bağlantı için yeniden başla.",
+    "magicLinkDisabled": "Tarayıcı ile giriş bu sunucuda kapalı. Bir yöneticinin Calibre-Web temel yapılandırmasında \"Uzaktan giriş (sihirli bağlantı)\" seçeneğini etkinleştirmesi gerekir."
 }

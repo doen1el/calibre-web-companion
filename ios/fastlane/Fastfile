@@ -78,19 +78,21 @@ def pubspec_version
   version.split("+")
 end
 
-# Reuses the Android changelogs (named after the F-Droid versionCode).
+# App Store notes live apart from the Android changelogs: Apple rejects notes
+# that mention other platforms, so they are written for iOS on purpose.
+# ios/fastlane/changelogs/<locale>/<pubspec build number>.txt
 def release_notes
   build_number = pubspec_version.last
-  code = Dir.chdir(ROOT) do
-    sh("bash", ".github/scripts/android_version_code.sh", build_number, log: false).strip
-  end
   notes = {}
   STORE_LOCALES.each do |locale|
-    file = File.join(ROOT, "fastlane/metadata/android", locale, "changelogs", "#{code}.txt")
+    file = File.join(LANE_DIR, "changelogs", locale, "#{build_number}.txt")
     notes[locale] = File.read(file).strip if File.exist?(file)
   end
-  STORE_LOCALES.each { |locale| notes[locale] ||= notes["en-US"] } if notes["en-US"]
-  UI.important("No changelog for versionCode #{code}, release notes stay empty") if notes.empty?
+  UI.user_error!("No App Store release notes in ios/fastlane/changelogs/en-US/#{build_number}.txt") unless notes["en-US"]
+  STORE_LOCALES.each { |locale| notes[locale] ||= notes["en-US"] }
+  notes.each do |locale, text|
+    UI.user_error!("#{locale} release notes mention Android") if text.match?(/android/i)
+  end
   notes
 end
 

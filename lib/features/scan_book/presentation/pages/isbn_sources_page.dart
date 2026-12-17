@@ -80,7 +80,7 @@ class _IsbnSourcesPageState extends State<IsbnSourcesPage> {
 
   String _label(IsbnMetadataSource source) =>
       source == IsbnMetadataSource.bnf
-          ? 'BnF — Bibliothèque nationale de France'
+          ? 'BnF (Bibliothèque nationale de France)'
           : source.label;
 
   @override

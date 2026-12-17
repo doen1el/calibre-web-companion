@@ -92,7 +92,7 @@
     "diagProbeOpdsStats": "OPDS-statistika",
     "diagProbeCoverImage": "Kaanepilt",
     "diagHintOk": "Andmete lõpp-punkt töötab. Kui rakendus ikka raamatuid ei näita, kontrolli raamatukogu / serveritüübi valikut.",
-    "diagHintBlocked": "Andmete lõpp-punkti püüab kinni autentimiskiht (pöördproksi / SSO). OPDS (HTTP Basic) võib veel töötada, kuid AJAX-lõpp-punktid vajavad päris proksiseanssi — kasuta SSO-sisselogimist või päise-loa möödaviiku.",
+    "diagHintBlocked": "Andmete lõpp-punkti püüab kinni autentimiskiht (pöördproksi / SSO). OPDS (HTTP Basic) võib veel töötada, kuid AJAX-lõpp-punktid vajavad päris proksiseanssi, kasuta SSO-sisselogimist või päise-loa möödaviiku.",
     "diagHintAuth": "Server lükkas seansi tagasi (401/403). Logi uuesti sisse. Kui \"Strong session protection\" on lubatud, seob see seansi IP + User-Agent külge.",
     "diagHintServerError": "Server tagastas andmete lõpp-punktile 5xx vea.",
     "diagHintUnreachable": "Andmete lõpp-punkti ei õnnestunud saavutada.",
@@ -369,7 +369,6 @@
     "clearLogs": "",
     "systemThemeDescription": "",
     "successfullyDeletedShelf": "",
-    "errorOpeningBookInInternalReaderPdf": "",
     "noCover": "",
     "successfullyDownloadedBook": "",
     "syncing": "",
@@ -475,5 +474,13 @@
     "syncsReadingProgress": "",
     "continueAsGuest": "Jätka külalisena",
     "guest": "Külaline",
-    "loginErrorGuestDisabled": "See server ei luba külalisjuurdepääsu. Administraator peab Calibre-Webi seadetes lubama anonüümse sirvimise või logi sisse kontoga."
+    "loginErrorGuestDisabled": "See server ei luba külalisjuurdepääsu. Administraator peab Calibre-Webi seadetes lubama anonüümse sirvimise või logi sisse kontoga.",
+    "magicLinkLogin": "Logi sisse brauseris (pääsuvõti)",
+    "magicLinkDescription": "Ava see link brauseris, kus saad Calibre-Webi sisse logida, näiteks pääsuvõtmega, ja kinnita sisselogimine. Rakendus logib seejärel ise sisse. Link töötab igas seadmes.",
+    "magicLinkOpenBrowser": "Ava brauseris",
+    "magicLinkCopy": "Kopeeri link",
+    "magicLinkCopied": "Link kopeeritud",
+    "magicLinkWaiting": "Ootan kinnitust…",
+    "magicLinkExpired": "Link on aegunud. Alusta uuesti, et saada uus.",
+    "magicLinkDisabled": "Brauseris sisselogimine on selles serveris välja lülitatud. Administraator peab Calibre-Webi põhiseadetes lubama „Kaugsisselogimine (maagiline link)“."
 }

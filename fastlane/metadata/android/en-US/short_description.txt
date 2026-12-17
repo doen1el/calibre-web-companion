@@ -1,1 +1,1 @@
-Unofficial companion app for calibre web (automated)
+Unofficial app for Calibre-Web, Calibre-Web Automated, calibre and OPDS

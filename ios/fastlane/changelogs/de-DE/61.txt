@@ -1,0 +1,7 @@
+Neu: Anmeldung im Browser per Magic Link, damit Passkey-Logins (zum Beispiel Pocket ID) mit Calibre-Web funktionieren
+Neu: „Als Gast fortfahren“ öffnet Calibre-Web-Server mit anonymem Zugriff, ganz ohne Konto
+Fix: Die Bücheransicht merkt sich die gewählte Sortierung
+Fix: Keine leere Platzhalterkarte mehr am Ende kurzer Bücherlisten
+Fix: Bücher laden zuverlässig mit „Strong“-Sitzungsschutz, auch wenn das Netzwerk wechselt
+Fix: Die KOReader-Synchronisierung speichert den Lesefortschritt jetzt auch bei Calibre-Web Automated
+Fix: Klarer Hinweis, wenn ein calibre-Content-Server als „Calibre Web“ hinzugefügt wird

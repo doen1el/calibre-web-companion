@@ -34,6 +34,7 @@ class DownloadsTabWidget extends StatelessWidget {
                       ),
                     ),
                     IconButton(
+                      tooltip: AppLocalizations.of(context)!.refresh,
                       icon: const Icon(Icons.refresh),
                       onPressed:
                           () => context.read<DownloadServiceBloc>().add(

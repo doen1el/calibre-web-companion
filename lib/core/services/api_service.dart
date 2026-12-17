@@ -261,7 +261,22 @@ class ApiService {
     var parsed = _tryDecodeJsonMap(response.body);
     if (parsed != null) return parsed;
 
-    if (_looksLikeHtml(response.body) && _hasStoredCredentials) {
+    final withoutSession = cookieWithoutCalibreWebSession(_cookie);
+    if (_looksLikeHtml(response.body) && withoutSession != null) {
+      _logger.w(
+        'Got HTML from "$endpoint"; retrying with the remember cookie only.',
+      );
+      response = await get(
+        endpoint: endpoint,
+        authMethod: authMethod,
+        queryParams: queryParams,
+        extraHeaders: {'Cookie': withoutSession},
+      );
+      parsed = _tryDecodeJsonMap(response.body);
+      if (parsed != null) return parsed;
+    }
+
+    if (_looksLikeHtml(response.body) && _canReauthenticate) {
       _logger.w(
         'Got HTML instead of JSON from "$endpoint", session likely lost; re-authenticating and retrying.',
       );
@@ -303,8 +318,43 @@ class ApiService {
   bool get _hasStoredCredentials =>
       (_username?.isNotEmpty ?? false) && (_password?.isNotEmpty ?? false);
 
+  bool get _canReauthenticate =>
+      _hasStoredCredentials || cookieWithoutCalibreWebSession(_cookie) != null;
+
+  /// Calibre-Web's "Strong" session protection drops the whole session as
+  /// soon as the client IP or User-Agent differs from the login (a phone
+  /// switching between IPv4 and IPv6 is enough). A request that carries only
+  /// the remember cookie is logged in again from it in that same request, so
+  /// this returns the cookie header minus the Flask session, or null when
+  /// there is no remember cookie to fall back on (#83, #154).
+  static String? cookieWithoutCalibreWebSession(String? cookieHeader) {
+    if (cookieHeader == null || cookieHeader.isEmpty) return null;
+    const rememberSuffix = 'remember_token';
+    final cookies = <String, String>{};
+    for (final part in cookieHeader.split(';')) {
+      final idx = part.indexOf('=');
+      if (idx <= 0) continue;
+      cookies[part.substring(0, idx).trim()] = part.substring(idx + 1).trim();
+    }
+    String? remember;
+    for (final name in cookies.keys) {
+      if (name.endsWith(rememberSuffix) && cookies[name]!.isNotEmpty) {
+        remember = name;
+        break;
+      }
+    }
+    if (remember == null) return null;
+    // COOKIE_PREFIX applies to both cookie names.
+    final prefix = remember.substring(
+      0,
+      remember.length - rememberSuffix.length,
+    );
+    if (cookies.remove('${prefix}session') == null) return null;
+    return cookies.entries.map((e) => '${e.key}=${e.value}').join('; ');
+  }
+
   Future<bool> _reauthenticate() async {
-    if (!_hasStoredCredentials) return false;
+    if (!_canReauthenticate) return false;
 
     final inFlight = _reauthFuture;
     if (inFlight != null) return inFlight;
@@ -319,10 +369,16 @@ class ApiService {
   }
 
   Future<bool> _performReauthentication() async {
+    if (await _renewSessionFromRememberCookie()) return true;
+    if (!_hasStoredCredentials) return false;
     try {
       final response = await post(
         endpoint: '/login',
-        body: {'username': _username!, 'password': _password!},
+        body: {
+          'username': _username!,
+          'password': _password!,
+          'remember_me': 'on',
+        },
         authMethod: AuthMethod.none,
         contentType: 'application/x-www-form-urlencoded',
         useCsrf: true,
@@ -343,6 +399,29 @@ class ApiService {
       return false;
     } catch (e) {
       _logger.e('Re-authentication error: $e');
+      return false;
+    }
+  }
+
+  Future<bool> _renewSessionFromRememberCookie() async {
+    final withoutSession = cookieWithoutCalibreWebSession(_cookie);
+    if (withoutSession == null) return false;
+    try {
+      // get() merges the new session cookie the server answers with.
+      final response = await get(
+        endpoint: '/ajax/listbooks',
+        authMethod: AuthMethod.cookie,
+        queryParams: const {'limit': '1'},
+        extraHeaders: {'Cookie': withoutSession},
+        checkStatus: false,
+      );
+      final ok =
+          response.statusCode == 200 &&
+          _tryDecodeJsonMap(response.body) != null;
+      _logger.i('Session renewal from the remember cookie: $ok');
+      return ok;
+    } catch (e) {
+      _logger.w('Session renewal from the remember cookie failed: $e');
       return false;
     }
   }

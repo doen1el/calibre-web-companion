@@ -58,7 +58,7 @@ class DiagnosticResult {
   String toReportLine() {
     final code = statusCode != null ? ' [$statusCode]' : '';
     final ct = contentType != null ? ' ($contentType)' : '';
-    final buffer = StringBuffer('${verdict.symbol} $label — $path$code$ct');
+    final buffer = StringBuffer('${verdict.symbol} $label: $path$code$ct');
     if (redirectLocation != null) {
       buffer.write('\n      -> redirect: $redirectLocation');
     }

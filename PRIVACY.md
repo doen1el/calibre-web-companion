@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 2026-11-18_
+_Last updated: 2026-12-17_
 
 Calibre Web Companion ("the app") is an open-source client for servers that
 you run or have access to yourself, such as Calibre-Web, Calibre-Web Automated
@@ -49,5 +49,7 @@ The app only connects to services you configure or actively use:
 
 ## Contact
 
-Questions about this policy: please open an issue at
+Questions about this policy or your data: privacy@doen1el.de
+
+Help with the app: cwc@doen1el.de, or open an issue at
 https://github.com/doen1el/calibre-web-companion/issues

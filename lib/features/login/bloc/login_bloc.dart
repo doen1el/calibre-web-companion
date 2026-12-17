@@ -17,6 +17,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     on<EnterPassword>(_onEnterPassword);
     on<SubmitLogin>(_onSubmitLogin);
     on<SubmitSsoLogin>(_onSubmitSsoLogin);
+    on<CompleteMagicLinkLogin>(_onCompleteMagicLinkLogin);
     on<ResetLoginStatus>(_onResetLoginStatus);
     on<LoginLogOut>(_onLogOut);
     on<ChangeServerType>(_onChangeServerType);
@@ -241,6 +242,40 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
           status: LoginStatus.failure,
           errorMessage: e.toString(),
           errorType: _classifyLoginError(e.toString()),
+          loadingType: LoginLoadingType.initial,
+        ),
+      );
+    }
+  }
+
+  Future<void> _onCompleteMagicLinkLogin(
+    CompleteMagicLinkLogin event,
+    Emitter<LoginState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        status: LoginStatus.loading,
+        loadingType: LoginLoadingType.sso,
+      ),
+    );
+    final result = await loginRepository.completeMagicLinkLogin(
+      state.url,
+      state.username,
+      state.password,
+    );
+    if (result.isSuccess) {
+      emit(
+        state.copyWith(
+          status: LoginStatus.success,
+          loadingType: LoginLoadingType.initial,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          status: LoginStatus.failure,
+          errorMessage: result.errorMessage,
+          errorType: _classifyLoginError(result.errorMessage),
           loadingType: LoginLoadingType.initial,
         ),
       );

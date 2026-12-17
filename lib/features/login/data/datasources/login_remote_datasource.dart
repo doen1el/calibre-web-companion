@@ -6,6 +6,8 @@ import 'package:calibre_web_companion/core/services/api_service.dart';
 import 'package:calibre_web_companion/core/utils/http_header_utils.dart';
 import 'package:calibre_web_companion/features/login/bloc/login_state.dart';
 import 'package:calibre_web_companion/features/login/data/models/login_credentials.dart';
+import 'package:calibre_web_companion/features/login/data/models/magic_link.dart';
+import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -239,13 +241,23 @@ class LoginRemoteDataSource {
       return true;
     }
 
-    final response = await apiService.post(
-      endpoint: '/login',
-      body: credentials.toFormData(),
-      authMethod: AuthMethod.none,
-      contentType: 'application/x-www-form-urlencoded',
-      useCsrf: true,
-    );
+    final http.Response response;
+    try {
+      // The CSRF token is read from GET /login first, which already fails on
+      // a server without that page.
+      response = await apiService.post(
+        endpoint: '/login',
+        body: credentials.toFormData(),
+        authMethod: AuthMethod.none,
+        contentType: 'application/x-www-form-urlencoded',
+        useCsrf: true,
+      );
+    } catch (e) {
+      if (e is! RedirectException && await _isCalibreContentServer()) {
+        throw _wrongServerTypeCalibre();
+      }
+      rethrow;
+    }
 
     if (response.statusCode == 200 || response.statusCode == 302) {
       final isSuccess = !response.body.contains('flash_danger');
@@ -271,7 +283,34 @@ class LoginRemoteDataSource {
     logger.e(
       'Login failed: ${response.reasonPhrase ?? response.body} ${response.statusCode}',
     );
+    if (response.statusCode == 404 && await _isCalibreContentServer()) {
+      throw _wrongServerTypeCalibre();
+    }
     throw Exception(response.reasonPhrase ?? response.body);
+  }
+
+  Exception _wrongServerTypeCalibre() => Exception(
+    'This is a calibre content server, not Calibre-Web. '
+    'Choose "Calibre" as the server type',
+  );
+
+  // The stock calibre server has no /login, so picking "Calibre-Web" for it
+  // only ever showed a bare 404 (#154).
+  Future<bool> _isCalibreContentServer() async {
+    try {
+      final response = await apiService.get(
+        endpoint: '/ajax/library-info',
+        authMethod: AuthMethod.none,
+        checkStatus: false,
+      );
+      final challenge = response.headers['www-authenticate'] ?? '';
+      return (response.statusCode == 200 &&
+              response.body.contains('library_map')) ||
+          (response.statusCode == 401 &&
+              challenge.toLowerCase().contains('calibre'));
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> _startSsoLogin(String baseUrl) async {
@@ -677,6 +716,102 @@ class LoginRemoteDataSource {
       return ServerType.calibre;
     }
     return ServerType.calibreWeb;
+  }
+
+  /// Calibre-Web's "magic link" remote login: this device gets a token, the
+  /// user approves it in any browser they are signed in to, and the next poll
+  /// logs this session in. Browsers can use passkeys, the in-app web view
+  /// cannot (#243).
+  Future<MagicLinkTicket> startMagicLinkLogin(String baseUrl) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('base_url', baseUrl);
+    await prefs.setString('server_type', ServerType.calibreWeb.name);
+    await prefs.setBool('is_guest_session', false);
+    await prefs.setBool('is_sso_session', false);
+    await prefs.remove('calibre_web_cookie');
+    await prefs.remove('calibre_web_session');
+    await apiService.initialize();
+
+    final response = await apiService.get(
+      endpoint: '/remote/login',
+      authMethod: AuthMethod.none,
+      checkStatus: false,
+    );
+    if (response.statusCode == 403) throw const MagicLinkDisabledException();
+
+    final document = html_parser.parse(response.body);
+    final token =
+        document.querySelector('#verify_url')?.attributes['data-token'];
+    final csrf =
+        document.querySelector('input[name="csrf_token"]')?.attributes['value'];
+    if (token == null || token.isEmpty || csrf == null || csrf.isEmpty) {
+      logger.w('No magic link token in /remote/login (${response.statusCode})');
+      throw const MagicLinkDisabledException();
+    }
+
+    // The server builds its own link from the Host it sees, which behind a
+    // reverse proxy can be an internal address.
+    final base =
+        baseUrl.endsWith('/')
+            ? baseUrl.substring(0, baseUrl.length - 1)
+            : baseUrl;
+    return MagicLinkTicket(
+      token: token,
+      csrfToken: csrf,
+      verifyUrl: '$base/verify/$token',
+    );
+  }
+
+  Future<MagicLinkStatus> pollMagicLinkLogin(MagicLinkTicket ticket) async {
+    final response = await apiService.post(
+      endpoint: '/ajax/verify_token',
+      body: {'token': ticket.token, 'csrf_token': ticket.csrfToken},
+      authMethod: AuthMethod.cookie,
+      contentType: 'application/x-www-form-urlencoded',
+      extraHeaders: const {'X-Requested-With': 'XMLHttpRequest'},
+      checkStatus: false,
+    );
+    if (response.statusCode == 403) throw const MagicLinkDisabledException();
+
+    final Object? data;
+    try {
+      data = jsonDecode(response.body);
+    } catch (_) {
+      throw Exception(
+        'Unexpected magic link response (${response.statusCode})',
+      );
+    }
+    final status = data is Map ? data['status'] : null;
+    switch (status) {
+      case 'success':
+        return MagicLinkStatus.approved;
+      case 'not_verified':
+        return MagicLinkStatus.pending;
+      default:
+        // Unknown and expired tokens alike: the user has to start over.
+        return MagicLinkStatus.expired;
+    }
+  }
+
+  Future<void> completeMagicLinkLogin(LoginCredentials credentials) async {
+    final prefs = await SharedPreferences.getInstance();
+    // Optional, only for the OPDS endpoints, which need HTTP Basic.
+    await prefs.setString('username', credentials.username);
+    await prefs.setString('password', credentials.password);
+    await apiService.initialize();
+
+    final response = await apiService.get(
+      endpoint: '/ajax/listbooks',
+      authMethod: AuthMethod.cookie,
+      queryParams: const {'limit': '1'},
+      checkStatus: false,
+    );
+    if (response.statusCode != 200 ||
+        response.body.trimLeft().startsWith('<')) {
+      await prefs.remove('calibre_web_cookie');
+      throw Exception('Magic link session was not accepted');
+    }
+    await _saveAccountToHistory(credentials, ServerType.calibreWeb);
   }
 
   Future<void> finalizeSsoSession({

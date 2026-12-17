@@ -4,6 +4,7 @@ import 'package:calibre_web_companion/core/utils/plain_http_hint.dart';
 import 'package:calibre_web_companion/features/login/bloc/login_state.dart';
 import 'package:calibre_web_companion/features/login/data/datasources/login_remote_datasource.dart';
 import 'package:calibre_web_companion/features/login/data/models/login_credentials.dart';
+import 'package:calibre_web_companion/features/login/data/models/magic_link.dart';
 import 'package:logger/logger.dart';
 
 abstract class LoginFailure {}
@@ -140,6 +141,31 @@ class LoginRepository {
         baseUrl: baseUrl,
         username: username,
         password: password,
+      );
+      return LoginResult.success();
+    } catch (e) {
+      return LoginResult.failure(e.toString());
+    }
+  }
+
+  Future<MagicLinkTicket> startMagicLinkLogin(String baseUrl) =>
+      dataSource.startMagicLinkLogin(baseUrl);
+
+  Future<MagicLinkStatus> pollMagicLinkLogin(MagicLinkTicket ticket) =>
+      dataSource.pollMagicLinkLogin(ticket);
+
+  Future<LoginResult> completeMagicLinkLogin(
+    String baseUrl,
+    String username,
+    String password,
+  ) async {
+    try {
+      await dataSource.completeMagicLinkLogin(
+        LoginCredentials(
+          username: username,
+          password: password,
+          baseUrl: baseUrl,
+        ),
       );
       return LoginResult.success();
     } catch (e) {

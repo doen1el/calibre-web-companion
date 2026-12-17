@@ -1,21 +1,28 @@
-Unofficial companion app for Calibre-Web and Calibre-Web Automated. Browse your book collection and manage your digital library on the go.
+Unofficial companion app for Calibre-Web. It also works with Calibre-Web Automated, Calibre-Web-NextGen, Grimmory, the calibre content server and other OPDS catalogs.
 
-Built with Flutter and Material You for a modern, intuitive and responsive experience. Available for Android, in 15 languages.
+You need your own server: the app contains no books, it shows what is stored in your library.
 
 Features:
 
-- Connect to your Calibre-Web (Automated) server, including reverse-proxy / SSO setups, custom HTTP headers and self-signed certificates.
-- Browse your whole library and discover books by author, series, publisher, rating, hot & trending, and more.
-- View rich details for every book, edit its metadata, and upload new covers.
-- Mark books as read or unread, archive them, and organize them into shelves.
-- Create, edit and browse Magic Shelves: dynamic, rule-based shelves (Calibre-Web Automated only).
-- Add books quickly by scanning their ISBN barcode.
-- Read books in the built-in eBook reader and sync your reading progress across devices via WebDAV.
-- Send books to your e-reader (Kindle/Kobo) via BookDrop or Calibre-Web's email function.
+- Sign in with a password, through an SSO proxy, via the browser with a passkey (magic link), or as a guest. Custom HTTP headers and self-signed certificates are supported.
+- Browse your library as a grid or list, sort it, search it and open series as folders.
+- Discover books by author, series, category, publisher, rating, hot and new books.
+- See every detail of a book, edit its metadata and upload new covers.
+- Mark books as read or unread, archive them and organize them into shelves.
+- Create and edit Magic Shelves: rule-based shelves (Calibre-Web Automated and Calibre-Web-NextGen only).
+- Add books by scanning their ISBN barcode.
+- Read EPUB, PDF and CBZ in the built-in reader, with bookmarks.
+- Sync reading progress with KOReader Sync or your own WebDAV server.
+- Send books to your Kindle or Kobo via BookDrop or Calibre-Web's email function.
+- Upload books to your server.
+- Keep the whole library or selected books on your device for offline reading.
+- Home screen widgets for the book you are reading and your library statistics.
 - Download books into your collection with Shelfmark. This app does not support or encourage the piracy of copyrighted works; please only download content you are legally entitled to.
-- Upload books to your server, and sync your whole library or selected books for offline reading.
-- Make it yours: reorder or hide book actions and sections, choose a theme, enable e-ink mode, and adjust the text size.
+- Reorder or hide book actions and sections, choose a theme, turn on e-ink mode and change the text size.
+- Available in 19 languages, translated by the community on Weblate.
 
-The app is in active development. You can open issues on GitHub for bugs, feedback and feature ideas.
+Open source: the app is free software (GNU GPL v3), and the source code is on GitHub.
+
+The app is in active development. Please report bugs and ideas as issues on GitHub.
 
 Credits: Calibre-Web, Calibre-Web Automated, Shelfmark, BookDrop, Flutter.

@@ -4,8 +4,8 @@ Du brauchst einen eigenen Server: Die App enthält keine Bücher, sie zeigt an, 
 
 Funktionen:
 
-- Verbindung zu deinem Calibre-Web- (Automated), Grimmory-, calibre- und OPDS-Server, auch hinter Reverse-Proxy / SSO, mit eigenen HTTP-Headern und selbstsignierten Zertifikaten.
-- Durchsuche deine ganze Bibliothek mit flüssiger, schneller Navigation.
+- Verbindung zu deinem Calibre-Web- (Automated), Grimmory-, calibre- und OPDS-Server, auch hinter Reverse-Proxy / SSO, mit eigenen HTTP-Headern und selbstsignierten Zertifikaten. Anmeldung im Browser per Passkey (Magic Link) oder als Gast.
+- Deine Bibliothek als Raster oder Liste ansehen, sortieren, durchsuchen und Reihen als Ordner öffnen.
 - Entdecke Bücher nach Kategorie, Autor, Reihe, Verlag, Bewertung, Beliebtheit und mehr.
 - Ausführliche Details zu jedem Buch, Metadaten bearbeiten und neue Cover hochladen.
 - Bücher als gelesen oder ungelesen markieren, archivieren und in Regalen organisieren.
@@ -18,7 +18,7 @@ Funktionen:
 - Die ganze Bibliothek oder ausgewählte Bücher zum Offline-Lesen synchronisieren; Downloads erscheinen auch in der Dateien-App.
 - Statistiken deiner Sammlung auf einen Blick.
 - Passe die App an: Buchaktionen, Detail- und Entdecken-Bereiche sortieren oder ausblenden, Theme wählen, E-Ink-Modus aktivieren und Textgröße anpassen.
-- In 20 Sprachen verfügbar.
+- In 19 Sprachen verfügbar.
 
 Open Source: Die App ist freie Software (GNU GPL v3). Der Preis deckt nur die jährliche Apple-Entwicklergebühr und soll keinen Gewinn bringen. Der Quellcode liegt auf GitHub, du kannst die App auch selbst bauen.
 
