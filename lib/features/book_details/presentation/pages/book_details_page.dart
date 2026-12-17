@@ -1858,8 +1858,10 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
             ),
             const SizedBox(width: 8),
           ],
-          SizedBox(
-            width: 80,
+          // A fixed 80 px column split longer translations such as
+          // "Aktualisiert:" in the middle of the word.
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 80, maxWidth: 160),
             child: Text(
               '$label:',
               style: TextStyle(
@@ -1868,6 +1870,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
               ),
             ),
           ),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(value, style: Theme.of(context).textTheme.bodyMedium),
           ),
