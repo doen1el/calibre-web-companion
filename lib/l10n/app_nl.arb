@@ -504,5 +504,13 @@
     "errorOpeningBook": "Fout bij het openen van het boek",
     "continueAsGuest": "Doorgaan als gast",
     "guest": "Gast",
-    "loginErrorGuestDisabled": "Deze server staat geen gasttoegang toe. Een beheerder moet \"Anoniem bladeren toestaan\" inschakelen in de instellingen van Calibre-Web, of log in met een account."
+    "loginErrorGuestDisabled": "Deze server staat geen gasttoegang toe. Een beheerder moet \"Anoniem bladeren toestaan\" inschakelen in de instellingen van Calibre-Web, of log in met een account.",
+    "magicLinkLogin": "Inloggen via browser (passkey)",
+    "magicLinkDescription": "Open deze link in een browser waarin je kunt inloggen bij Calibre-Web, bijvoorbeeld met een passkey, en keur de aanmelding goed. De app logt daarna vanzelf in. De link werkt op elk apparaat.",
+    "magicLinkOpenBrowser": "Openen in browser",
+    "magicLinkCopy": "Link kopiëren",
+    "magicLinkCopied": "Link gekopieerd",
+    "magicLinkWaiting": "Wachten op goedkeuring…",
+    "magicLinkExpired": "De link is verlopen. Begin opnieuw voor een nieuwe link.",
+    "magicLinkDisabled": "Inloggen via de browser is uitgeschakeld op deze server. Een beheerder moet \"Remote login (magic link)\" inschakelen in de basisconfiguratie van Calibre-Web."
 }

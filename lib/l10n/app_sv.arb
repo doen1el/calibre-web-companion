@@ -658,5 +658,13 @@
     "unsupportedUploadFormat": "Filtyp som inte stöds. Tillåtna: {formats}",
     "continueAsGuest": "Fortsätt som gäst",
     "guest": "Gäst",
-    "loginErrorGuestDisabled": "Den här servern tillåter inte gäståtkomst. En administratör måste aktivera \"Tillåt anonym bläddring\" i Calibre-Webs inställningar, eller logga in med ett konto."
+    "loginErrorGuestDisabled": "Den här servern tillåter inte gäståtkomst. En administratör måste aktivera \"Tillåt anonym bläddring\" i Calibre-Webs inställningar, eller logga in med ett konto.",
+    "magicLinkLogin": "Logga in via webbläsaren (passkey)",
+    "magicLinkDescription": "Öppna länken i en webbläsare där du kan logga in på Calibre-Web, till exempel med en passkey, och godkänn inloggningen. Appen loggar sedan in av sig själv. Länken fungerar på alla enheter.",
+    "magicLinkOpenBrowser": "Öppna i webbläsaren",
+    "magicLinkCopy": "Kopiera länk",
+    "magicLinkCopied": "Länken kopierad",
+    "magicLinkWaiting": "Väntar på godkännande…",
+    "magicLinkExpired": "Länken har gått ut. Börja om för att få en ny.",
+    "magicLinkDisabled": "Inloggning via webbläsaren är avstängd på den här servern. En administratör måste aktivera \"Fjärrinloggning (magisk länk)\" i Calibre-Webs grundinställningar."
 }

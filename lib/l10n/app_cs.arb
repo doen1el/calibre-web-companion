@@ -616,5 +616,13 @@
     "no": "Ne",
     "continueAsGuest": "Pokračovat jako host",
     "guest": "Host",
-    "loginErrorGuestDisabled": "Tento server nepovoluje přístup pro hosty. Správce musí v nastavení Calibre-Web zapnout „Povolit anonymní procházení“, nebo se přihlaste účtem."
+    "loginErrorGuestDisabled": "Tento server nepovoluje přístup pro hosty. Správce musí v nastavení Calibre-Web zapnout „Povolit anonymní procházení“, nebo se přihlaste účtem.",
+    "magicLinkLogin": "Přihlásit v prohlížeči (passkey)",
+    "magicLinkDescription": "Otevřete tento odkaz v prohlížeči, kde se můžete přihlásit do Calibre-Web, například pomocí passkey, a přihlášení schvalte. Aplikace se poté přihlásí sama. Odkaz funguje na jakémkoli zařízení.",
+    "magicLinkOpenBrowser": "Otevřít v prohlížeči",
+    "magicLinkCopy": "Kopírovat odkaz",
+    "magicLinkCopied": "Odkaz zkopírován",
+    "magicLinkWaiting": "Čeká se na schválení…",
+    "magicLinkExpired": "Platnost odkazu vypršela. Začněte znovu a získejte nový.",
+    "magicLinkDisabled": "Přihlášení přes prohlížeč je na tomto serveru vypnuté. Správce musí v základní konfiguraci Calibre-Web zapnout „Vzdálené přihlášení (magic link)“."
 }

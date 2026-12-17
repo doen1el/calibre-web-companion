@@ -649,5 +649,13 @@
   "unsupportedUploadFormat": "Nicht unterstützter Dateityp. Erlaubt: {formats}",
     "continueAsGuest": "Als Gast fortfahren",
     "guest": "Gast",
-    "loginErrorGuestDisabled": "Dieser Server erlaubt keinen Gastzugang. Ein Admin muss in den Calibre-Web-Einstellungen „Anonymes Durchsuchen erlauben“ aktivieren, oder melde dich mit einem Konto an."
+    "loginErrorGuestDisabled": "Dieser Server erlaubt keinen Gastzugang. Ein Admin muss in den Calibre-Web-Einstellungen „Anonymes Durchsuchen erlauben“ aktivieren, oder melde dich mit einem Konto an.",
+    "magicLinkLogin": "Im Browser anmelden (Passkey)",
+    "magicLinkDescription": "Öffne diesen Link in einem Browser, in dem du dich bei Calibre-Web anmelden kannst, zum Beispiel mit einem Passkey, und bestätige die Anmeldung. Die App meldet sich danach von selbst an. Der Link funktioniert auf jedem Gerät.",
+    "magicLinkOpenBrowser": "Im Browser öffnen",
+    "magicLinkCopy": "Link kopieren",
+    "magicLinkCopied": "Link kopiert",
+    "magicLinkWaiting": "Warte auf Bestätigung…",
+    "magicLinkExpired": "Der Link ist abgelaufen. Starte neu, um einen neuen zu bekommen.",
+    "magicLinkDisabled": "Die Anmeldung im Browser ist auf diesem Server ausgeschaltet. Ein Admin muss in der Basiskonfiguration von Calibre-Web „Remote-Login (Magic Link)“ aktivieren."
 }

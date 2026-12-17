@@ -566,5 +566,13 @@
     "widgetActionExternalReader": "Apri nel lettore esterno",
     "continueAsGuest": "Continua come ospite",
     "guest": "Ospite",
-    "loginErrorGuestDisabled": "Questo server non consente l'accesso come ospite. Un amministratore deve attivare \"Consenti navigazione anonima\" nelle impostazioni di Calibre-Web, oppure accedi con un account."
+    "loginErrorGuestDisabled": "Questo server non consente l'accesso come ospite. Un amministratore deve attivare \"Consenti navigazione anonima\" nelle impostazioni di Calibre-Web, oppure accedi con un account.",
+    "magicLinkLogin": "Accedi tramite browser (passkey)",
+    "magicLinkDescription": "Apri questo link in un browser in cui puoi accedere a Calibre-Web, ad esempio con una passkey, e approva l'accesso. L'app si collega da sola non appena lo fai. Il link funziona su qualsiasi dispositivo.",
+    "magicLinkOpenBrowser": "Apri nel browser",
+    "magicLinkCopy": "Copia link",
+    "magicLinkCopied": "Link copiato",
+    "magicLinkWaiting": "In attesa di approvazione…",
+    "magicLinkExpired": "Il link è scaduto. Ricomincia per ottenerne uno nuovo.",
+    "magicLinkDisabled": "L'accesso tramite browser è disattivato su questo server. Un amministratore deve attivare «Accesso remoto (magic link)» nella configurazione di base di Calibre-Web."
 }

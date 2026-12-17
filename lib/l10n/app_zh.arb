@@ -490,5 +490,13 @@
     "downloadPathTemplate": "路径示例",
     "continueAsGuest": "以访客身份继续",
     "guest": "访客",
-    "loginErrorGuestDisabled": "此服务器不允许访客访问。管理员需要在 Calibre-Web 设置中启用“允许匿名浏览”，或使用账户登录。"
+    "loginErrorGuestDisabled": "此服务器不允许访客访问。管理员需要在 Calibre-Web 设置中启用“允许匿名浏览”，或使用账户登录。",
+    "magicLinkLogin": "通过浏览器登录（通行密钥）",
+    "magicLinkDescription": "在可以登录 Calibre-Web 的浏览器中打开此链接（例如使用通行密钥），并批准登录。批准后应用会自动登录。该链接可在任何设备上使用。",
+    "magicLinkOpenBrowser": "在浏览器中打开",
+    "magicLinkCopy": "复制链接",
+    "magicLinkCopied": "链接已复制",
+    "magicLinkWaiting": "正在等待批准…",
+    "magicLinkExpired": "链接已过期。请重新开始以获取新链接。",
+    "magicLinkDisabled": "此服务器已关闭浏览器登录。管理员需要在 Calibre-Web 的基本配置中启用“远程登录（魔术链接）”。"
 }

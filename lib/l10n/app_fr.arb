@@ -664,5 +664,13 @@
     "unsupportedUploadFormat": "Type de fichier non pris en charge. Formats autorisés : {formats}",
     "continueAsGuest": "Continuer en tant qu'invité",
     "guest": "Invité",
-    "loginErrorGuestDisabled": "Ce serveur n'autorise pas l'accès invité. Un administrateur doit activer « Autoriser la navigation anonyme » dans les paramètres de Calibre-Web, ou connectez-vous avec un compte."
+    "loginErrorGuestDisabled": "Ce serveur n'autorise pas l'accès invité. Un administrateur doit activer « Autoriser la navigation anonyme » dans les paramètres de Calibre-Web, ou connectez-vous avec un compte.",
+    "magicLinkLogin": "Se connecter via le navigateur (passkey)",
+    "magicLinkDescription": "Ouvrez ce lien dans un navigateur où vous pouvez vous connecter à Calibre-Web, par exemple avec une passkey, puis approuvez la connexion. L'application se connecte ensuite automatiquement. Le lien fonctionne sur n'importe quel appareil.",
+    "magicLinkOpenBrowser": "Ouvrir dans le navigateur",
+    "magicLinkCopy": "Copier le lien",
+    "magicLinkCopied": "Lien copié",
+    "magicLinkWaiting": "En attente d'approbation…",
+    "magicLinkExpired": "Le lien a expiré. Recommencez pour en obtenir un nouveau.",
+    "magicLinkDisabled": "La connexion via le navigateur est désactivée sur ce serveur. Un administrateur doit activer « Connexion à distance (lien magique) » dans la configuration de base de Calibre-Web."
 }

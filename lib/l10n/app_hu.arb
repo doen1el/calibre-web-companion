@@ -656,5 +656,13 @@
     "metadataStatusBlocked": "A forrás blokkolta",
     "continueAsGuest": "Folytatás vendégként",
     "guest": "Vendég",
-    "loginErrorGuestDisabled": "Ez a szerver nem engedélyezi a vendéghozzáférést. Egy adminisztrátornak be kell kapcsolnia az „Anonim böngészés engedélyezése” opciót a Calibre-Web beállításaiban, vagy jelentkezz be egy fiókkal."
+    "loginErrorGuestDisabled": "Ez a szerver nem engedélyezi a vendéghozzáférést. Egy adminisztrátornak be kell kapcsolnia az „Anonim böngészés engedélyezése” opciót a Calibre-Web beállításaiban, vagy jelentkezz be egy fiókkal.",
+    "magicLinkLogin": "Bejelentkezés böngészőben (passkey)",
+    "magicLinkDescription": "Nyisd meg ezt a hivatkozást egy böngészőben, ahol be tudsz jelentkezni a Calibre-Webbe, például passkey-jel, és hagyd jóvá a bejelentkezést. Az alkalmazás ezután magától bejelentkezik. A hivatkozás bármely eszközön működik.",
+    "magicLinkOpenBrowser": "Megnyitás böngészőben",
+    "magicLinkCopy": "Hivatkozás másolása",
+    "magicLinkCopied": "Hivatkozás másolva",
+    "magicLinkWaiting": "Várakozás jóváhagyásra…",
+    "magicLinkExpired": "A hivatkozás lejárt. Kezdd újra, hogy újat kapj.",
+    "magicLinkDisabled": "A böngészős bejelentkezés ki van kapcsolva ezen a kiszolgálón. Egy adminisztrátornak be kell kapcsolnia a „Távoli bejelentkezés (magic link)” opciót a Calibre-Web alapbeállításaiban."
 }

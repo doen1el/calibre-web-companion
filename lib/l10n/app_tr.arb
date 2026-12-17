@@ -475,5 +475,13 @@
     "syncsReadingProgress": "",
     "continueAsGuest": "Misafir olarak devam et",
     "guest": "Misafir",
-    "loginErrorGuestDisabled": "Bu sunucu misafir erişimine izin vermiyor. Bir yöneticinin Calibre-Web ayarlarında \"Anonim gezinmeye izin ver\" seçeneğini etkinleştirmesi gerekir veya bir hesapla giriş yapın."
+    "loginErrorGuestDisabled": "Bu sunucu misafir erişimine izin vermiyor. Bir yöneticinin Calibre-Web ayarlarında \"Anonim gezinmeye izin ver\" seçeneğini etkinleştirmesi gerekir veya bir hesapla giriş yapın.",
+    "magicLinkLogin": "Tarayıcıda oturum aç (passkey)",
+    "magicLinkDescription": "Bu bağlantıyı Calibre-Web'e örneğin bir passkey ile giriş yapabildiğin bir tarayıcıda aç ve girişi onayla. Uygulama ardından kendiliğinden oturum açar. Bağlantı her cihazda çalışır.",
+    "magicLinkOpenBrowser": "Tarayıcıda aç",
+    "magicLinkCopy": "Bağlantıyı kopyala",
+    "magicLinkCopied": "Bağlantı kopyalandı",
+    "magicLinkWaiting": "Onay bekleniyor…",
+    "magicLinkExpired": "Bağlantının süresi doldu. Yeni bir bağlantı için yeniden başla.",
+    "magicLinkDisabled": "Tarayıcı ile giriş bu sunucuda kapalı. Bir yöneticinin Calibre-Web temel yapılandırmasında \"Uzaktan giriş (sihirli bağlantı)\" seçeneğini etkinleştirmesi gerekir."
 }

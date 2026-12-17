@@ -475,5 +475,13 @@
     "syncsReadingProgress": "",
     "continueAsGuest": "Jätka külalisena",
     "guest": "Külaline",
-    "loginErrorGuestDisabled": "See server ei luba külalisjuurdepääsu. Administraator peab Calibre-Webi seadetes lubama anonüümse sirvimise või logi sisse kontoga."
+    "loginErrorGuestDisabled": "See server ei luba külalisjuurdepääsu. Administraator peab Calibre-Webi seadetes lubama anonüümse sirvimise või logi sisse kontoga.",
+    "magicLinkLogin": "Logi sisse brauseris (pääsuvõti)",
+    "magicLinkDescription": "Ava see link brauseris, kus saad Calibre-Webi sisse logida, näiteks pääsuvõtmega, ja kinnita sisselogimine. Rakendus logib seejärel ise sisse. Link töötab igas seadmes.",
+    "magicLinkOpenBrowser": "Ava brauseris",
+    "magicLinkCopy": "Kopeeri link",
+    "magicLinkCopied": "Link kopeeritud",
+    "magicLinkWaiting": "Ootan kinnitust…",
+    "magicLinkExpired": "Link on aegunud. Alusta uuesti, et saada uus.",
+    "magicLinkDisabled": "Brauseris sisselogimine on selles serveris välja lülitatud. Administraator peab Calibre-Webi põhiseadetes lubama „Kaugsisselogimine (maagiline link)“."
 }

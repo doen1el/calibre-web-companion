@@ -662,5 +662,13 @@
   "unsupportedUploadFormat": "Unsupported file type. Allowed: {formats}",
   "continueAsGuest": "Continue as guest",
   "guest": "Guest",
-  "loginErrorGuestDisabled": "This server does not allow guest access. An admin has to enable \"Allow anonymous browsing\" in Calibre-Web's settings, or log in with an account."
+  "loginErrorGuestDisabled": "This server does not allow guest access. An admin has to enable \"Allow anonymous browsing\" in Calibre-Web's settings, or log in with an account.",
+  "magicLinkLogin": "Sign in via browser (passkey)",
+  "magicLinkDescription": "Open this link in a browser where you can sign in to Calibre-Web, for example with a passkey, and approve the login. The app signs in by itself as soon as you do. The link works on any device.",
+  "magicLinkOpenBrowser": "Open in browser",
+  "magicLinkCopy": "Copy link",
+  "magicLinkCopied": "Link copied",
+  "magicLinkWaiting": "Waiting for approval…",
+  "magicLinkExpired": "The link has expired. Start again to get a new one.",
+  "magicLinkDisabled": "Sign-in via browser is turned off on this server. An admin has to enable \"Remote login (magic link)\" in Calibre-Web's basic configuration."
 }

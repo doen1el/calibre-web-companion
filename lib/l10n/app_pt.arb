@@ -553,5 +553,13 @@
     "widgetHowToAddDescription": "Mantenha pressionada a tela inicial, selecione Widgets e escolha Calibre Web Companion.",
     "continueAsGuest": "Continuar como convidado",
     "guest": "Convidado",
-    "loginErrorGuestDisabled": "Este servidor não permite acesso de convidados. Um administrador precisa ativar \"Permitir navegação anônima\" nas configurações do Calibre-Web, ou entre com uma conta."
+    "loginErrorGuestDisabled": "Este servidor não permite acesso de convidados. Um administrador precisa ativar \"Permitir navegação anônima\" nas configurações do Calibre-Web, ou entre com uma conta.",
+    "magicLinkLogin": "Entrar pelo navegador (passkey)",
+    "magicLinkDescription": "Abra este link num navegador onde possa entrar no Calibre-Web, por exemplo com uma passkey, e aprove o início de sessão. A app entra sozinha assim que o fizer. O link funciona em qualquer dispositivo.",
+    "magicLinkOpenBrowser": "Abrir no navegador",
+    "magicLinkCopy": "Copiar link",
+    "magicLinkCopied": "Link copiado",
+    "magicLinkWaiting": "A aguardar aprovação…",
+    "magicLinkExpired": "O link expirou. Recomece para obter um novo.",
+    "magicLinkDisabled": "O início de sessão pelo navegador está desativado neste servidor. Um administrador tem de ativar \"Login remoto (link mágico)\" na configuração básica do Calibre-Web."
 }

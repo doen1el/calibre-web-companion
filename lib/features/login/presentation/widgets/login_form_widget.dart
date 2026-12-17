@@ -5,6 +5,7 @@ import 'package:calibre_web_companion/core/services/snackbar.dart';
 import 'package:calibre_web_companion/features/login/bloc/login_bloc.dart';
 import 'package:calibre_web_companion/features/login/bloc/login_event.dart';
 import 'package:calibre_web_companion/features/login/bloc/login_state.dart';
+import 'package:calibre_web_companion/features/login/presentation/pages/magic_link_login_page.dart';
 import 'package:calibre_web_companion/features/login/presentation/widgets/login_text_field.dart';
 import 'package:calibre_web_companion/features/login_settings/presentation/pages/login_settings_page.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
@@ -625,6 +626,24 @@ class _LoginFormState extends State<LoginForm> {
                           ),
                         ),
                         const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed:
+                              state.status == LoginStatus.loading
+                                  ? null
+                                  : () => _handleMagicLinkLogin(
+                                    context,
+                                    localizations,
+                                  ),
+                          icon: const Icon(Icons.key_rounded),
+                          label: Text(localizations.magicLinkLogin),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
                         TextButton.icon(
                           onPressed:
                               state.status == LoginStatus.loading
@@ -686,6 +705,30 @@ class _LoginFormState extends State<LoginForm> {
     context.read<LoginBloc>().add(EnterUsername(_usernameController.text));
     context.read<LoginBloc>().add(EnterPassword(_passwordController.text));
     context.read<LoginBloc>().add(const SubmitSsoLogin());
+  }
+
+  Future<void> _handleMagicLinkLogin(
+    BuildContext context,
+    AppLocalizations localizations,
+  ) async {
+    if (_urlController.text.trim().isEmpty) {
+      context.showSnackBar(localizations.pleaseEnterSSOUrl, isError: true);
+      return;
+    }
+
+    var domain = _urlController.text.trim();
+    if (domain.endsWith('/')) domain = domain.substring(0, domain.length - 1);
+    final fullUrl = '${_isHttps ? "https://" : "http://"}$domain';
+
+    final bloc = context.read<LoginBloc>();
+    bloc.add(EnterUrl(fullUrl));
+    bloc.add(EnterUsername(_usernameController.text));
+    bloc.add(EnterPassword(_passwordController.text));
+
+    final approved = await Navigator.of(context).push<bool>(
+      AppTransitions.createSlideRoute(MagicLinkLoginPage(baseUrl: fullUrl)),
+    );
+    if (approved == true) bloc.add(const CompleteMagicLinkLogin());
   }
 
   void _handleGuestLogin(BuildContext context, AppLocalizations localizations) {

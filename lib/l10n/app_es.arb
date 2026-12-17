@@ -664,5 +664,13 @@
     "diagHintPlainHttpOnly": "La conexión segura falla, pero el servidor responde a través de texto plano https://. El puerto no tiene HTTPSS: utilice http:// en la dirección del servidor, o ponga HTTPS en frente de esto (revierte proxy, servidor en escala de cola).",
     "continueAsGuest": "Continuar como invitado",
     "guest": "Invitado",
-    "loginErrorGuestDisabled": "Este servidor no permite el acceso de invitados. Un administrador debe activar \"Permitir navegación anónima\" en la configuración de Calibre-Web, o inicia sesión con una cuenta."
+    "loginErrorGuestDisabled": "Este servidor no permite el acceso de invitados. Un administrador debe activar \"Permitir navegación anónima\" en la configuración de Calibre-Web, o inicia sesión con una cuenta.",
+    "magicLinkLogin": "Iniciar sesión en el navegador (passkey)",
+    "magicLinkDescription": "Abre este enlace en un navegador donde puedas iniciar sesión en Calibre-Web, por ejemplo con una passkey, y aprueba el inicio de sesión. La app se conecta sola en cuanto lo hagas. El enlace funciona en cualquier dispositivo.",
+    "magicLinkOpenBrowser": "Abrir en el navegador",
+    "magicLinkCopy": "Copiar enlace",
+    "magicLinkCopied": "Enlace copiado",
+    "magicLinkWaiting": "Esperando aprobación…",
+    "magicLinkExpired": "El enlace ha caducado. Empieza de nuevo para obtener otro.",
+    "magicLinkDisabled": "El inicio de sesión por navegador está desactivado en este servidor. Un administrador debe activar «Inicio de sesión remoto (enlace mágico)» en la configuración básica de Calibre-Web."
 }
