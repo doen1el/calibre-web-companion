@@ -239,13 +239,23 @@ class LoginRemoteDataSource {
       return true;
     }
 
-    final response = await apiService.post(
-      endpoint: '/login',
-      body: credentials.toFormData(),
-      authMethod: AuthMethod.none,
-      contentType: 'application/x-www-form-urlencoded',
-      useCsrf: true,
-    );
+    final http.Response response;
+    try {
+      // The CSRF token is read from GET /login first, which already fails on
+      // a server without that page.
+      response = await apiService.post(
+        endpoint: '/login',
+        body: credentials.toFormData(),
+        authMethod: AuthMethod.none,
+        contentType: 'application/x-www-form-urlencoded',
+        useCsrf: true,
+      );
+    } catch (e) {
+      if (e is! RedirectException && await _isCalibreContentServer()) {
+        throw _wrongServerTypeCalibre();
+      }
+      rethrow;
+    }
 
     if (response.statusCode == 200 || response.statusCode == 302) {
       final isSuccess = !response.body.contains('flash_danger');
@@ -271,7 +281,34 @@ class LoginRemoteDataSource {
     logger.e(
       'Login failed: ${response.reasonPhrase ?? response.body} ${response.statusCode}',
     );
+    if (response.statusCode == 404 && await _isCalibreContentServer()) {
+      throw _wrongServerTypeCalibre();
+    }
     throw Exception(response.reasonPhrase ?? response.body);
+  }
+
+  Exception _wrongServerTypeCalibre() => Exception(
+    'This is a calibre content server, not Calibre-Web. '
+    'Choose "Calibre" as the server type',
+  );
+
+  // The stock calibre server has no /login, so picking "Calibre-Web" for it
+  // only ever showed a bare 404 (#154).
+  Future<bool> _isCalibreContentServer() async {
+    try {
+      final response = await apiService.get(
+        endpoint: '/ajax/library-info',
+        authMethod: AuthMethod.none,
+        checkStatus: false,
+      );
+      final challenge = response.headers['www-authenticate'] ?? '';
+      return (response.statusCode == 200 &&
+              response.body.contains('library_map')) ||
+          (response.statusCode == 401 &&
+              challenge.toLowerCase().contains('calibre'));
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> _startSsoLogin(String baseUrl) async {
