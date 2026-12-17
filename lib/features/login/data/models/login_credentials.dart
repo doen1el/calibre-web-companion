@@ -22,7 +22,9 @@ class LoginCredentials extends Equatable {
   bool get hasName => name != null && name!.trim().isNotEmpty;
 
   Map<String, String> toFormData() {
-    return {'username': username, 'password': password};
+    // Without it Calibre-Web sets no remember cookie, and a session voided by
+    // "Strong" session protection could only be restored with the password.
+    return {'username': username, 'password': password, 'remember_me': 'on'};
   }
 
   Map<String, dynamic> toJson() {
