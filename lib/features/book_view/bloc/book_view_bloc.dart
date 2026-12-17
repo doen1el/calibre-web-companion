@@ -108,9 +108,9 @@ class BookViewBloc extends Bloc<BookViewEvent, BookViewState> {
           books: books,
           offset: limit,
           hasMoreBooks:
-              state.seriesFolderMode
-                  ? false
-                  : (caps.pagination ? books.isNotEmpty : false),
+              !state.seriesFolderMode &&
+              caps.pagination &&
+              books.length >= limit,
           isOpds: isOpds,
         ),
       );
@@ -149,7 +149,7 @@ class BookViewBloc extends Bloc<BookViewEvent, BookViewState> {
         state.copyWith(
           books: allBooks,
           isLoading: false,
-          hasMoreBooks: moreBooks.isNotEmpty,
+          hasMoreBooks: moreBooks.length >= state.limit,
           offset: state.offset + state.limit,
         ),
       );

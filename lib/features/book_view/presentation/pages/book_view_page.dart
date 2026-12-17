@@ -51,6 +51,7 @@ class _BookViewPageState extends State<BookViewPage> {
   }
 
   void _scrollListener() {
+    if (!_scrollController.hasClients) return;
     final bloc = context.read<BookViewBloc>();
     final state = bloc.state;
 
@@ -86,6 +87,11 @@ class _BookViewPageState extends State<BookViewPage> {
         if (!state.isLoading && !state.hasError && state.books.isNotEmpty) {
           context.read<ConnectivityCubit>().reportSuccess();
           GetIt.instance<OfflineBackfillService>().run();
+          // A page that does not fill the screen cannot be scrolled, so the
+          // scroll listener would never ask for the next one (#244).
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _scrollListener();
+          });
         }
       },
       builder: (context, state) {
