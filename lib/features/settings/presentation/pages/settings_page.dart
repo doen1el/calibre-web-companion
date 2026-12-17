@@ -2018,7 +2018,7 @@ class _SettingsPageState extends State<SettingsPage> {
   String _discoverItemTitle(DiscoverItem item, AppLocalizations localizations) {
     switch (item) {
       case DiscoverItem.discover:
-        return localizations.discover;
+        return localizations.discoverBooks;
       case DiscoverItem.hotBooks:
         return localizations.showHotBooks;
       case DiscoverItem.newBooks:
@@ -2031,7 +2031,7 @@ class _SettingsPageState extends State<SettingsPage> {
   IconData _discoverItemIcon(DiscoverItem item) {
     switch (item) {
       case DiscoverItem.discover:
-        return Icons.search;
+        return Icons.shuffle_rounded;
       case DiscoverItem.hotBooks:
         return Icons.local_fire_department_rounded;
       case DiscoverItem.newBooks:

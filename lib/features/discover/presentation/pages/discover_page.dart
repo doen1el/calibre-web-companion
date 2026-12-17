@@ -73,7 +73,7 @@ class DiscoverPage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            localizations.comingSoon,
+            localizations.discoverUnavailableCalibre,
             style: theme.textTheme.titleMedium,
             textAlign: TextAlign.center,
           ),
@@ -216,8 +216,8 @@ class DiscoverPage extends StatelessWidget {
     final builders = <String, Widget Function()>{
       DiscoverItem.discover.key:
           () => LongButton(
-            text: localizations.discover,
-            icon: Icons.search,
+            text: localizations.discoverBooks,
+            icon: Icons.shuffle_rounded,
             onPressed: () {
               context.read<DiscoverBloc>().add(
                 NavigateToBookList(
