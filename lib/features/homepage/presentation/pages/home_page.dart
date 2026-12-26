@@ -11,6 +11,7 @@ import 'package:calibre_web_companion/features/opds_browser/presentation/pages/o
 import 'package:calibre_web_companion/features/settings/bloc/settings_bloc.dart';
 import 'package:calibre_web_companion/features/settings/bloc/settings_state.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
+import 'package:calibre_web_companion/shared/widgets/adaptive_navigation_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -57,25 +58,13 @@ class HomePage extends StatelessWidget {
                 const DownloadServicePage(),
             ];
 
-            final destinations = <NavigationDestination>[
-              NavigationDestination(
-                icon: const Icon(Icons.book_rounded),
-                label: localizations.books,
-              ),
+            final items = <NavigationItem>[
+              (icon: Icons.book_rounded, label: localizations.books),
               if (showDiscover)
-                NavigationDestination(
-                  icon: const Icon(Icons.search_rounded),
-                  label: localizations.discover,
-                ),
-              NavigationDestination(
-                icon: const Icon(Icons.person_rounded),
-                label: localizations.me,
-              ),
+                (icon: Icons.search_rounded, label: localizations.discover),
+              (icon: Icons.person_rounded, label: localizations.me),
               if (settingsState.isDownloaderEnabled)
-                NavigationDestination(
-                  icon: const Icon(Icons.download_rounded),
-                  label: localizations.download,
-                ),
+                (icon: Icons.download_rounded, label: localizations.download),
             ];
 
             if (homeState.currentNavIndex >= pages.length) {
@@ -86,16 +75,13 @@ class HomePage extends StatelessWidget {
               pages.length - 1,
             );
 
-            return Scaffold(
+            return AdaptiveNavigationScaffold(
+              items: items,
+              selectedIndex: navIndex,
+              onSelected:
+                  (index) =>
+                      context.read<HomePageBloc>().add(ChangeNavIndex(index)),
               body: IndexedStack(index: navIndex, children: pages),
-              bottomNavigationBar: NavigationBar(
-                destinations: destinations,
-                labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-                selectedIndex: navIndex,
-                onDestinationSelected:
-                    (index) =>
-                        context.read<HomePageBloc>().add(ChangeNavIndex(index)),
-              ),
             );
           },
         );

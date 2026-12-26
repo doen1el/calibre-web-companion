@@ -30,6 +30,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     on<SetDownloaderUseSsoSession>(_onSetDownloaderUseSsoSession);
     on<SubmitFeedback>(_onSubmitFeedback);
     on<SetLanguage>(_onSetLanguage);
+    on<SetPreferredReaderFormat>(_onSetPreferredReaderFormat);
     on<SetShowReadNowButton>(_onSetShowReadNowButton);
     on<SetStoreReadNowAndSendToEReaderOnDevice>(
       _onSetStoreReadNowAndSendToEReaderOnDevice,
@@ -90,6 +91,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
           defaultDownloadPath: settings.defaultDownloadPath,
           downloadSchema: settings.downloadSchema,
           downloadPathTemplate: settings.downloadPathTemplate,
+          preferredReaderFormat: settings.preferredReaderFormat,
           showReadNowButton: settings.showReadNowButton,
           showSendToEReaderButton: settings.showSendToEReaderButton,
           appVersion: packageInfo.version,
@@ -374,6 +376,23 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     try {
       await repository.setLanguage(event.languageCode);
       emit(state.copyWith(languageCode: event.languageCode));
+    } catch (e) {
+      emit(
+        state.copyWith(
+          status: SettingsStatus.error,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onSetPreferredReaderFormat(
+    SetPreferredReaderFormat event,
+    Emitter<SettingsState> emit,
+  ) async {
+    try {
+      await repository.setPreferredReaderFormat(event.format);
+      emit(state.copyWith(preferredReaderFormat: event.format));
     } catch (e) {
       emit(
         state.copyWith(

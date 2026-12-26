@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:calibre_web_companion/core/services/app_transition.dart';
 import 'package:calibre_web_companion/core/services/snackbar.dart';
+import 'package:calibre_web_companion/core/utils/friendly_error.dart';
 import 'package:calibre_web_companion/features/login/bloc/login_bloc.dart';
 import 'package:calibre_web_companion/features/login/bloc/login_event.dart';
 import 'package:calibre_web_companion/features/login/bloc/login_state.dart';
@@ -9,6 +10,7 @@ import 'package:calibre_web_companion/features/login/presentation/pages/magic_li
 import 'package:calibre_web_companion/features/login/presentation/widgets/login_text_field.dart';
 import 'package:calibre_web_companion/features/login_settings/presentation/pages/login_settings_page.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
+import 'package:calibre_web_companion/shared/utils/status_colors.dart';
 import 'package:calibre_web_companion/shared/widgets/app_dialog_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -67,10 +69,12 @@ class _LoginFormState extends State<LoginForm> {
         return localizations.loginErrorGuestDisabled;
       case LoginErrorType.generic:
       case LoginErrorType.none:
-        final raw = state.errorMessage?.replaceFirst('Exception: ', '').trim();
-        return (raw == null || raw.isEmpty)
-            ? localizations.failedToLognIn
-            : raw;
+        return friendlyError(
+          localizations,
+          state.errorMessage,
+          fallback: localizations.failedToLognIn,
+          serverReason: true,
+        );
     }
   }
 
@@ -94,7 +98,10 @@ class _LoginFormState extends State<LoginForm> {
       case EndpointStatus.reachable:
         return Tooltip(
           message: localizations.serverReachable,
-          child: const Icon(Icons.check_circle_rounded, color: Colors.green),
+          child: Icon(
+            Icons.check_circle_rounded,
+            color: StatusColors.success(context),
+          ),
         );
       case EndpointStatus.authRequired:
         return Tooltip(

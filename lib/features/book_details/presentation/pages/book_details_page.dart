@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:calibre_web_companion/core/di/injection_container.dart';
 import 'package:calibre_web_companion/core/services/app_transition.dart';
+import 'package:calibre_web_companion/core/services/download_manager.dart';
 import 'package:calibre_web_companion/core/services/kosync_service.dart';
 import 'package:calibre_web_companion/core/services/server_capabilities.dart';
 import 'package:calibre_web_companion/core/services/snackbar.dart';
@@ -19,6 +21,7 @@ import 'package:calibre_web_companion/features/book_details/data/models/tag_mode
 import 'package:calibre_web_companion/features/book_details/presentation/widgets/add_to_shelf_widget.dart';
 import 'package:calibre_web_companion/features/book_details/presentation/widgets/download_to_device_widget.dart';
 import 'package:calibre_web_companion/features/book_details/presentation/widgets/edit_book_metadata_widget.dart';
+import 'package:calibre_web_companion/features/book_details/presentation/widgets/reader_format_picker.dart';
 import 'package:calibre_web_companion/features/book_details/presentation/widgets/send_to_ereader_widget.dart';
 import 'package:calibre_web_companion/features/book_view/data/models/book_view_model.dart';
 import 'package:calibre_web_companion/features/discover/blocs/discover_event.dart';
@@ -32,10 +35,12 @@ import 'package:calibre_web_companion/features/settings/data/models/book_details
 import 'package:calibre_web_companion/features/settings/data/models/book_details_section.dart';
 import 'package:calibre_web_companion/features/settings/presentation/pages/settings_page.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
+import 'package:calibre_web_companion/shared/utils/status_colors.dart';
 import 'package:calibre_web_companion/shared/widgets/app_dialog_button.dart';
 import 'package:calibre_web_companion/shared/widgets/app_options_sheet.dart';
 import 'package:calibre_web_companion/shared/widgets/app_skeletonizer.dart';
 import 'package:calibre_web_companion/shared/widgets/book_cover_widget.dart';
+import 'package:calibre_web_companion/shared/widgets/content_width.dart';
 import 'package:cosmos_epub/cosmos_epub.dart';
 import 'package:cosmos_epub/show_epub.dart' as cosmos_reader;
 import 'package:docman/docman.dart';
@@ -169,23 +174,8 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                 AppOptionsSheetHeader(title: localizations.downlaodFomat),
                 ...formats.map((format) {
                   final isSupported = _isInternalReaderSupportedFormat(format);
-                  IconData icon;
-
-                  switch (format) {
-                    case 'epub':
-                      icon = Icons.menu_book;
-                    case 'pdf':
-                      icon = Icons.picture_as_pdf;
-                    case 'cbz':
-                      icon = Icons.collections_bookmark_rounded;
-                    case 'kepub':
-                      icon = Icons.book;
-                    default:
-                      icon = Icons.file_present;
-                  }
-
                   return AppOptionTile(
-                    icon: icon,
+                    icon: bookFormatIcon(format),
                     title: format.toUpperCase(),
                     enabled: isSupported,
                     subtitle:
@@ -321,9 +311,9 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
       );
     } catch (e) {
       if (context.mounted) {
-        context.showSnackBar(
-          '${localization.errorOpeningBookInInternalReader} $e',
-          isError: true,
+        context.showErrorSnackBar(
+          e,
+          fallback: localization.errorOpeningBookInInternalReader,
         );
       }
       return;
@@ -437,6 +427,19 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
     AppLocalizations localizations,
   ) async {
     final settingsState = context.read<SettingsBloc>().state;
+    final details = context.read<BookDetailsBloc>().state.bookDetails;
+    if (details == null) return;
+
+    final format = await pickReaderFormat(
+      context,
+      formats: details.formats,
+      preferredFormat: settingsState.preferredReaderFormat,
+      downloadedFormats: getIt<DownloadManager>().downloadedFormats(
+        widget.bookUuid,
+      ),
+    );
+    if (format == null || !context.mounted) return;
+
     DocumentFile? selectedDirectory;
 
     if (Platform.isAndroid) {
@@ -473,6 +476,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
         selectedDirectory: selectedDirectory,
         schema: settingsState.downloadSchema,
         pathTemplate: settingsState.downloadPathTemplate,
+        format: format,
       ),
     );
   }
@@ -726,9 +730,9 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
 
             if (state.openInInternalReaderState ==
                 OpenInInternalReaderState.error) {
-              context.showSnackBar(
-                '${localizations.errorOpeningBookInInternalReader} ${state.errorMessage}',
-                isError: true,
+              context.showErrorSnackBar(
+                state.errorMessage,
+                fallback: localizations.errorOpeningBookInInternalReader,
               );
             }
 
@@ -873,7 +877,8 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                                   16,
                                 ),
                                 child: SelectableText(
-                                  state.errorMessage ?? 'Unknown Error',
+                                  state.errorMessage ??
+                                      localizations.unknownError,
                                   style: TextStyle(
                                     color:
                                         Theme.of(context).colorScheme.onSurface,
@@ -982,10 +987,10 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                   ),
                 ),
               ),
-              floatingActionButton:
-                  isLoading
-                      ? null
-                      : SendToEreaderWidget(book: book, isLoading: isLoading),
+              bottomNavigationBar: SendToEreaderWidget(
+                book: book,
+                isLoading: isLoading,
+              ),
             );
           },
         ),
@@ -1222,60 +1227,135 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
-          child: SizedBox(
-            height: 420,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                _buildCoverImage(context, book.id, book.cover),
-                Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.0),
-                        Colors.black.withValues(alpha: 0.3),
-                        Colors.black,
-                      ],
-                      stops: const [0.0, 0.65, 1.0],
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 16,
-                  right: 16,
-                  bottom: 20,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        book.title,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.headlineMedium?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      _buildAuthorLine(context, localizations, state, book),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+          child:
+              MediaQuery.sizeOf(context).width >= 600
+                  ? _buildWideHeader(context, localizations, state, book)
+                  : _buildCompactHeader(context, localizations, state, book),
         ),
 
         SliverToBoxAdapter(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [...bodySections, const SizedBox(height: 24)],
+          child: ContentWidth(
+            maxWidth: 840,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [...bodySections, const SizedBox(height: 24)],
+            ),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildCompactHeader(
+    BuildContext context,
+    AppLocalizations localizations,
+    BookDetailsState state,
+    BookDetailsModel book,
+  ) {
+    return SizedBox(
+      height: 420,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          _buildCoverImage(context, book.id, book.cover),
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.0),
+                  Colors.black.withValues(alpha: 0.3),
+                  Colors.black,
+                ],
+                stops: const [0.0, 0.65, 1.0],
+              ),
+            ),
+          ),
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 20,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  book.title,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                _buildAuthorLine(context, localizations, state, book),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWideHeader(
+    BuildContext context,
+    AppLocalizations localizations,
+    BookDetailsState state,
+    BookDetailsModel book,
+  ) {
+    return ClipRect(
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+              child: _buildCoverImage(context, book.id, book.cover),
+            ),
+          ),
+          Positioned.fill(
+            child: ColoredBox(color: Colors.black.withValues(alpha: .62)),
+          ),
+          ContentWidth(
+            maxWidth: 840,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: SizedBox(
+                      width: 200,
+                      height: 300,
+                      child: _buildCoverImage(context, book.id, book.cover),
+                    ),
+                  ),
+                  const SizedBox(width: 24),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          book.title,
+                          style: Theme.of(
+                            context,
+                          ).textTheme.headlineMedium?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        _buildAuthorLine(context, localizations, state, book),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1546,50 +1626,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
             onPressed:
                 isLoading
                     ? null
-                    : () async {
-                      DocumentFile? selectedDirectory;
-
-                      if (Platform.isAndroid) {
-                        if (settingsState.defaultDownloadPath.isEmpty) {
-                          selectedDirectory = await DocMan.pick.directory();
-                          if (selectedDirectory == null) {
-                            // ignore: use_build_context_synchronously
-                            Navigator.pop(context);
-
-                            // ignore: use_build_context_synchronously
-                            context.showSnackBar(
-                              localizations.noFolderWasSelected,
-                              isError: true,
-                            );
-                            return;
-                          }
-                        } else {
-                          final uri = settingsState.defaultDownloadPath;
-                          selectedDirectory =
-                              uri.isNotEmpty
-                                  ? await DocumentFile.fromUri(uri)
-                                  : null;
-                          if (selectedDirectory == null ||
-                              !selectedDirectory.isDirectory) {
-                            // ignore: use_build_context_synchronously
-                            context.showSnackBar(
-                              localizations.noFolderWasSelected,
-                              isError: true,
-                            );
-                            return;
-                          }
-                        }
-                      }
-
-                      // ignore: use_build_context_synchronously
-                      context.read<BookDetailsBloc>().add(
-                        OpenBookInReader(
-                          selectedDirectory: selectedDirectory,
-                          schema: settingsState.downloadSchema,
-                          pathTemplate: settingsState.downloadPathTemplate,
-                        ),
-                      );
-                    },
+                    : () => _triggerExternalReader(context, localizations),
             tooltip: localizations.openInReader,
           ),
       BookDetailsAction.openInBrowser.key:
@@ -1976,7 +2013,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                 : (i == filledStars && hasHalfStar)
                 ? Icons.star_half
                 : Icons.star_border,
-            color: Colors.amber,
+            color: StatusColors.rating(context),
             size: 20,
           ),
       ],

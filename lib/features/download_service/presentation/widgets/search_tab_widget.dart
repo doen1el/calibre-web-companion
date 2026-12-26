@@ -113,7 +113,7 @@ class _SearchTabWidgetState extends State<SearchTabWidget> {
                         ? Theme.of(context).colorScheme.primary
                         : null,
               ),
-              tooltip: 'Filter',
+              tooltip: localizations.filter,
               onPressed: _openFilterSheet,
             ),
             IconButton(

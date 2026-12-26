@@ -73,7 +73,7 @@ class _PdfReaderPageState extends State<PdfReaderPage> {
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(
-                    '${localizations.errorOpeningBookInInternalReader} $_error',
+                    localizations.errorOpeningBookInInternalReader,
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.white70),
                   ),

@@ -1,21 +1,28 @@
-Aplicació complementària per a Calibre-Web i Calibre-Web Automated. Navega per la teva col·lecció de llibres i gestiona la teva llibreria digital sobre la marxa.
+Aplicació complementària no oficial per a Calibre-Web. També funciona amb Calibre-Web Automated, Calibre-Web-NextGen, Grimmory, el servidor de contingut de calibre i altres catàlegs OPDS.
 
-Escrita amb Flutter i Material You per a una experiència moderna, intuïtiva i adaptiva. Disponible per a Android, en 15 idiomes.
+Necessites el teu propi servidor: l'aplicació no conté llibres, mostra el que hi ha desat a la teva biblioteca.
 
 Característiques:
 
-- Connecta el teu servidor Calibre-Web (Automated), incloent servidors intermediaris inversos / configuracions SSO, capçaleres HTTP personalitzades i certificats auto-signats.
-- Navega per la teva llibreria completa i descobreix llibres per autor, sèrie, editorial, puntuació, de moda, i més.
-- Visualitza els detalls de cada llibre, edita'n les metadades, i carrega-hi noves portades.
-- Marca els llibres com a llegits o no llegits, arxiva'ls, i organitza'ls en prestatges.
-- Crea, edita i navega pels Prestatges Màgics: prestatges dinàmics basats en normes (només a Calibre-Web Automated).
-- Afegeix llibres ràpidament escannejant el seu codi de barres ISBN.
-- Llegeix llibres al lector integrat de llibres electrònics, i sincronitza el teu progrés amb altres dispositius via WebDAV.
-- Envia llibres al teu lector (Kindle/Kobo) via BookDrop o la funció de correu de Calibre-Web.
-- Descarrega llibres a la teva col·lecció amb Shelfmark. Aquesta aplicació no promociona ni encoratja la pirateria d'obres amb drets d'autor; si us plau, descarrega només contingut del qual estiguis autoritzat legalment a fer-ho.
-- Carrega llibres al teu servidor, i sincronitza tota la teva llibreria o llibres seleccionats per llegir-los fora de línia.
-- Fes-lo teu: reordena o amaga llibres, accions i seccions, escull un tema, permet el mode de tinta electrònica, i ajusta la mida del text.
+- Inicia la sessió amb contrasenya, a través d'un servidor intermediari SSO, al navegador amb una passkey (enllaç màgic) o com a convidat. Admet capçaleres HTTP personalitzades i certificats autosignats.
+- Navega per la teva biblioteca en graella o en llista, ordena-la, cerca-hi i obre les sèries com a carpetes.
+- Descobreix llibres per autor, sèrie, categoria, editorial i puntuació, a més dels més populars i els nous.
+- Consulta tots els detalls d'un llibre, edita'n les metadades i carrega-hi noves portades.
+- Marca els llibres com a llegits o no llegits, arxiva'ls i organitza'ls en prestatges.
+- Crea i edita Prestatges Màgics: prestatges basats en regles (només Calibre-Web Automated i Calibre-Web-NextGen).
+- Afegeix llibres escanejant el seu codi de barres ISBN.
+- Llegeix EPUB, PDF i CBZ al lector integrat, amb punts de llibre.
+- Sincronitza el progrés de lectura amb KOReader Sync o amb el teu propi servidor WebDAV.
+- Envia llibres al teu Kindle o Kobo mitjançant BookDrop o la funció de correu de Calibre-Web.
+- Carrega llibres al teu servidor.
+- Desa tota la biblioteca o els llibres que triïs al dispositiu per llegir-los fora de línia.
+- Ginys per a la pantalla d'inici amb el llibre que estàs llegint i les estadístiques de la teva biblioteca.
+- Descarrega llibres a la teva col·lecció amb Shelfmark. Aquesta aplicació no dona suport a la pirateria d'obres amb drets d'autor ni l'encoratja; descarrega només contingut al qual tinguis dret legalment.
+- Reordena o amaga accions i seccions dels llibres, tria un tema, activa el mode de tinta electrònica i canvia la mida del text.
+- Disponible en 19 idiomes, traduïts per la comunitat a Weblate.
 
-L'aplicació es troba en desenvolupament actiu. Pots obrir incidències a GitHub per errors, comentaris i propostes d'idees.
+Codi obert: l'aplicació és programari lliure (GNU GPL v3) i el codi font és a GitHub.
+
+L'aplicació es troba en desenvolupament actiu. Comunica errors i idees com a incidències a GitHub.
 
 Crèdits: Calibre-Web, Calibre-Web Automated, Shelfmark, BookDrop, Flutter.

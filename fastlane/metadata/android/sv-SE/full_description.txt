@@ -1,21 +1,28 @@
-Inofficiell följeslagarapp för Calibre-Web och Calibre-Web Automated. Bläddra i din boksamling och hantera ditt digitala bibliotek var du än är.
+Inofficiell följeslagarapp för Calibre-Web. Den fungerar även med Calibre-Web Automated, Calibre-Web-NextGen, Grimmory, calibres innehållsserver och andra OPDS-kataloger.
 
-Byggd med Flutter och Material You för en modern, intuitiv och responsiv upplevelse. Finns för Android på 15 språk.
+Du behöver en egen server: appen innehåller inga böcker, den visar det som finns i ditt bibliotek.
 
 Funktioner:
 
-- Anslut till din Calibre-Web-server (Automated), även med omvänd proxy/SSO, egna HTTP-rubriker och självsignerade certifikat.
-- Bläddra i hela biblioteket och upptäck böcker efter författare, serie, förlag, betyg, populära/trendande och mer.
-- Visa rika detaljer för varje bok, redigera metadata och ladda upp nya omslag.
-- Markera böcker som lästa eller olästa, arkivera dem och organisera dem på hyllor.
-- Skapa, redigera och bläddra i Magiska hyllor: dynamiska regelbaserade hyllor (endast Calibre-Web Automated).
-- Lägg snabbt till böcker genom att skanna ISBN-streckkoden.
-- Läs böcker i den inbyggda e-boksläsaren och synkronisera läsframsteg mellan enheter via WebDAV.
-- Skicka böcker till e-boksläsaren (Kindle/Kobo) via BookDrop eller Calibre-Webs e-postfunktion.
+- Logga in med lösenord, via en SSO-proxy, i webbläsaren med en passkey (magisk länk) eller som gäst. Egna HTTP-rubriker och självsignerade certifikat stöds.
+- Bläddra i biblioteket som rutnät eller lista, sortera, sök och öppna serier som mappar.
+- Upptäck böcker efter författare, serie, kategori, förlag och betyg, samt populära och nya böcker.
+- Se alla detaljer om en bok, redigera metadata och ladda upp nya omslag.
+- Markera böcker som lästa eller olästa, arkivera dem och ordna dem på hyllor.
+- Skapa och redigera Magiska hyllor: regelbaserade hyllor (endast Calibre-Web Automated och Calibre-Web-NextGen).
+- Lägg till böcker genom att skanna ISBN-streckkoden.
+- Läs EPUB, PDF och CBZ i den inbyggda läsaren, med bokmärken.
+- Synkronisera läsframsteg med KOReader Sync eller din egen WebDAV-server.
+- Skicka böcker till din Kindle eller Kobo via BookDrop eller Calibre-Webs e-postfunktion.
+- Ladda upp böcker till din server.
+- Behåll hela biblioteket eller utvalda böcker på enheten för läsning offline.
+- Widgetar för startskärmen med boken du läser och statistik över ditt bibliotek.
 - Hämta böcker till samlingen med Shelfmark. Appen stöder eller uppmuntrar inte piratkopiering av upphovsrättsskyddade verk; hämta endast innehåll som du har laglig rätt till.
-- Ladda upp böcker till servern och synkronisera hela biblioteket eller utvalda böcker för läsning offline.
-- Gör appen till din: ändra ordning på eller dölj bokåtgärder och avsnitt, välj tema, aktivera e-bläckläge och justera textstorleken.
+- Ändra ordning på eller dölj bokåtgärder och avsnitt, välj tema, aktivera e-bläckläge och ändra textstorleken.
+- Finns på 19 språk, översatt av användarna på Weblate.
 
-Appen utvecklas aktivt. Du kan öppna ärenden på GitHub för fel, återkoppling och funktionsidéer.
+Öppen källkod: appen är fri programvara (GNU GPL v3) och källkoden finns på GitHub.
+
+Appen utvecklas aktivt. Rapportera fel och idéer som ärenden på GitHub.
 
 Tack till: Calibre-Web, Calibre-Web Automated, Shelfmark, BookDrop, Flutter.

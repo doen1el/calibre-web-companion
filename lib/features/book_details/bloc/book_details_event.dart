@@ -117,15 +117,17 @@ class OpenBookInReader extends BookDetailsEvent {
   final DocumentFile? selectedDirectory;
   final DownloadSchema schema;
   final String pathTemplate;
+  final String format;
 
   const OpenBookInReader({
     this.selectedDirectory,
     required this.schema,
     required this.pathTemplate,
+    required this.format,
   });
 
   @override
-  List<Object?> get props => [selectedDirectory, schema, pathTemplate];
+  List<Object?> get props => [selectedDirectory, schema, pathTemplate, format];
 }
 
 class OpenBookInInternalReader extends BookDetailsEvent {
@@ -246,11 +248,18 @@ class SendToEReaderViaBrowser extends BookDetailsEvent {
 class SendToEReaderByEmail extends BookDetailsEvent {
   final String bookId;
   final String format;
+  final int conversion;
+  final List<String>? recipients;
 
-  const SendToEReaderByEmail({required this.bookId, required this.format});
+  const SendToEReaderByEmail({
+    required this.bookId,
+    required this.format,
+    this.conversion = 0,
+    this.recipients,
+  });
 
   @override
-  List<Object?> get props => [bookId, format];
+  List<Object?> get props => [bookId, format, conversion, recipients];
 }
 
 class CancelSendToEReader extends BookDetailsEvent {}

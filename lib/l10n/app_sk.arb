@@ -143,7 +143,6 @@
     "enterUrlOfYourDownloadService": "Zadajte URL adresu svojej služby na sťahovanie",
     "downloaderUseSsoSession": "Použiť reláciu SSO pre sťahovač",
     "downloaderUseSsoSessionDescription": "Odosiela prihlasovací súbor cookie SSO (napr. Authelia, Authentik) s požiadavkami sťahovača. Zapnite, ak je sťahovač za rovnakým autentifikačným proxy serverom ako Calibre-Web.",
-    "bookWillBeSendToYourEmailAdress": "Kniha bude odoslaná vo formáte EPUB na vašu registrovanú e-mailovú adresu.",
     "makeSureEmailSettingsAreConfigured": "Uistite sa, že sú na serveri nakonfigurované nastavenia pošty SMTP.",
     "markAsReadUnread": "Označiť ako prečítané/neprečítané",
     "archiveUnarchive": "Archivovať/zrušiť archiváciu",
@@ -622,5 +621,13 @@
     "magicLinkCopied": "Odkaz skopírovaný",
     "magicLinkWaiting": "Čaká sa na schválenie…",
     "magicLinkExpired": "Platnosť odkazu vypršala. Začnite znova a získajte nový.",
-    "magicLinkDisabled": "Prihlásenie cez prehliadač je na tomto serveri vypnuté. Správca musí v základnej konfigurácii Calibre-Web zapnúť „Vzdialené prihlásenie (magic link)“."
+    "magicLinkDisabled": "Prihlásenie cez prehliadač je na tomto serveri vypnuté. Správca musí v základnej konfigurácii Calibre-Web zapnúť „Vzdialené prihlásenie (magic link)“.",
+    "externalReaderFormat": "Formát pre iné čítacie aplikácie",
+    "externalReaderFormatDescription": "Použije sa pre „Otvoriť v čítačke“ a „Čítať teraz“. Ak kniha tento formát nemá, aplikácia sa opýta.",
+    "alwaysAsk": "Vždy sa opýtať",
+    "chooseFormat": "Vyberte formát",
+    "formatAlreadyDownloaded": "Už stiahnuté",
+    "eReaderRecipients": "Odoslať na",
+    "eReaderSendsToAllAddresses": "Kniha sa odošle na všetky adresy čítačiek vo vašom profile na serveri. Výber jednotlivých adries vyžaduje Calibre-Web Automated alebo Calibre-Web NextGen.",
+    "eReaderAddressesFailed": "Adresy čítačiek sa nepodarilo načítať."
 }

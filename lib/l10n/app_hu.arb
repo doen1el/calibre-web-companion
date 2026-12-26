@@ -125,7 +125,6 @@
     "notDownloaded": "Nem letöltött",
     "downloadServiceUrl": "Letöltési szolgáltatás URL",
     "enterUrlOfYourDownloadService": "Írd be a letöltési szolgáltatás URL-jét",
-    "bookWillBeSendToYourEmailAdress": "Ez a könyv el lesz küldve EPUB formátumban a regisztrált e-mail címedre.",
     "makeSureEmailSettingsAreConfigured": "Nyőződj meg róla, hogy az SMTP beállítások meg vannak adva a szerveren.",
     "markAsReadUnread": "Olvasottra/olvasatlanra állítás",
     "archiveUnarchive": "Archiválás/visszavonás",
@@ -662,5 +661,13 @@
     "magicLinkCopied": "Hivatkozás másolva",
     "magicLinkWaiting": "Várakozás jóváhagyásra…",
     "magicLinkExpired": "A hivatkozás lejárt. Kezdd újra, hogy újat kapj.",
-    "magicLinkDisabled": "A böngészős bejelentkezés ki van kapcsolva ezen a kiszolgálón. Egy adminisztrátornak be kell kapcsolnia a „Távoli bejelentkezés (magic link)” opciót a Calibre-Web alapbeállításaiban."
+    "magicLinkDisabled": "A böngészős bejelentkezés ki van kapcsolva ezen a kiszolgálón. Egy adminisztrátornak be kell kapcsolnia a „Távoli bejelentkezés (magic link)” opciót a Calibre-Web alapbeállításaiban.",
+    "externalReaderFormat": "Formátum más olvasóalkalmazásokhoz",
+    "externalReaderFormatDescription": "Ezekhez használja: „Megnyitás olvasóban” és „Olvasás most”. Ha egy könyv nem érhető el ebben a formátumban, az alkalmazás rákérdez.",
+    "alwaysAsk": "Mindig kérdezzen rá",
+    "chooseFormat": "Válasszon formátumot",
+    "formatAlreadyDownloaded": "Már letöltve",
+    "eReaderRecipients": "Küldés ide",
+    "eReaderSendsToAllAddresses": "A könyv a szerverprofiljában szereplő összes e-olvasó-címre megy. Egyes címek kiválasztásához Calibre-Web Automated vagy Calibre-Web NextGen szükséges.",
+    "eReaderAddressesFailed": "Az e-olvasó-címek betöltése nem sikerült."
 }

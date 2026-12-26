@@ -147,6 +147,9 @@ class SettingsRepository {
     return dataSource.getLanguage();
   }
 
+  Future<void> setPreferredReaderFormat(String format) =>
+      dataSource.savePreferredReaderFormat(format);
+
   Future<void> setShowReadNowButton(bool enabled) async {
     try {
       await dataSource.saveShowReadNowButton(enabled);

@@ -1,0 +1,7 @@
+New: Layout for tablets and landscape, with a side bar and more columns
+New: Pick the addresses when sending a book by email (CWA and NextGen)
+New: Choose the format for other reading apps (#247)
+Fix: Error messages are plain sentences
+Fix: The app shows why the server could not send an email
+Fix: Send button no longer covers the book details
+Fix: No more blank texts in Arabic, Chinese, Dutch, Estonian and Turkish

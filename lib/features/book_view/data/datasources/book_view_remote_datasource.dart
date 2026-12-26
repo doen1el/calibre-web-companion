@@ -441,11 +441,11 @@ class BookViewRemoteDatasource {
   }
 
   Future<int> getColumnCount() async {
-    return _preferences.getInt('grid_column_count') ?? 2;
+    return _preferences.getInt('grid_column_count') ?? 0;
   }
 
   Future<void> setColumnCount(int count) async {
-    if (count < 1) count = 1;
+    if (count < 0) count = 0;
     if (count > 5) count = 5;
     await _preferences.setInt('grid_column_count', count);
   }

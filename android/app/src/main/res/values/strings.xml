@@ -14,7 +14,7 @@
     <string name="widget_shelf_label">Shelf</string>
     <string name="widget_shelf_description">A grid of books from a shelf, the library or your downloads</string>
     <string name="widget_shelf_recent">Recently added</string>
-    <string name="widget_shelf_empty">No books yet — tap to refresh</string>
+    <string name="widget_shelf_empty">No books yet. Tap to refresh</string>
     <string name="widget_shelf_refresh">Refresh</string>
 
     <string name="widget_quick_actions_label">Quick actions</string>

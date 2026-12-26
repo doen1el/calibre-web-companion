@@ -7,7 +7,7 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app lets you pick an image from your photo library to use as a book cover.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>This app connects to your self-hosted Calibre-Web or OPDS server, which is often running in your local network.</string>
+	<string>This app connects to your self-hosted Calibre-Web or OPDS server, which often runs on your local network.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This app does not use your location. The permission is only declared because the built-in file picker library contains optional camera code that could tag photos with a location.</string>
 	<key>NSAppTransportSecurity</key>

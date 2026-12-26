@@ -1,6 +1,7 @@
 import 'package:calibre_web_companion/features/scan_book/data/models/isbn_metadata_source.dart';
 import 'package:calibre_web_companion/features/scan_book/data/models/isbn_source_settings.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
+import 'package:calibre_web_companion/shared/widgets/content_width.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -96,76 +97,78 @@ class _IsbnSourcesPageState extends State<IsbnSourcesPage> {
               ? const Center(child: CircularProgressIndicator())
               : SingleChildScrollView(
                 padding: const EdgeInsets.only(bottom: 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                      child: Text(
-                        localizations.isbnMetadataSourcesDescription,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                child: ContentWidth(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                        child: Text(
+                          localizations.isbnMetadataSourcesDescription,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
-                    ),
-                    if (settings.activeSources.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.warning_amber_rounded,
-                              color: theme.colorScheme.error,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                localizations.isbnSourceNoneEnabled,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.error,
+                      if (settings.activeSources.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.warning_amber_rounded,
+                                color: theme.colorScheme.error,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  localizations.isbnSourceNoneEnabled,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.error,
+                                  ),
                                 ),
                               ),
+                            ],
+                          ),
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        child: Text(
+                          localizations.isbnSourceOrderHint,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      ReorderableListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        buildDefaultDragHandles: false,
+                        proxyDecorator:
+                            (child, index, animation) => Material(
+                              type: MaterialType.transparency,
+                              child: child,
                             ),
-                          ],
-                        ),
+                        itemCount: settings.order.length,
+                        onReorderItem:
+                            (oldIndex, newIndex) => _persist(
+                              settings.withMovedSource(oldIndex, newIndex),
+                            ),
+                        itemBuilder: (context, index) {
+                          final source = settings.order[index];
+                          return _buildSourceCard(
+                            context,
+                            localizations,
+                            settings,
+                            source,
+                            index,
+                            key: ValueKey(source.id),
+                          );
+                        },
                       ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      child: Text(
-                        localizations.isbnSourceOrderHint,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    ReorderableListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      buildDefaultDragHandles: false,
-                      proxyDecorator:
-                          (child, index, animation) => Material(
-                            type: MaterialType.transparency,
-                            child: child,
-                          ),
-                      itemCount: settings.order.length,
-                      onReorderItem:
-                          (oldIndex, newIndex) => _persist(
-                            settings.withMovedSource(oldIndex, newIndex),
-                          ),
-                      itemBuilder: (context, index) {
-                        final source = settings.order[index];
-                        return _buildSourceCard(
-                          context,
-                          localizations,
-                          settings,
-                          source,
-                          index,
-                          key: ValueKey(source.id),
-                        );
-                      },
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
     );

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:calibre_web_companion/features/book_details/data/datasources/book_details_remote_datasource.dart';
 import 'package:calibre_web_companion/features/book_details/data/models/book_details_model.dart';
+import 'package:calibre_web_companion/features/book_details/data/models/ereader_send_options.dart';
 import 'package:calibre_web_companion/features/book_view/data/models/book_view_model.dart';
 import 'package:calibre_web_companion/features/settings/data/models/download_schema.dart';
 import 'package:docman/docman.dart';
@@ -54,6 +55,7 @@ class BookDetailsRepository {
     DocumentFile? selectedDirectory,
     DownloadSchema schema, {
     required String pathTemplate,
+    required String format,
     Function(int)? progressCallback,
     Future<void> Function(String path)? onFileDownloaded,
   }) async {
@@ -63,6 +65,7 @@ class BookDetailsRepository {
         selectedDirectory,
         schema,
         pathTemplate: pathTemplate,
+        format: format,
         progressCallback: progressCallback,
         onFileDownloaded: onFileDownloaded,
       );
@@ -135,13 +138,22 @@ class BookDetailsRepository {
     }
   }
 
+  Future<EReaderSendOptions?> getEReaderSendOptions(String bookId) =>
+      datasource.getEReaderSendOptions(bookId);
+
   Future<bool> sendBookViaEmail(
     String bookId,
     String format,
-    int conversion,
-  ) async {
+    int conversion, {
+    List<String>? recipients,
+  }) async {
     try {
-      return await datasource.sendBookViaEmail(bookId, format, conversion);
+      return await datasource.sendBookViaEmail(
+        bookId,
+        format,
+        conversion,
+        recipients: recipients,
+      );
     } catch (e) {
       rethrow;
     }

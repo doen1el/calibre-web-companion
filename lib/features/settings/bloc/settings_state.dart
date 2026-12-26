@@ -34,6 +34,9 @@ class SettingsState extends Equatable {
   final String? appVersion;
   final String? buildNumber;
   final String? languageCode;
+
+  /// Lower-cased format, or empty to ask every time.
+  final String preferredReaderFormat;
   final bool showReadNowButton;
   final bool showSendToEReaderButton;
   final bool storeReadNowAndSendToEReaderOnDevice;
@@ -82,6 +85,7 @@ class SettingsState extends Equatable {
     this.appVersion,
     this.buildNumber,
     this.languageCode = systemLanguageCode,
+    this.preferredReaderFormat = '',
     this.showReadNowButton = false,
     this.showSendToEReaderButton = true,
     this.storeReadNowAndSendToEReaderOnDevice = false,
@@ -133,6 +137,7 @@ class SettingsState extends Equatable {
     String? appVersion,
     String? buildNumber,
     String? languageCode,
+    String? preferredReaderFormat,
     bool? showReadNowButton,
     bool? showSendToEReaderButton,
     bool? storeReadNowAndSendToEReaderOnDevice,
@@ -182,6 +187,8 @@ class SettingsState extends Equatable {
       appVersion: appVersion ?? this.appVersion,
       buildNumber: buildNumber ?? this.buildNumber,
       languageCode: languageCode ?? this.languageCode,
+      preferredReaderFormat:
+          preferredReaderFormat ?? this.preferredReaderFormat,
       showReadNowButton: showReadNowButton ?? this.showReadNowButton,
       showSendToEReaderButton:
           showSendToEReaderButton ?? this.showSendToEReaderButton,
@@ -239,6 +246,7 @@ class SettingsState extends Equatable {
     appVersion,
     buildNumber,
     languageCode,
+    preferredReaderFormat,
     showReadNowButton,
     showSendToEReaderButton,
     storeReadNowAndSendToEReaderOnDevice,

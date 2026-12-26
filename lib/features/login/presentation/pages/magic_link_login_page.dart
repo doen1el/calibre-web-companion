@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:calibre_web_companion/core/services/snackbar.dart';
+import 'package:calibre_web_companion/core/utils/friendly_error.dart';
 import 'package:calibre_web_companion/features/login/data/models/magic_link.dart';
 import 'package:calibre_web_companion/features/login/data/repositories/login_repository.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
@@ -140,7 +141,13 @@ class _MagicLinkLoginPageState extends State<MagicLinkLoginPage> {
             _Phase.failed => _buildProblem(
               context,
               localizations,
-              _error ?? localizations.magicLinkExpired,
+              _error == null
+                  ? localizations.magicLinkExpired
+                  : friendlyError(
+                    localizations,
+                    _error,
+                    fallback: localizations.failedToLognIn,
+                  ),
             ),
           },
         ),

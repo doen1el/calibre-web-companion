@@ -7,6 +7,7 @@ import 'package:calibre_web_companion/features/login_settings/presentation/widge
 import 'package:calibre_web_companion/features/login_settings/presentation/widgets/header_section_widget.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
 import 'package:calibre_web_companion/shared/widgets/app_dialog_button.dart';
+import 'package:calibre_web_companion/shared/widgets/content_width.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -25,7 +26,7 @@ class _LoginSettingsPage extends State<LoginSettingsPage> {
     return BlocConsumer<LoginSettingsBloc, LoginSettingsState>(
       listener: (context, state) {
         if (state.errorMessage != null) {
-          context.showSnackBar(state.errorMessage!, isError: true);
+          context.showErrorSnackBar(state.errorMessage);
         }
       },
       builder: (context, state) {
@@ -35,131 +36,143 @@ class _LoginSettingsPage extends State<LoginSettingsPage> {
               state.isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 8),
-                        Card(
-                          margin: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          elevation: 3,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8.0),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: InkWell(
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder:
-                                      (_) => const ConnectionDiagnosticsPage(),
-                                ),
-                              );
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.troubleshoot_rounded,
-                                    size: 28,
-                                    color:
-                                        Theme.of(context).colorScheme.secondary,
+                    child: ContentWidth(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 8),
+                          Card(
+                            margin: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            elevation: 3,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8.0),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder:
+                                        (_) =>
+                                            const ConnectionDiagnosticsPage(),
                                   ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          localizations.connectionDiagnostics,
-                                          style:
-                                              Theme.of(
-                                                context,
-                                              ).textTheme.titleMedium,
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          localizations
-                                              .connectionDiagnosticsSubtitle,
-                                          style: Theme.of(
+                                );
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.troubleshoot_rounded,
+                                      size: 28,
+                                      color:
+                                          Theme.of(
                                             context,
-                                          ).textTheme.bodySmall?.copyWith(
-                                            color:
+                                          ).colorScheme.secondary,
+                                    ),
+                                    const SizedBox(width: 16),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            localizations.connectionDiagnostics,
+                                            style:
                                                 Theme.of(
                                                   context,
-                                                ).colorScheme.onSurfaceVariant,
+                                                ).textTheme.titleMedium,
                                           ),
-                                        ),
-                                      ],
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            localizations
+                                                .connectionDiagnosticsSubtitle,
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.bodySmall?.copyWith(
+                                              color:
+                                                  Theme.of(context)
+                                                      .colorScheme
+                                                      .onSurfaceVariant,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                  Icon(
-                                    Icons.chevron_right_rounded,
-                                    color:
-                                        Theme.of(
-                                          context,
-                                        ).colorScheme.onSurfaceVariant,
-                                  ),
-                                ],
+                                    Icon(
+                                      Icons.chevron_right_rounded,
+                                      color:
+                                          Theme.of(
+                                            context,
+                                          ).colorScheme.onSurfaceVariant,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
 
-                        const SizedBox(height: 16),
+                          const SizedBox(height: 16),
 
-                        _buildSectionTitle(
-                          context,
-                          localizations.basePathTitle,
-                        ),
-                        _buildBasePathSection(context, state, localizations),
-
-                        _buildSectionTitle(
-                          context,
-                          localizations.reachabilityCheckTitle,
-                        ),
-                        _buildReachabilityProbeSection(
-                          context,
-                          state,
-                          localizations,
-                        ),
-
-                        _buildSectionTitle(context, localizations.sslSettings),
-                        _buildSSLSettingsSection(context, localizations, state),
-
-                        _buildSectionTitle(
-                          context,
-                          localizations.costumHttpPHeader,
-                        ),
-                        const HeadersSection(),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16.0,
-                            vertical: 16.0,
+                          _buildSectionTitle(
+                            context,
+                            localizations.basePathTitle,
                           ),
-                          child: Center(
-                            child: ElevatedButton.icon(
-                              onPressed: () => AddHeaderDialog.show(context),
-                              icon: const Icon(Icons.add),
-                              label: Text(localizations.addHeader),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor:
-                                    Theme.of(
-                                      context,
-                                    ).colorScheme.primaryContainer,
-                                foregroundColor:
-                                    Theme.of(
-                                      context,
-                                    ).colorScheme.onPrimaryContainer,
+                          _buildBasePathSection(context, state, localizations),
+
+                          _buildSectionTitle(
+                            context,
+                            localizations.reachabilityCheckTitle,
+                          ),
+                          _buildReachabilityProbeSection(
+                            context,
+                            state,
+                            localizations,
+                          ),
+
+                          _buildSectionTitle(
+                            context,
+                            localizations.sslSettings,
+                          ),
+                          _buildSSLSettingsSection(
+                            context,
+                            localizations,
+                            state,
+                          ),
+
+                          _buildSectionTitle(
+                            context,
+                            localizations.costumHttpPHeader,
+                          ),
+                          const HeadersSection(),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16.0,
+                              vertical: 16.0,
+                            ),
+                            child: Center(
+                              child: ElevatedButton.icon(
+                                onPressed: () => AddHeaderDialog.show(context),
+                                icon: const Icon(Icons.add),
+                                label: Text(localizations.addHeader),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor:
+                                      Theme.of(
+                                        context,
+                                      ).colorScheme.primaryContainer,
+                                  foregroundColor:
+                                      Theme.of(
+                                        context,
+                                      ).colorScheme.onPrimaryContainer,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
         );

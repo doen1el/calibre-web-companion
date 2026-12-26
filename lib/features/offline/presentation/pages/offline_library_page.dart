@@ -145,7 +145,7 @@ class _OfflineLibraryPageState extends State<OfflineLibraryPage> {
     } catch (e) {
       if (mounted) {
         context.showSnackBar(
-          '${localizations.errorOpeningBookInInternalReader} $e',
+          localizations.errorOpeningBookInInternalReader,
           isError: true,
         );
       }
@@ -169,10 +169,7 @@ class _OfflineLibraryPageState extends State<OfflineLibraryPage> {
       }
     } catch (e) {
       if (mounted) {
-        context.showSnackBar(
-          '${localizations.errorOpeningBook} $e',
-          isError: true,
-        );
+        context.showSnackBar(localizations.errorOpeningBook, isError: true);
       }
     } finally {
       if (mounted) setState(() => _opening = false);
@@ -221,7 +218,7 @@ class _OfflineLibraryPageState extends State<OfflineLibraryPage> {
     } catch (e) {
       if (mounted) {
         context.showSnackBar(
-          '${localizations.errorOpeningBook} $e',
+          localizations.removeFromDeviceFailed,
           isError: true,
         );
       }

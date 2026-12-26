@@ -1,5 +1,6 @@
 import 'package:calibre_web_companion/core/services/api_service.dart';
 import 'package:calibre_web_companion/core/services/snackbar.dart';
+import 'package:calibre_web_companion/core/utils/friendly_error.dart';
 import 'package:calibre_web_companion/features/book_view/data/datasources/vocabulary_remote_datasource.dart';
 import 'package:calibre_web_companion/features/shelf_view.dart/bloc/shelf_view_bloc.dart';
 import 'package:calibre_web_companion/features/shelf_view.dart/bloc/shelf_view_event.dart';
@@ -8,6 +9,7 @@ import 'package:calibre_web_companion/features/shelf_view.dart/data/repositories
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
 import 'package:calibre_web_companion/main.dart';
 import 'package:calibre_web_companion/shared/utils/status_colors.dart';
+import 'package:calibre_web_companion/shared/widgets/content_width.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -120,7 +122,9 @@ class _MagicShelfEditPageState extends State<MagicShelfEditPage> {
       setState(() {
         _previewing = false;
         _previewSuccess = true;
-        _previewMessage = '$count book(s) match these rules';
+        _previewMessage = AppLocalizations.of(
+          context,
+        )!.magicPreviewMatches(int.tryParse('$count') ?? 0);
         _previewSamples = samples;
       });
     } catch (e) {
@@ -128,7 +132,11 @@ class _MagicShelfEditPageState extends State<MagicShelfEditPage> {
       setState(() {
         _previewing = false;
         _previewSuccess = false;
-        _previewMessage = e.toString().replaceFirst('Exception: ', '');
+        _previewMessage = friendlyError(
+          AppLocalizations.of(context)!,
+          e,
+          serverReason: true,
+        );
         _previewSamples = const [];
       });
     }
@@ -178,10 +186,7 @@ class _MagicShelfEditPageState extends State<MagicShelfEditPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      context.showSnackBar(
-        e.toString().replaceFirst('Exception: ', ''),
-        isError: true,
-      );
+      context.showErrorSnackBar(e, serverReason: true, showNetworkErrors: true);
     }
   }
 
@@ -217,7 +222,15 @@ class _MagicShelfEditPageState extends State<MagicShelfEditPage> {
                 color: Theme.of(context).colorScheme.error,
               ),
               const SizedBox(height: 12),
-              Text(_loadError!, textAlign: TextAlign.center),
+              Text(
+                friendlyError(
+                  localizations,
+                  _loadError,
+                  fallback: localizations.errorLoadingShelf,
+                  serverReason: true,
+                ),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _load,
@@ -229,80 +242,82 @@ class _MagicShelfEditPageState extends State<MagicShelfEditPage> {
       );
     }
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 32),
-      children: [
-        if (_rulesLoadFailed) _buildRulesFailedBanner(localizations),
-        _sectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildNameField(localizations),
-              const SizedBox(height: 16),
-              _buildIconPicker(localizations),
-            ],
+    return ContentWidth(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 32),
+        children: [
+          if (_rulesLoadFailed) _buildRulesFailedBanner(localizations),
+          _sectionCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildNameField(localizations),
+                const SizedBox(height: 16),
+                _buildIconPicker(localizations),
+              ],
+            ),
           ),
-        ),
-        _sectionCard(child: _buildToggles(localizations)),
-        _sectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                localizations.rules,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 4),
-              _GroupEditor(
-                group: _root,
-                languages: _languages,
-                onChanged: _rebuild,
-                depth: 0,
-              ),
-            ],
-          ),
-        ),
-        _buildPreviewPanel(localizations),
-        const SizedBox(height: 8),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _previewing ? null : _preview,
-                  icon:
-                      _previewing
-                          ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                          : const Icon(Icons.visibility_rounded),
-                  label: Text(localizations.previewRules),
+          _sectionCard(child: _buildToggles(localizations)),
+          _sectionCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  localizations.rules,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _saving ? null : _save,
-                  icon:
-                      _saving
-                          ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                          : const Icon(Icons.save_rounded),
-                  label: Text(localizations.saveShelf),
+                const SizedBox(height: 4),
+                _GroupEditor(
+                  group: _root,
+                  languages: _languages,
+                  onChanged: _rebuild,
+                  depth: 0,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+          _buildPreviewPanel(localizations),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _previewing ? null : _preview,
+                    icon:
+                        _previewing
+                            ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                            : const Icon(Icons.visibility_rounded),
+                    label: Text(localizations.previewRules),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: _saving ? null : _save,
+                    icon:
+                        _saving
+                            ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                            : const Icon(Icons.save_rounded),
+                    label: Text(localizations.saveShelf),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -347,7 +362,7 @@ class _MagicShelfEditPageState extends State<MagicShelfEditPage> {
       onChanged: (_) => setState(() {}),
       decoration: InputDecoration(
         labelText: localizations.shelfName,
-        hintText: 'e.g., Recently Added, Highly Rated, Unread Sci-Fi',
+        hintText: localizations.magicShelfNameHint,
         border: const OutlineInputBorder(),
       ),
     );
@@ -628,6 +643,7 @@ class _GroupEditor extends StatelessWidget {
 
   Widget _andOrToggle(BuildContext context) {
     final isAnd = group.condition == 'AND';
+    final localizations = AppLocalizations.of(context)!;
     return ToggleButtons(
       isSelected: [isAnd, !isAnd],
       onPressed: (i) {
@@ -636,7 +652,10 @@ class _GroupEditor extends StatelessWidget {
       },
       borderRadius: BorderRadius.circular(8),
       constraints: const BoxConstraints(minWidth: 56, minHeight: 34),
-      children: const [Text('AND'), Text('OR')],
+      children: [
+        Text(localizations.magicConditionAnd),
+        Text(localizations.magicConditionOr),
+      ],
     );
   }
 }
@@ -691,7 +710,7 @@ class _RuleEditor extends StatelessWidget {
                             (f) => DropdownMenuItem(
                               value: f.id,
                               child: Text(
-                                f.label,
+                                _fieldLabel(AppLocalizations.of(context)!, f),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -726,8 +745,12 @@ class _RuleEditor extends StatelessWidget {
             items:
                 operators
                     .map(
-                      (o) =>
-                          DropdownMenuItem(value: o.id, child: Text(o.label)),
+                      (o) => DropdownMenuItem(
+                        value: o.id,
+                        child: Text(
+                          _operatorLabel(AppLocalizations.of(context)!, o),
+                        ),
+                      ),
                     )
                     .toList(),
             onChanged: (v) {
@@ -752,6 +775,56 @@ class _RuleEditor extends StatelessWidget {
     );
   }
 }
+
+String _operatorLabel(AppLocalizations l10n, MagicOperator operator) =>
+    switch (operator.id) {
+      'equal' => l10n.magicOperatorEqual,
+      'not_equal' => l10n.magicOperatorNotEqual,
+      'in' => l10n.magicOperatorIn,
+      'not_in' => l10n.magicOperatorNotIn,
+      'less' => l10n.magicOperatorLess,
+      'less_or_equal' => l10n.magicOperatorLessOrEqual,
+      'greater' => l10n.magicOperatorGreater,
+      'greater_or_equal' => l10n.magicOperatorGreaterOrEqual,
+      'between' => l10n.magicOperatorBetween,
+      'not_between' => l10n.magicOperatorNotBetween,
+      'begins_with' => l10n.magicOperatorBeginsWith,
+      'not_begins_with' => l10n.magicOperatorNotBeginsWith,
+      'contains' => l10n.magicOperatorContains,
+      'not_contains' => l10n.magicOperatorNotContains,
+      'ends_with' => l10n.magicOperatorEndsWith,
+      'not_ends_with' => l10n.magicOperatorNotEndsWith,
+      'is_empty' => l10n.magicOperatorIsEmpty,
+      'is_not_empty' => l10n.magicOperatorIsNotEmpty,
+      _ => operator.label,
+    };
+
+String _fieldLabel(AppLocalizations l10n, MagicField field) => switch (field
+    .id) {
+  'title' => l10n.title,
+  'author' => l10n.author,
+  'tag' => l10n.magicFieldTag,
+  'series' => l10n.magicFieldSeries,
+  'publisher' => l10n.publisher,
+  'language' => l10n.language,
+  'rating' => l10n.rating,
+  'pubdate' => l10n.magicFieldPubdate,
+  'timestamp' => l10n.magicFieldTimestamp,
+  'has_cover' => l10n.magicFieldHasCover,
+  'read_status' => l10n.magicFieldReadStatus,
+  'series_index' => l10n.magicFieldSeriesIndex,
+  'comments' => l10n.description,
+  'hardcover_id' => l10n.magicFieldHardcoverId,
+  _ => field.label,
+};
+
+String _valueLabel(AppLocalizations l10n, String value) => switch (value) {
+  'Yes' => l10n.yes,
+  'No' => l10n.no,
+  'Read' => l10n.magicValueRead,
+  'Unread' => l10n.magicValueUnread,
+  _ => value,
+};
 
 dynamic _defaultValueFor(MagicField field, MagicOperator op) {
   if (op.valueCount == 0) return null;
@@ -878,7 +951,9 @@ class _RuleValueEditor extends StatelessWidget {
             entries.map((e) {
               final selected = currentKey == e.key;
               return ChoiceChip(
-                label: Text(e.value),
+                label: Text(
+                  _valueLabel(AppLocalizations.of(context)!, e.value),
+                ),
                 selected: selected,
                 onSelected: (_) => onValue(int.tryParse(e.key) ?? e.key),
               );

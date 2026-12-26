@@ -9,6 +9,7 @@ import 'package:calibre_web_companion/features/opds_browser/data/datasources/opd
 import 'package:calibre_web_companion/features/opds_browser/data/models/opds_feed.dart';
 import 'package:calibre_web_companion/features/opds_browser/presentation/widgets/opds_search_dialog.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
+import 'package:calibre_web_companion/shared/utils/book_grid_delegate.dart';
 import 'package:calibre_web_companion/shared/widgets/book_card_widget.dart';
 import 'package:calibre_web_companion/shared/widgets/book_list_tile_widget.dart';
 import 'package:calibre_web_companion/shared/widgets/book_view_mode_selector.dart';
@@ -239,12 +240,7 @@ class _OpdsFeedViewState extends State<OpdsFeedView> {
             )
           else
             SliverGrid.builder(
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: viewState.$2,
-                childAspectRatio: viewState.$2 <= 2 ? 0.7 : 0.9,
-                crossAxisSpacing: 16.0,
-                mainAxisSpacing: 16.0,
-              ),
+              gridDelegate: BookGridDelegate(viewState.$2),
               itemCount: state.books.length,
               itemBuilder: (context, index) {
                 final book = state.books[index];

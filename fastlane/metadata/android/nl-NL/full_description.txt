@@ -1,0 +1,28 @@
+Onofficiële app voor Calibre-Web. Hij werkt ook met Calibre-Web Automated, Calibre-Web-NextGen, Grimmory, de calibre-contentserver en andere OPDS-catalogi.
+
+Je hebt een eigen server nodig: de app bevat geen boeken, maar toont wat er in jouw bibliotheek staat.
+
+Functies:
+
+- Meld je aan met een wachtwoord, via een SSO-proxy, in de browser met een passkey (magic link) of als gast. Eigen HTTP-headers en zelfondertekende certificaten worden ondersteund.
+- Bekijk je bibliotheek als raster of lijst, sorteer en doorzoek die en open series als mappen.
+- Ontdek boeken op auteur, serie, categorie, uitgever en beoordeling, plus populaire en nieuwe boeken.
+- Bekijk alle details van een boek, bewerk de metadata en upload nieuwe omslagen.
+- Markeer boeken als gelezen of ongelezen, archiveer ze en orden ze op planken.
+- Maak en bewerk Magic Shelves: planken op basis van regels (alleen Calibre-Web Automated en Calibre-Web-NextGen).
+- Voeg boeken toe door de ISBN-streepjescode te scannen.
+- Lees EPUB, PDF en CBZ in de ingebouwde lezer, met bladwijzers.
+- Synchroniseer je leesvoortgang met KOReader Sync of je eigen WebDAV-server.
+- Stuur boeken naar je Kindle of Kobo via BookDrop of de e-mailfunctie van Calibre-Web.
+- Upload boeken naar je server.
+- Bewaar de hele bibliotheek of gekozen boeken op je apparaat om offline te lezen.
+- Widgets voor het startscherm met het boek dat je leest en de statistieken van je bibliotheek.
+- Download boeken naar je collectie met Shelfmark. Deze app ondersteunt of stimuleert geen piraterij van auteursrechtelijk beschermde werken; download alleen inhoud waar je wettelijk recht op hebt.
+- Verplaats of verberg boekacties en onderdelen, kies een thema, zet de e-inkmodus aan en pas de tekstgrootte aan.
+- Beschikbaar in 19 talen, vertaald door de community op Weblate.
+
+Open source: de app is vrije software (GNU GPL v3) en de broncode staat op GitHub.
+
+De app wordt actief ontwikkeld. Meld fouten en ideeën als issue op GitHub.
+
+Met dank aan: Calibre-Web, Calibre-Web Automated, Shelfmark, BookDrop, Flutter.

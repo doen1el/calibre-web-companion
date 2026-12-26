@@ -1,21 +1,28 @@
-这是适用于 Calibre-Web 和 Calibre-Web Automated 的非官方配套应用。让您能够随时随地浏览藏书并管理数字图书馆。
+Calibre-Web 的非官方配套应用，也支持 Calibre-Web Automated、Calibre-Web-NextGen、Grimmory、calibre 内容服务器以及其他 OPDS 目录。
 
-基于 Flutter 和 Material You 构建，提供现代、直观且响应迅速的体验。支持 Android 平台及 15 种语言。
+您需要自己的服务器：本应用不包含任何书籍，只显示您书库中的内容。
 
-功能特色：
+功能：
 
-- 连接到您的 Calibre-Web (Automated) 服务器，支持反向代理/SSO 配置、自定义 HTTP 标头以及自签名证书。
-- 浏览完整书库，并通过作者、系列、出版社、评分、热门趋势等维度发现好书。
-- 查看每本书的详细信息，编辑元数据，并上传新封面。
-- 标记书籍为已读或未读，归档书籍，并将其整理到书架中。
-- 创建、编辑和浏览“魔法书架”（Magic Shelves）：基于规则的动态书架（仅限 Calibre-Web Automated）。
-- 通过扫描 ISBN 条形码快速添加书籍。
-- 使用内置电子书阅读器阅读书籍，并通过 WebDAV 在多设备间同步阅读进度。
-- 通过 BookDrop 或 Calibre-Web 的邮件功能将书籍发送到您的电子阅读器（Kindle/Kobo）。
+- 可使用密码登录、通过 SSO 代理登录、在浏览器中使用通行密钥登录（魔法链接），或以访客身份登录。支持自定义 HTTP 标头和自签名证书。
+- 以网格或列表浏览书库，排序、搜索，并将系列作为文件夹打开。
+- 按作者、系列、类别、出版社和评分发现书籍，还可查看热门书籍和新书。
+- 查看书籍的全部详细信息，编辑元数据并上传新封面。
+- 将书籍标记为已读或未读，归档并整理到书架。
+- 创建和编辑魔法书架（Magic Shelves）：基于规则的书架（仅限 Calibre-Web Automated 和 Calibre-Web-NextGen）。
+- 扫描 ISBN 条形码添加书籍。
+- 使用内置阅读器阅读 EPUB、PDF 和 CBZ，并支持书签。
+- 通过 KOReader Sync 或您自己的 WebDAV 服务器同步阅读进度。
+- 通过 BookDrop 或 Calibre-Web 的邮件功能将书籍发送到 Kindle 或 Kobo。
+- 将书籍上传到您的服务器。
+- 将整个书库或选定书籍保存在设备上，以便离线阅读。
+- 主屏幕小组件：显示正在阅读的书籍和书库统计信息。
 - 使用 Shelfmark 将书籍下载到您的藏书中。本应用不支持也不鼓励盗版受版权保护的作品；请仅下载您拥有合法权利的内容。
-- 将书籍上传到您的服务器，并同步整个书库或选定书籍以供离线阅读。
-- 个性化定制：重新排序或隐藏书籍操作和板块，选择主题，启用墨水屏模式，并调整字体大小。
+- 调整或隐藏书籍操作和板块，选择主题，启用墨水屏模式并更改文字大小。
+- 提供 19 种语言，由社区在 Weblate 上翻译。
 
-本应用正在积极开发中。您可以在 GitHub 上提交 Issue 以反馈错误、建议或新功能想法。
+开源：本应用是自由软件（GNU GPL v3），源代码位于 GitHub。
 
-致谢：Calibre-Web, Calibre-Web Automated, Shelfmark, BookDrop, Flutter。
+本应用正在积极开发中。请在 GitHub 上提交 Issue 反馈错误和想法。
+
+致谢：Calibre-Web、Calibre-Web Automated、Shelfmark、BookDrop、Flutter。

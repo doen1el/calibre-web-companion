@@ -1,4 +1,5 @@
 import 'package:calibre_web_companion/core/services/snackbar.dart';
+import 'package:calibre_web_companion/core/utils/friendly_error.dart';
 import 'package:calibre_web_companion/features/book_details/presentation/pages/book_details_page.dart';
 import 'package:calibre_web_companion/features/book_view/bloc/book_view_bloc.dart';
 import 'package:calibre_web_companion/features/book_view/data/models/book_view_model.dart';
@@ -14,6 +15,7 @@ import 'package:calibre_web_companion/features/shelf_view.dart/bloc/shelf_view_s
 import 'package:calibre_web_companion/features/shelf_view.dart/presentation/pages/magic_shelf_edit_page.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
 import 'package:calibre_web_companion/main.dart';
+import 'package:calibre_web_companion/shared/utils/book_grid_delegate.dart';
 import 'package:calibre_web_companion/shared/widgets/app_dialog_button.dart';
 import 'package:calibre_web_companion/shared/widgets/app_skeletonizer.dart';
 import 'package:calibre_web_companion/shared/widgets/book_card_widget.dart';
@@ -61,16 +63,29 @@ class ShelfDetailsPage extends StatelessWidget {
             if (state.actionMessage?.contains('deleted') == true) {
               Navigator.of(context).pop();
             }
-            context.showSnackBar(state.actionMessage!, isError: false);
+            context.showSnackBar(switch (state.actionMessage) {
+              final m? when m.contains('deleted') => localizations.shelfDeleted,
+              final m? when m.contains('edited') => localizations.shelfEdited,
+              _ => localizations.shelfBookRemoved,
+            });
           } else if (state.actionDetailsStatus ==
               ShelfDetailsActionStatus.error) {
-            context.showSnackBar(state.actionMessage!, isError: true);
+            final message = state.actionMessage ?? '';
+            context.showErrorSnackBar(
+              message,
+              fallback:
+                  message.contains('delete')
+                      ? localizations.failedToDeleteShelf
+                      : message.contains('edit')
+                      ? localizations.failedToEditShelf
+                      : localizations.failedToRemoveFromShelf,
+            );
           }
 
           if (state.status == ShelfDetailsStatus.error) {
-            context.showSnackBar(
-              '${localizations.errorLoadingData}: ${state.errorMessage}',
-              isError: true,
+            context.showErrorSnackBar(
+              state.errorMessage,
+              fallback: localizations.errorLoadingData,
             );
           }
         },
@@ -381,7 +396,7 @@ class ShelfDetailsPage extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 8),
-                Text(state.errorMessage ?? localizations.unknownError),
+                Text(friendlyError(localizations, state.errorMessage)),
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed:
@@ -590,12 +605,7 @@ class ShelfDetailsPage extends StatelessWidget {
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       sliver: SliverGrid(
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: viewState.columnCount,
-          childAspectRatio: viewState.columnCount <= 2 ? 0.7 : 0.9,
-          mainAxisSpacing: 16,
-          crossAxisSpacing: 16,
-        ),
+        gridDelegate: BookGridDelegate(viewState.columnCount),
         delegate: SliverChildBuilderDelegate(
           (context, index) => _buildShelfBookCard(context, shelf.books[index]),
           childCount: shelf.books.length,

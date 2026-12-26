@@ -1,4 +1,4 @@
-This is an unofficial companion app for Calibre-Web (which also works with Calibre-Web Automated, Calibre-Web-NextGen, Grimmory, calibre's "Sharing over the net" and other OPDS servers) that lets you browse your book collection and download books directly to your device. You can also interact with your books by marking them as read, unread or bookmarked. It is also possible to send books directly to your e-reader (Kindle/Kobo) thanks to the great work of BookDrop.
+Unofficial companion app for Calibre-Web. It also works with Calibre-Web Automated, Calibre-Web-NextGen, Grimmory, calibre's "Sharing over the net" and other OPDS servers. Browse your library, read your books in the app and send them to your Kindle or Kobo.
 
 You need your own server: the app does not include any books, it shows what is stored in your library.
 
@@ -6,10 +6,10 @@ Features:
 
 - Connect to your Calibre-Web (Automated), Grimmory, calibre and OPDS servers, including reverse proxy / SSO setups, custom HTTP headers and self-signed certificates. Sign in via the browser with a passkey (magic link) or as a guest.
 - Browse your library as a grid or list, sort it, search it and open series as folders.
-- Discover books by category, author, series, publisher, rating, hot & trending, and more.
+- Discover books by category, author, series, publisher and rating, plus hot and new books.
 - View rich details for every book, edit its metadata and upload new covers.
 - Mark books as read or unread, archive them and organize them into shelves.
-- Create, edit and browse Magic Shelves: dynamic, rule-based shelves (Calibre-Web Automated & Calibre-Web-NextGen only).
+- Create, edit and browse Magic Shelves: dynamic, rule-based shelves (Calibre-Web Automated and Calibre-Web-NextGen only).
 - Add books quickly by scanning their ISBN barcode.
 - Read EPUB, PDF and CBZ books in the built-in reader, with bookmarks. Books are fetched when you open them, kept on the device up to a storage limit you choose, and marked as read when you finish them.
 - Sync your reading progress across devices with KOReader Sync or your own WebDAV server.

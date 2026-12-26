@@ -14,6 +14,8 @@ class BookViewState extends Equatable {
   final String sortBy;
   final String sortOrder;
   final String? searchQuery;
+
+  /// 0 lets the screen width decide.
   final int columnCount;
   final bool isListView;
   final bool showCoverDetails;
@@ -38,7 +40,7 @@ class BookViewState extends Equatable {
     this.sortBy = '',
     this.sortOrder = '',
     this.searchQuery,
-    this.columnCount = 2,
+    this.columnCount = 0,
     this.isListView = false,
     this.showCoverDetails = true,
     this.uploadStatus = UploadStatus.initial,

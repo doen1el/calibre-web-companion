@@ -199,9 +199,10 @@ class _WebViewLoginPageState extends State<WebViewLoginPage> {
         } else if (state.status == LoginStatus.failure) {
           _logger.e('SSO Finalization failed: ${state.errorMessage}');
           setState(() => _isExtracting = false);
-          context.showSnackBar(
-            state.errorMessage ?? 'Login failed',
-            isError: true,
+          context.showErrorSnackBar(
+            state.errorMessage,
+            fallback: AppLocalizations.of(context)!.failedToLognIn,
+            showNetworkErrors: true,
           );
         }
       },

@@ -1,15 +1,22 @@
 import 'dart:io';
 
+import 'package:calibre_web_companion/core/di/injection_container.dart';
+import 'package:calibre_web_companion/core/services/download_manager.dart';
 import 'package:calibre_web_companion/core/services/snackbar.dart';
 import 'package:calibre_web_companion/core/utils/book_drop.dart';
+import 'package:calibre_web_companion/core/utils/friendly_error.dart';
 import 'package:calibre_web_companion/features/book_details/bloc/book_details_bloc.dart';
 import 'package:calibre_web_companion/features/book_details/bloc/book_details_event.dart';
 import 'package:calibre_web_companion/features/book_details/bloc/book_details_state.dart';
 import 'package:calibre_web_companion/features/book_details/data/models/book_details_model.dart';
+import 'package:calibre_web_companion/features/book_details/data/repositories/book_details_repository.dart';
+import 'package:calibre_web_companion/features/book_details/presentation/widgets/ereader_email_options.dart';
+import 'package:calibre_web_companion/features/book_details/presentation/widgets/reader_format_picker.dart';
 import 'package:calibre_web_companion/features/settings/bloc/settings_bloc.dart';
 import 'package:calibre_web_companion/features/settings/bloc/settings_state.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
 import 'package:calibre_web_companion/shared/widgets/app_dialog_button.dart';
+import 'package:calibre_web_companion/shared/widgets/content_width.dart';
 import 'package:docman/docman.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -34,45 +41,65 @@ class SendToEreaderWidget extends StatelessWidget {
       builder: (context, bookDetailsState) {
         return BlocBuilder<SettingsBloc, SettingsState>(
           builder: (context, settingsState) {
-            final bool showFab = settingsState.showSendToEReaderButton;
+            final bool showButton = settingsState.showSendToEReaderButton;
             final bool showReadNow = settingsState.showReadNowButton;
 
-            if (!showFab) {
-              return const SizedBox.shrink();
+            if (!showButton) {
+              return SizedBox(height: MediaQuery.viewPaddingOf(context).bottom);
             }
 
             final bool isOpeningReader =
                 bookDetailsState.openInReaderState == OpenInReaderState.loading;
 
-            if (showReadNow) {
-              return FloatingActionButton.extended(
-                onPressed:
-                    (isLoading || isOpeningReader)
-                        ? null
-                        : () => _handleReadNow(
-                          context,
-                          localizations,
-                          settingsState,
-                        ),
-                icon:
-                    isOpeningReader
-                        ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 3),
-                        )
-                        : const Icon(Icons.open_in_new_rounded),
-                label: Text(localizations.readNow),
-              );
-            }
+            final button =
+                showReadNow
+                    ? FilledButton.icon(
+                      onPressed:
+                          (isLoading || isOpeningReader)
+                              ? null
+                              : () => _handleReadNow(
+                                context,
+                                localizations,
+                                settingsState,
+                              ),
+                      icon:
+                          isOpeningReader
+                              ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 3,
+                                ),
+                              )
+                              : const Icon(Icons.open_in_new_rounded),
+                      label: Text(localizations.readNow),
+                    )
+                    : FilledButton.icon(
+                      onPressed:
+                          isLoading
+                              ? null
+                              : () => _showSendToReaderDialog(
+                                context,
+                                localizations,
+                              ),
+                      icon: const Icon(Icons.send),
+                      label: Text(localizations.sendToEReader),
+                    );
 
-            return FloatingActionButton.extended(
-              onPressed:
-                  isLoading
-                      ? null
-                      : () => _showSendToReaderDialog(context, localizations),
-              icon: const Icon(Icons.send),
-              label: Text(localizations.sendToEReader),
+            return Material(
+              color: Theme.of(context).colorScheme.surfaceContainer,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: ContentWidth(
+                    child: SizedBox(height: 48, child: button),
+                  ),
+                ),
+              ),
             );
           },
         );
@@ -85,6 +112,14 @@ class SendToEreaderWidget extends StatelessWidget {
     AppLocalizations localizations,
     SettingsState settingsState,
   ) async {
+    final format = await pickReaderFormat(
+      context,
+      formats: book.formats,
+      preferredFormat: settingsState.preferredReaderFormat,
+      downloadedFormats: getIt<DownloadManager>().downloadedFormats(book.uuid),
+    );
+    if (format == null || !context.mounted) return;
+
     DocumentFile? selectedDirectory;
 
     if (Platform.isAndroid) {
@@ -132,6 +167,7 @@ class SendToEreaderWidget extends StatelessWidget {
           selectedDirectory: selectedDirectory,
           schema: settingsState.downloadSchema,
           pathTemplate: settingsState.downloadPathTemplate,
+          format: format,
         ),
       );
     }
@@ -145,6 +181,7 @@ class SendToEreaderWidget extends StatelessWidget {
     final TextEditingController codeController = TextEditingController();
     bool isKindle = false;
     SendMethod sendMethod = SendMethod.browser;
+    EReaderEmailSelection? emailSelection;
 
     showDialog(
       context: context,
@@ -153,32 +190,50 @@ class SendToEreaderWidget extends StatelessWidget {
             builder:
                 (context, setState) => AlertDialog(
                   title: Text(localizations.sendToKindleKobo),
-                  content: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _buildSendMethodToggle(context, sendMethod, (method) {
-                          setState(() => sendMethod = method);
-                        }),
-                        const SizedBox(height: 16),
-
-                        // Browser-specific options
-                        if (sendMethod == SendMethod.browser) ...[
-                          _buildEReaderTypeToggle(context, isKindle, (kindle) {
-                            setState(() => isKindle = kindle);
+                  content: SizedBox(
+                    width: 400,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildSendMethodToggle(localizations, sendMethod, (
+                            method,
+                          ) {
+                            setState(() {
+                              sendMethod = method;
+                              emailSelection = null;
+                            });
                           }),
                           const SizedBox(height: 16),
-                          _buildCodeInput(
-                            context,
-                            localizations,
-                            codeController,
-                          ),
-                        ],
 
-                        if (sendMethod == SendMethod.email) ...[
-                          _buildEmailInfo(context, localizations),
+                          // Browser-specific options
+                          if (sendMethod == SendMethod.browser) ...[
+                            _buildEReaderTypeToggle(isKindle, (kindle) {
+                              setState(() => isKindle = kindle);
+                            }),
+                            const SizedBox(height: 16),
+                            _buildCodeInput(
+                              context,
+                              localizations,
+                              codeController,
+                            ),
+                          ],
+
+                          if (sendMethod == SendMethod.email) ...[
+                            EReaderEmailOptions(
+                              loadOptions:
+                                  () => getIt<BookDetailsRepository>()
+                                      .getEReaderSendOptions(
+                                        book.id.toString(),
+                                      ),
+                              onChanged:
+                                  (selection) => setState(
+                                    () => emailSelection = selection,
+                                  ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                   actions: [
@@ -188,14 +243,18 @@ class SendToEreaderWidget extends StatelessWidget {
                     ),
                     AppDialogButton(
                       onPressed:
-                          () => _handleSendAction(
-                            parentContext,
-                            context,
-                            localizations,
-                            sendMethod,
-                            codeController,
-                            isKindle,
-                          ),
+                          sendMethod == SendMethod.email &&
+                                  emailSelection == null
+                              ? null
+                              : () => _handleSendAction(
+                                parentContext,
+                                context,
+                                localizations,
+                                sendMethod,
+                                codeController,
+                                isKindle,
+                                emailSelection,
+                              ),
                       label: localizations.send,
                     ),
                   ],
@@ -205,139 +264,42 @@ class SendToEreaderWidget extends StatelessWidget {
   }
 
   Widget _buildSendMethodToggle(
-    BuildContext context,
+    AppLocalizations localizations,
     SendMethod sendMethod,
     ValueChanged<SendMethod> onChanged,
   ) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () => onChanged(SendMethod.browser),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color:
-                      sendMethod == SendMethod.browser
-                          ? Theme.of(context).colorScheme.primary
-                          : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  'Browser',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color:
-                        sendMethod == SendMethod.browser
-                            ? Theme.of(context).colorScheme.onPrimary
-                            : Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: GestureDetector(
-              onTap: () => onChanged(SendMethod.email),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color:
-                      sendMethod == SendMethod.email
-                          ? Theme.of(context).colorScheme.primary
-                          : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  'Email',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color:
-                        sendMethod == SendMethod.email
-                            ? Theme.of(context).colorScheme.onPrimary
-                            : Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+    return _fullWidthToggle<SendMethod>(
+      selected: sendMethod,
+      onChanged: onChanged,
+      options: {
+        SendMethod.browser: localizations.browser,
+        SendMethod.email: localizations.email,
+      },
     );
   }
 
-  Widget _buildEReaderTypeToggle(
-    BuildContext context,
-    bool isKindle,
-    ValueChanged<bool> onChanged,
-  ) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () => onChanged(false),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color:
-                      !isKindle
-                          ? Theme.of(context).colorScheme.secondary
-                          : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  'Kobo',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color:
-                        !isKindle
-                            ? Theme.of(context).colorScheme.onSecondary
-                            : Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: GestureDetector(
-              onTap: () => onChanged(true),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color:
-                      isKindle
-                          ? Theme.of(context).colorScheme.secondary
-                          : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  'Kindle',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color:
-                        isKindle
-                            ? Theme.of(context).colorScheme.onSecondary
-                            : Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ),
-          ),
+  Widget _buildEReaderTypeToggle(bool isKindle, ValueChanged<bool> onChanged) {
+    return _fullWidthToggle<bool>(
+      selected: isKindle,
+      onChanged: onChanged,
+      options: const {false: 'Kobo', true: 'Kindle'},
+    );
+  }
+
+  Widget _fullWidthToggle<T>({
+    required T selected,
+    required ValueChanged<T> onChanged,
+    required Map<T, String> options,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      child: SegmentedButton<T>(
+        segments: [
+          for (final MapEntry(:key, :value) in options.entries)
+            ButtonSegment(value: key, label: Text(value)),
         ],
+        selected: {selected},
+        onSelectionChanged: (selection) => onChanged(selection.first),
       ),
     );
   }
@@ -376,8 +338,8 @@ class SendToEreaderWidget extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            RichText(
-              text: TextSpan(
+            Text.rich(
+              TextSpan(
                 text: localizations.visit,
                 style: TextStyle(
                   fontSize: 13,
@@ -399,49 +361,6 @@ class SendToEreaderWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildEmailInfo(BuildContext context, AppLocalizations localizations) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.info_outline,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  localizations.bookWillBeSendToYourEmailAdress,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            localizations.makeSureEmailSettingsAreConfigured,
-            style: TextStyle(
-              fontSize: 13,
-              fontStyle: FontStyle.italic,
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurfaceVariant.withValues(alpha: .8),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _handleSendAction(
     BuildContext parentContext,
     BuildContext dialogContext,
@@ -449,6 +368,7 @@ class SendToEreaderWidget extends StatelessWidget {
     SendMethod sendMethod,
     TextEditingController codeController,
     bool isKindle,
+    EReaderEmailSelection? emailSelection,
   ) {
     if (sendMethod == SendMethod.browser) {
       final code = codeController.text.trim().toUpperCase();
@@ -462,9 +382,9 @@ class SendToEreaderWidget extends StatelessWidget {
 
       Navigator.pop(dialogContext);
       _sendToEReaderViaBrowser(parentContext, localizations, code, isKindle);
-    } else {
+    } else if (emailSelection != null) {
       Navigator.pop(dialogContext);
-      _sendToEReaderByEmail(parentContext, localizations);
+      _sendToEReaderByEmail(parentContext, localizations, emailSelection);
     }
   }
 
@@ -529,11 +449,17 @@ class SendToEreaderWidget extends StatelessWidget {
   void _sendToEReaderByEmail(
     BuildContext context,
     AppLocalizations localizations,
+    EReaderEmailSelection selection,
   ) {
     _showTransferStatusDialog(context, localizations);
 
     context.read<BookDetailsBloc>().add(
-      SendToEReaderByEmail(bookId: book.id.toString(), format: 'epub'),
+      SendToEReaderByEmail(
+        bookId: book.id.toString(),
+        format: selection.format,
+        conversion: selection.conversion,
+        recipients: selection.recipients,
+      ),
     );
   }
 
@@ -568,9 +494,11 @@ class SendToEreaderWidget extends StatelessWidget {
                   }
                 } else if (state.sendToEReaderState ==
                     SendToEReaderState.error) {
-                  outerContext.showSnackBar(
-                    state.errorMessage ?? localizations.transferFailed,
-                    isError: true,
+                  outerContext.showErrorSnackBar(
+                    state.errorMessage,
+                    fallback: localizations.transferFailed,
+                    serverReason: true,
+                    showNetworkErrors: true,
                   );
                   if (Navigator.of(context).canPop()) {
                     Navigator.of(context).pop();
@@ -648,7 +576,12 @@ class SendToEreaderWidget extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(top: 8.0),
                             child: Text(
-                              state.errorMessage!,
+                              friendlyError(
+                                localizations,
+                                state.errorMessage,
+                                fallback: localizations.transferFailed,
+                                serverReason: true,
+                              ),
                               style: TextStyle(
                                 color: Theme.of(context).colorScheme.error,
                                 fontSize: 12,

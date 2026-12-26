@@ -140,6 +140,15 @@ class SetLanguage extends SettingsEvent {
   List<Object?> get props => [languageCode];
 }
 
+class SetPreferredReaderFormat extends SettingsEvent {
+  final String format;
+
+  const SetPreferredReaderFormat(this.format);
+
+  @override
+  List<Object?> get props => [format];
+}
+
 class SetShowReadNowButton extends SettingsEvent {
   final bool enabled;
 

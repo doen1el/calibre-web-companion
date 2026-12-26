@@ -126,7 +126,6 @@
     "notDownloaded": "No descarregat",
     "downloadServiceUrl": "URL del servei de descàrrega",
     "enterUrlOfYourDownloadService": "Entra l'URL del servei de descàrrega",
-    "bookWillBeSendToYourEmailAdress": "El llibre serà enviat com a EPUB a l'adreça de correu electrònic.",
     "makeSureEmailSettingsAreConfigured": "Assegura`t que les opcions de correu estiguin configurades al servidor.",
     "markAsReadUnread": "Marcar com a llegit/no llegit",
     "archiveUnarchive": "Arxivar/Desarxivar",
@@ -669,5 +668,13 @@
     "magicLinkCopied": "Enllaç copiat",
     "magicLinkWaiting": "Esperant l'aprovació…",
     "magicLinkExpired": "L'enllaç ha caducat. Torna a començar per obtenir-ne un de nou.",
-    "magicLinkDisabled": "L'inici de sessió pel navegador està desactivat en aquest servidor. Un administrador ha d'activar \"Inici de sessió remot (enllaç màgic)\" a la configuració bàsica de Calibre-Web."
+    "magicLinkDisabled": "L'inici de sessió pel navegador està desactivat en aquest servidor. Un administrador ha d'activar \"Inici de sessió remot (enllaç màgic)\" a la configuració bàsica de Calibre-Web.",
+    "externalReaderFormat": "Format per a altres apps de lectura",
+    "externalReaderFormatDescription": "S'utilitza a «Obrir en lector» i «Llegir ara». L'app ho pregunta si un llibre no té aquest format.",
+    "alwaysAsk": "Pregunta sempre",
+    "chooseFormat": "Tria un format",
+    "formatAlreadyDownloaded": "Ja baixat",
+    "eReaderRecipients": "Envia a",
+    "eReaderSendsToAllAddresses": "El llibre s'envia a totes les adreces de lector del teu perfil del servidor. Per triar adreces concretes cal Calibre-Web Automated o Calibre-Web NextGen.",
+    "eReaderAddressesFailed": "No s'han pogut carregar les teves adreces de lector."
 }

@@ -104,7 +104,7 @@ void main() {
       final results = await dataSource
           .searchMetadata('Tolkien', const [])
           .timeout(const Duration(seconds: 20));
-      expect(results, isA<List>());
+      expect(results.results, isNotEmpty);
     } catch (e) {
       final msg = e.toString();
       if (e is TimeoutException ||
@@ -163,6 +163,22 @@ void main() {
     // ignore: avoid_print
     print('Custom columns (e.g. on "$sampleTitle"): $found');
     expect(found.keys.every((key) => key.startsWith('#')), isTrue);
+  });
+
+  test('getEReaderSendOptions() reads the detail page', () async {
+    await setUpDataSource();
+    final book = await fetchFirstBook(api);
+
+    final options = await dataSource.getEReaderSendOptions(book.id.toString());
+
+    // ignore: avoid_print
+    print(
+      'Send options: ${options?.recipients.length ?? 'none'} recipient(s), '
+      '${options?.formats.length ?? 'none'} format(s)',
+    );
+    if (options != null) {
+      expect(options.recipients.every((r) => r.address.contains('@')), isTrue);
+    }
   });
 
   test(

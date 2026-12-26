@@ -3,6 +3,7 @@ import 'package:calibre_web_companion/features/book_details/presentation/pages/b
 import 'package:calibre_web_companion/features/book_view/bloc/book_view_bloc.dart';
 import 'package:calibre_web_companion/features/book_view/data/models/book_view_model.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
+import 'package:calibre_web_companion/shared/utils/book_grid_delegate.dart';
 import 'package:calibre_web_companion/shared/widgets/book_card_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,12 +32,7 @@ class SeriesDetailPage extends StatelessWidget {
               ? Center(child: Text(localizations.noBooksFound))
               : GridView.builder(
                 padding: const EdgeInsets.all(16.0),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  childAspectRatio: 0.7,
-                  crossAxisSpacing: 16.0,
-                  mainAxisSpacing: 16.0,
-                ),
+                gridDelegate: const BookGridDelegate(0),
                 itemCount: books.length,
                 itemBuilder: (context, index) {
                   final book = books[index];

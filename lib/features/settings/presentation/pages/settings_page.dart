@@ -27,6 +27,7 @@ import 'package:calibre_web_companion/features/settings/presentation/widgets/syn
 import 'package:calibre_web_companion/features/settings/presentation/widgets/theme_selector_widget.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
 import 'package:calibre_web_companion/shared/utils/status_colors.dart';
+import 'package:calibre_web_companion/shared/widgets/content_width.dart';
 import 'package:docman/docman.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -129,81 +130,91 @@ class _SettingsPageState extends State<SettingsPage> {
                 state.status == SettingsStatus.loading
                     ? const Center(child: CircularProgressIndicator())
                     : SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildSectionTitle(context, localizations.categories),
-                          _buildSettingsCategoryNavCard(
-                            context,
-                            title: localizations.appearance,
-                            subtitle: localizations.themeMode,
-                            icon: Icons.palette_rounded,
-                            onTap:
-                                () => _openAppearanceSettingsSubPage(context),
-                          ),
-                          _buildLoginSettingsCard(context, localizations),
-                          _buildSettingsCategoryNavCard(
-                            context,
-                            title: localizations.downloadOptions,
-                            subtitle: localizations.downloadService,
-                            icon: Icons.download_rounded,
-                            onTap: () => _openDownloadSettingsSubPage(context),
-                          ),
-                          _buildSettingsCategoryNavCard(
-                            context,
-                            title: localizations.readerSettings,
-                            subtitle: localizations.webDavSync,
-                            icon: Icons.chrome_reader_mode_rounded,
-                            onTap: () => _openReaderSettingsSubPage(context),
-                          ),
-                          _buildSettingsCategoryNavCard(
-                            context,
-                            title: localizations.discover,
-                            subtitle: localizations.categories,
-                            icon: Icons.explore_rounded,
-                            onTap: () => _openDiscoverSettingsSubPage(context),
-                          ),
-                          _buildSettingsCategoryNavCard(
-                            context,
-                            title: localizations.bookDetails,
-                            subtitle: localizations.bookActions,
-                            icon: Icons.menu_book_rounded,
-                            onTap:
-                                () => _openBookDetailsSettingsSubPage(context),
-                          ),
-                          // Home-screen widgets are Android-only for now.
-                          if (Platform.isAndroid)
+                      child: ContentWidth(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildSectionTitle(
+                              context,
+                              localizations.categories,
+                            ),
                             _buildSettingsCategoryNavCard(
                               context,
-                              title: localizations.homeWidget,
-                              subtitle: localizations.homeWidgetSubtitle,
-                              icon: Icons.widgets_rounded,
-                              onTap: () => _openWidgetSettingsSubPage(context),
+                              title: localizations.appearance,
+                              subtitle: localizations.themeMode,
+                              icon: Icons.palette_rounded,
+                              onTap:
+                                  () => _openAppearanceSettingsSubPage(context),
                             ),
-                          _buildSettingsCategoryNavCard(
-                            context,
-                            title: localizations.isbnMetadataSources,
-                            subtitle: localizations.isbnMetadataSourcesSubtitle,
-                            icon: Icons.travel_explore_rounded,
-                            onTap:
-                                () => Navigator.of(context).push(
-                                  AppTransitions.createSlideRoute(
-                                    const IsbnSourcesPage(),
+                            _buildLoginSettingsCard(context, localizations),
+                            _buildSettingsCategoryNavCard(
+                              context,
+                              title: localizations.downloadOptions,
+                              subtitle: localizations.downloadService,
+                              icon: Icons.download_rounded,
+                              onTap:
+                                  () => _openDownloadSettingsSubPage(context),
+                            ),
+                            _buildSettingsCategoryNavCard(
+                              context,
+                              title: localizations.readerSettings,
+                              subtitle: localizations.webDavSync,
+                              icon: Icons.chrome_reader_mode_rounded,
+                              onTap: () => _openReaderSettingsSubPage(context),
+                            ),
+                            _buildSettingsCategoryNavCard(
+                              context,
+                              title: localizations.discover,
+                              subtitle: localizations.categories,
+                              icon: Icons.explore_rounded,
+                              onTap:
+                                  () => _openDiscoverSettingsSubPage(context),
+                            ),
+                            _buildSettingsCategoryNavCard(
+                              context,
+                              title: localizations.bookDetails,
+                              subtitle: localizations.bookActions,
+                              icon: Icons.menu_book_rounded,
+                              onTap:
+                                  () =>
+                                      _openBookDetailsSettingsSubPage(context),
+                            ),
+                            // Home-screen widgets are Android-only for now.
+                            if (Platform.isAndroid)
+                              _buildSettingsCategoryNavCard(
+                                context,
+                                title: localizations.homeWidget,
+                                subtitle: localizations.homeWidgetSubtitle,
+                                icon: Icons.widgets_rounded,
+                                onTap:
+                                    () => _openWidgetSettingsSubPage(context),
+                              ),
+                            _buildSettingsCategoryNavCard(
+                              context,
+                              title: localizations.isbnMetadataSources,
+                              subtitle:
+                                  localizations.isbnMetadataSourcesSubtitle,
+                              icon: Icons.travel_explore_rounded,
+                              onTap:
+                                  () => Navigator.of(context).push(
+                                    AppTransitions.createSlideRoute(
+                                      const IsbnSourcesPage(),
+                                    ),
                                   ),
-                                ),
-                          ),
+                            ),
 
-                          const SizedBox(height: 24),
-                          _buildSectionTitle(context, localizations.feedback),
-                          const FeedbackWidget(),
+                            const SizedBox(height: 24),
+                            _buildSectionTitle(context, localizations.feedback),
+                            const FeedbackWidget(),
 
-                          const SizedBox(height: 24),
-                          _buildSectionTitle(context, localizations.about),
-                          _buildAppLogsButton(context, localizations),
-                          _buildLicensesButton(context, state, localizations),
-                          _buildVersionCard(context, state, localizations),
-                          const SizedBox(height: 24),
-                        ],
+                            const SizedBox(height: 24),
+                            _buildSectionTitle(context, localizations.about),
+                            _buildAppLogsButton(context, localizations),
+                            _buildLicensesButton(context, state, localizations),
+                            _buildVersionCard(context, state, localizations),
+                            const SizedBox(height: 24),
+                          ],
+                        ),
                       ),
                     ),
           );
@@ -222,10 +233,7 @@ class _SettingsPageState extends State<SettingsPage> {
           listenWhen: (previous, current) => previous.status != current.status,
           listener: (context, state) {
             if (state.status == SettingsStatus.error) {
-              context.showSnackBar(
-                state.errorMessage ?? localizations.unknownError,
-                isError: true,
-              );
+              context.showErrorSnackBar(state.errorMessage);
             }
           },
         ),
@@ -246,9 +254,10 @@ class _SettingsPageState extends State<SettingsPage> {
               });
             } else if (state.downloaderTestStatus ==
                 ConnectionTestStatus.error) {
-              context.showSnackBar(
-                state.testErrorMessage ?? localizations.connectionError,
-                isError: true,
+              context.showErrorSnackBar(
+                state.testErrorMessage,
+                fallback: localizations.connectionError,
+                showNetworkErrors: true,
               );
             }
           },
@@ -264,9 +273,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 isError: false,
               );
             } else if (state.webDavTestStatus == ConnectionTestStatus.error) {
-              context.showSnackBar(
-                state.testErrorMessage ?? localizations.connectionError,
-                isError: true,
+              context.showErrorSnackBar(
+                state.testErrorMessage,
+                fallback: localizations.connectionError,
+                showNetworkErrors: true,
               );
             }
           },
@@ -301,12 +311,18 @@ class _SettingsPageState extends State<SettingsPage> {
                         state.status == SettingsStatus.loading
                             ? const Center(child: CircularProgressIndicator())
                             : SingleChildScrollView(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  ...bodyBuilder(context, state, localizations),
-                                  const SizedBox(height: 24),
-                                ],
+                              child: ContentWidth(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    ...bodyBuilder(
+                                      context,
+                                      state,
+                                      localizations,
+                                    ),
+                                    const SizedBox(height: 24),
+                                  ],
+                                ),
                               ),
                             ),
                   );
@@ -1384,6 +1400,8 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
             const SizedBox(height: 20),
+            _buildReaderFormatSetting(context, state, localizations),
+            const SizedBox(height: 20),
             const Divider(),
             const SizedBox(height: 8),
             _buildBookActionsCustomization(context, state, localizations),
@@ -1394,6 +1412,89 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
         ),
       ),
+    );
+  }
+
+  static const _readerFormats = [
+    'epub',
+    'kepub',
+    'pdf',
+    'azw3',
+    'mobi',
+    'kfx',
+    'fb2',
+    'cbz',
+    'cbr',
+    'djvu',
+    'txt',
+  ];
+
+  Widget _buildReaderFormatSetting(
+    BuildContext context,
+    SettingsState state,
+    AppLocalizations localizations,
+  ) {
+    final theme = Theme.of(context);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          Icons.open_in_new_rounded,
+          size: 28,
+          color: theme.colorScheme.primary,
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                localizations.externalReaderFormat,
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                localizations.externalReaderFormatDescription,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: state.preferredReaderFormat,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: '',
+                    child: Text(localizations.alwaysAsk),
+                  ),
+                  for (final format in _readerFormats)
+                    DropdownMenuItem(
+                      value: format,
+                      child: Text(format.toUpperCase()),
+                    ),
+                ],
+                onChanged: (format) {
+                  if (format == null) return;
+                  context.read<SettingsBloc>().add(
+                    SetPreferredReaderFormat(format),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

@@ -20,6 +20,7 @@ import 'package:calibre_web_companion/features/shelf_view.dart/presentation/page
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
 import 'package:calibre_web_companion/main.dart';
 import 'package:calibre_web_companion/shared/widgets/app_dialog_button.dart';
+import 'package:calibre_web_companion/shared/widgets/content_width.dart';
 import 'package:calibre_web_companion/shared/widgets/long_button_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -58,9 +59,9 @@ class MePage extends StatelessWidget {
         child: BlocConsumer<MeBloc, MeState>(
           listener: (context, state) {
             if (state.status == MeStatus.error) {
-              context.showSnackBar(
-                '${localizations.error}: ${state.errorMessage}',
-                isError: true,
+              context.showErrorSnackBar(
+                state.errorMessage,
+                fallback: localizations.errorLoadingData,
               );
             }
 
@@ -72,9 +73,9 @@ class MePage extends StatelessWidget {
                 AppTransitions.createSlideRoute(const LoginPage()),
               );
             } else if (state.logoutStatus == LogoutStatus.error) {
-              context.showSnackBar(
-                '${localizations.logoutFailed}: ${state.errorMessage}',
-                isError: true,
+              context.showErrorSnackBar(
+                state.errorMessage,
+                fallback: localizations.logoutFailed,
               );
             }
           },
@@ -103,76 +104,79 @@ class MePage extends StatelessWidget {
                 },
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  child: Column(
-                    children: [
-                      // A feed without a total (books < 0) has nothing to show.
-                      if (state.showStats &&
-                          !(state.isOpds && (state.stats?.books ?? 0) < 0))
-                        StatsCard(
-                          stats: state.stats ?? const StatsModel(),
-                          isLoading: state.status == MeStatus.loading,
-                          errorMessage:
-                              state.status == MeStatus.error
-                                  ? state.errorMessage
-                                  : null,
-                          onRetry:
-                              () =>
-                                  context.read<MeBloc>().add(const LoadStats()),
-                          isOpds: state.isOpds,
-                        ),
-                      LongButton(
-                        text: localizations.settings,
-                        icon: Icons.settings_rounded,
-                        onPressed:
-                            () => Navigator.of(context).push(
-                              AppTransitions.createSlideRoute(
-                                const SettingsPage(),
-                              ),
-                            ),
-                      ),
-                      if (!state.isOpds)
+                  child: ContentWidth(
+                    child: Column(
+                      children: [
+                        // A feed without a total (books < 0) has nothing to show.
+                        if (state.showStats &&
+                            !(state.isOpds && (state.stats?.books ?? 0) < 0))
+                          StatsCard(
+                            stats: state.stats ?? const StatsModel(),
+                            isLoading: state.status == MeStatus.loading,
+                            errorMessage:
+                                state.status == MeStatus.error
+                                    ? state.errorMessage
+                                    : null,
+                            onRetry:
+                                () => context.read<MeBloc>().add(
+                                  const LoadStats(),
+                                ),
+                            isOpds: state.isOpds,
+                          ),
                         LongButton(
-                          text: localizations.shelfs,
-                          icon: Icons.list_rounded,
+                          text: localizations.settings,
+                          icon: Icons.settings_rounded,
                           onPressed:
                               () => Navigator.of(context).push(
                                 AppTransitions.createSlideRoute(
-                                  const ShelfViewPage(),
+                                  const SettingsPage(),
                                 ),
                               ),
                         ),
+                        if (!state.isOpds)
+                          LongButton(
+                            text: localizations.shelfs,
+                            icon: Icons.list_rounded,
+                            onPressed:
+                                () => Navigator.of(context).push(
+                                  AppTransitions.createSlideRoute(
+                                    const ShelfViewPage(),
+                                  ),
+                                ),
+                          ),
 
-                      if (!state.isOpds) ...[
-                        LongButton(
-                          text: localizations.showReadBooks,
-                          icon: Icons.my_library_books_rounded,
-                          onPressed:
-                              () => Navigator.of(context).push(
-                                AppTransitions.createSlideRoute(
-                                  DiscoverDetailsPage(
-                                    title: localizations.readBooks,
-                                    discoverType: DiscoverType.readbooks,
-                                    fullPath: '/opds/readbooks',
+                        if (!state.isOpds) ...[
+                          LongButton(
+                            text: localizations.showReadBooks,
+                            icon: Icons.my_library_books_rounded,
+                            onPressed:
+                                () => Navigator.of(context).push(
+                                  AppTransitions.createSlideRoute(
+                                    DiscoverDetailsPage(
+                                      title: localizations.readBooks,
+                                      discoverType: DiscoverType.readbooks,
+                                      fullPath: '/opds/readbooks',
+                                    ),
                                   ),
                                 ),
-                              ),
-                        ),
-                        LongButton(
-                          text: localizations.showUnReadBooks,
-                          icon: Icons.read_more_rounded,
-                          onPressed:
-                              () => Navigator.of(context).push(
-                                AppTransitions.createSlideRoute(
-                                  DiscoverDetailsPage(
-                                    title: localizations.unreadBooks,
-                                    discoverType: DiscoverType.unreadbooks,
-                                    fullPath: '/opds/unreadbooks',
+                          ),
+                          LongButton(
+                            text: localizations.showUnReadBooks,
+                            icon: Icons.read_more_rounded,
+                            onPressed:
+                                () => Navigator.of(context).push(
+                                  AppTransitions.createSlideRoute(
+                                    DiscoverDetailsPage(
+                                      title: localizations.unreadBooks,
+                                      discoverType: DiscoverType.unreadbooks,
+                                      fullPath: '/opds/unreadbooks',
+                                    ),
                                   ),
                                 ),
-                              ),
-                        ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),

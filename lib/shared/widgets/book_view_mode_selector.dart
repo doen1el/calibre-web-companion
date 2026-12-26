@@ -53,6 +53,22 @@ class BookViewModeSelector extends StatelessWidget {
                   ),
                 ),
                 const PopupMenuDivider(),
+                PopupMenuItem<int>(
+                  value: 0,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.auto_awesome_mosaic_rounded,
+                        color:
+                            !state.isListView && state.columnCount == 0
+                                ? scheme.primary
+                                : null,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(localizations.columnsAutomatic),
+                    ],
+                  ),
+                ),
                 for (int i = 1; i <= 5; i++)
                   PopupMenuItem<int>(
                     value: i,

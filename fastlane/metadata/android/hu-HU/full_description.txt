@@ -1,21 +1,28 @@
-A Calibre-Web és a Calibre-Web Automated nem hivatalos kiegészítő alkalmazása. Böngésszen könyvgyűjteményében, és kezelje digitális könyvtárát bárhol, bármikor.
+Nem hivatalos kiegészítő alkalmazás a Calibre-Webhez. Működik a Calibre-Web Automated, a Calibre-Web-NextGen, a Grimmory, a calibre tartalomszerver és más OPDS-katalógusok esetén is.
 
-A Flutter és a Material You segítségével készült, modern, intuitív és reszponzív felhasználói élményt nyújt. Androidra érhető el, 15 nyelven.
+Saját szerverre van szükség: az alkalmazás nem tartalmaz könyveket, azt mutatja meg, ami az Ön könyvtárában található.
 
 Funkciók:
 
-- Csatlakozzon a Calibre-Web (Automated) szerveréhez, beleértve a fordított proxy / SSO beállításokat, az egyéni HTTP-fejléceket és az önaláírt tanúsítványokat.
-- Böngéssze át a teljes könyvtárát, és fedezzen fel könyveket szerző, sorozat, kiadó, értékelés, népszerű és trendi címek, valamint egyéb szempontok alapján.
-- Tekintse meg az egyes könyvek részletes adatait, szerkessze metaadataikat, és töltsön fel új borítókat.
-- Jelölje meg a könyveket olvasottként vagy olvasatlannak, archiválja őket, és rendezze őket polcokra.
-- Hozzon létre, szerkesszen és böngésszen Magic Shelves-t: dinamikus, szabályalapú polcokat (csak a Calibre-Web Automated verzióban).
-- Gyorsan adjon hozzá könyveket az ISBN-vonalkód beolvasásával.
-- Olvassa el a könyveket a beépített e-könyv-olvasóban, és szinkronizálja az olvasási előrehaladását a különböző eszközei között WebDAV segítségével.
-- Küldjön könyveket e-olvasójára (Kindle/Kobo) a BookDrop vagy a Calibre-Web e-mail funkciója segítségével.
-- Töltsön le könyveket a gyűjteményébe a Shelfmark segítségével. Ez az alkalmazás nem támogatja és nem ösztönzi a szerzői joggal védett művek kalózmásolását; kérjük, csak olyan tartalmakat töltsön le, amelyek jogilag megengedettek.
-- Töltsön fel könyveket a szerverére, és szinkronizálja az egész könyvtárát vagy a kiválasztott könyveket offline olvasáshoz.
-- Személyre szabható: átrendezheti vagy elrejtheti a könyv műveleteit és szakaszait, kiválaszthat egy témát, bekapcsolhatja az e-ink módot, és beállíthatja a szövegméretet.
+- Bejelentkezés jelszóval, SSO-proxyn keresztül, böngészőben passkey segítségével (magic link) vagy vendégként. Támogatja az egyéni HTTP-fejléceket és az önaláírt tanúsítványokat.
+- Böngéssze könyvtárát rácsban vagy listában, rendezze, keressen benne, és nyissa meg a sorozatokat mappaként.
+- Fedezzen fel könyveket szerző, sorozat, kategória, kiadó és értékelés szerint, valamint a népszerű és az új könyveket.
+- Tekintse meg a könyvek minden adatát, szerkessze a metaadatokat, és töltsön fel új borítókat.
+- Jelölje a könyveket olvasottként vagy olvasatlanként, archiválja és rendezze őket polcokra.
+- Hozzon létre és szerkesszen Magic Shelves polcokat: szabályalapú polcok (csak Calibre-Web Automated és Calibre-Web-NextGen).
+- Adjon hozzá könyveket az ISBN-vonalkód beolvasásával.
+- Olvasson EPUB, PDF és CBZ fájlokat a beépített olvasóban, könyvjelzőkkel.
+- Szinkronizálja az olvasási előrehaladást a KOReader Sync vagy saját WebDAV-szervere segítségével.
+- Küldjön könyveket Kindle vagy Kobo készülékére a BookDrop vagy a Calibre-Web e-mail funkciója segítségével.
+- Töltsön fel könyveket a szerverére.
+- Tartsa készülékén a teljes könyvtárat vagy a kiválasztott könyveket offline olvasáshoz.
+- Kezdőképernyő-widgetek az éppen olvasott könyvhöz és a könyvtár statisztikáihoz.
+- Töltsön le könyveket gyűjteményébe a Shelfmark segítségével. Ez az alkalmazás nem támogatja és nem ösztönzi a szerzői joggal védett művek kalózmásolását; kérjük, csak olyan tartalmat töltsön le, amelyre jogosult.
+- Rendezze át vagy rejtse el a könyvműveleteket és szakaszokat, válasszon témát, kapcsolja be az e-ink módot, és módosítsa a szövegméretet.
+- 19 nyelven érhető el, a fordításokat a közösség készíti a Weblate-en.
 
-Az alkalmazás fejlesztése jelenleg is folyik. A GitHubon jelenthet hibákat, adhat visszajelzéseket és új funkciókra vonatkozó ötleteket.
+Nyílt forráskód: az alkalmazás szabad szoftver (GNU GPL v3), a forráskód a GitHubon található.
+
+Az alkalmazás aktív fejlesztés alatt áll. A hibákat és ötleteket a GitHubon jelentheti be.
 
 Köszönet: Calibre-Web, Calibre-Web Automated, Shelfmark, BookDrop, Flutter.
