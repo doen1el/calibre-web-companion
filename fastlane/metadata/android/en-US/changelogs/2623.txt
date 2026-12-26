@@ -1,0 +1,5 @@
+New: Choose the format when a book opens in another reading app, or set a preferred one in the settings (#247)
+New: Send to e-reader by email lets you pick the addresses (Calibre-Web Automated and NextGen)
+Fix: "Open in reader" reuses a file you already downloaded
+Fix: The app shows the server's reason when an email could not be sent
+Fix: No more blank texts in Arabic, Chinese, Dutch, Estonian and Turkish
