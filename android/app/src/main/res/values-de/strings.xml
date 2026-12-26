@@ -10,4 +10,17 @@
     <string name="widget_stat_authors">Autoren</string>
     <string name="widget_stat_categories">Kategorien</string>
     <string name="widget_stat_series">Serien</string>
+
+    <string name="widget_shelf_label">Regal</string>
+    <string name="widget_shelf_description">Ein Raster mit Büchern aus einem Regal, der Bibliothek oder deinen Downloads</string>
+    <string name="widget_shelf_recent">Zuletzt hinzugefügt</string>
+    <string name="widget_shelf_empty">Noch keine Bücher. Zum Aktualisieren tippen</string>
+    <string name="widget_shelf_refresh">Aktualisieren</string>
+
+    <string name="widget_quick_actions_label">Schnellaktionen</string>
+    <string name="widget_quick_actions_description">Suchen, scannen und weiterlesen</string>
+    <string name="widget_action_search">Suchen</string>
+    <string name="widget_action_scan">Scannen</string>
+    <string name="widget_action_read">Lesen</string>
+    <string name="widget_action_downloads">Downloads</string>
 </resources>

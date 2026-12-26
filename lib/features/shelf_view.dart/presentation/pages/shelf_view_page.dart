@@ -1,5 +1,6 @@
 import 'package:calibre_web_companion/core/services/app_transition.dart';
 import 'package:calibre_web_companion/core/services/snackbar.dart';
+import 'package:calibre_web_companion/core/utils/friendly_error.dart';
 import 'package:calibre_web_companion/features/shelf_details/bloc/shelf_details_bloc.dart';
 import 'package:calibre_web_companion/features/shelf_details/presentation/pages/shelf_details_page.dart';
 import 'package:calibre_web_companion/features/shelf_view.dart/bloc/shelf_view_bloc.dart';
@@ -12,6 +13,7 @@ import 'package:calibre_web_companion/features/shelf_view.dart/presentation/widg
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
 import 'package:calibre_web_companion/main.dart';
 import 'package:calibre_web_companion/shared/widgets/app_skeletonizer.dart';
+import 'package:calibre_web_companion/shared/widgets/content_width.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -33,13 +35,16 @@ class ShelfViewPage extends StatelessWidget {
               isError: false,
             );
           } else if (state.createShelfStatus == CreateShelfStatus.error) {
-            context.showSnackBar(state.errorMessage.toString(), isError: true);
+            context.showErrorSnackBar(
+              state.errorMessage,
+              fallback: localizations.unknownError,
+            );
           }
 
           if (state.status == ShelfViewStatus.error) {
-            context.showSnackBar(
-              '${localizations.errorLoadingData}: ${state.errorMessage}',
-              isError: true,
+            context.showErrorSnackBar(
+              state.errorMessage,
+              fallback: localizations.errorLoadingData,
             );
           }
 
@@ -52,9 +57,9 @@ class ShelfViewPage extends StatelessWidget {
             };
             if (msg.isNotEmpty) context.showSnackBar(msg, isError: false);
           } else if (state.magicActionStatus == MagicShelfActionStatus.error) {
-            context.showSnackBar(
-              state.magicActionMessage ?? localizations.unknownError,
-              isError: true,
+            context.showErrorSnackBar(
+              state.magicActionMessage,
+              serverReason: true,
             );
           }
         },
@@ -104,47 +109,49 @@ class ShelfViewPage extends StatelessWidget {
       );
     }
 
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.only(bottom: 24),
-      children: [
-        if (!state.isOpds)
-          _buildSectionTitle(
-            context,
-            localizations.shelfs,
-            trailing: addButton(
-              localizations.createShelf,
-              () => _showCreateShelfDialog(context, localizations),
-            ),
-          ),
-        ...state.shelves.map(
-          (shelf) => _buildShelfCard(context, shelf, localizations),
-        ),
-        if (state.supportsMagicShelves) ...[
-          _buildSectionTitle(
-            context,
-            localizations.magicShelves,
-            trailing: addButton(
-              localizations.createMagicShelf,
-              () => _openMagicShelfEditor(context),
-            ),
-          ),
-          ...state.magicShelves.map(
-            (shelf) => _buildMagicShelfCard(context, shelf, localizations),
-          ),
-        ],
-        if (bothEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
-            child: Center(
-              child: Text(
-                localizations.noShelvesFoundCreateOne,
-                style: Theme.of(context).textTheme.titleMedium,
-                textAlign: TextAlign.center,
+    return ContentWidth(
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          if (!state.isOpds)
+            _buildSectionTitle(
+              context,
+              localizations.shelfs,
+              trailing: addButton(
+                localizations.createShelf,
+                () => _showCreateShelfDialog(context, localizations),
               ),
             ),
+          ...state.shelves.map(
+            (shelf) => _buildShelfCard(context, shelf, localizations),
           ),
-      ],
+          if (state.supportsMagicShelves) ...[
+            _buildSectionTitle(
+              context,
+              localizations.magicShelves,
+              trailing: addButton(
+                localizations.createMagicShelf,
+                () => _openMagicShelfEditor(context),
+              ),
+            ),
+            ...state.magicShelves.map(
+              (shelf) => _buildMagicShelfCard(context, shelf, localizations),
+            ),
+          ],
+          if (bothEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
+              child: Center(
+                child: Text(
+                  localizations.noShelvesFoundCreateOne,
+                  style: Theme.of(context).textTheme.titleMedium,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -320,7 +327,7 @@ class ShelfViewPage extends StatelessWidget {
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 8),
-          Text(state.errorMessage ?? localizations.unknownError),
+          Text(friendlyError(localizations, state.errorMessage)),
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed:

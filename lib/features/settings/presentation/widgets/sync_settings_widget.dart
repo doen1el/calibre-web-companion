@@ -1,3 +1,4 @@
+import 'package:calibre_web_companion/core/services/snackbar.dart';
 import 'package:calibre_web_companion/features/settings/presentation/widgets/sync_filter_bottom_sheet.dart';
 import 'package:calibre_web_companion/features/sync/bloc/sync_bloc.dart';
 import 'package:calibre_web_companion/features/sync/bloc/sync_event.dart';
@@ -39,13 +40,10 @@ class _SyncSettingsWidgetState extends State<SyncSettingsWidget> {
             BlocConsumer<SyncBloc, SyncState>(
               listener: (context, state) {
                 if (state.status == SyncStatus.error) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        state.errorMessage ?? localization.syncError,
-                      ),
-                      backgroundColor: Theme.of(context).colorScheme.error,
-                    ),
+                  context.showErrorSnackBar(
+                    state.errorMessage,
+                    fallback: localization.syncError,
+                    showNetworkErrors: true,
                   );
                 } else if (state.status == SyncStatus.completed) {
                   final errorCount =
@@ -54,21 +52,14 @@ class _SyncSettingsWidgetState extends State<SyncSettingsWidget> {
                           .length;
 
                   if (errorCount > 0) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          localization.syncFinishedWithXErrors(errorCount),
-                        ),
-                        backgroundColor: Theme.of(context).colorScheme.error,
-                        duration: const Duration(seconds: 5),
-                      ),
+                    context.showSnackBar(
+                      localization.syncFinishedWithXErrors(errorCount),
+                      isError: true,
+                      duration: const Duration(seconds: 5),
                     );
                   } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(localization.syncCompletedSuccessfully),
-                        backgroundColor: Colors.green,
-                      ),
+                    context.showSnackBar(
+                      localization.syncCompletedSuccessfully,
                     );
                   }
                 }
@@ -110,12 +101,16 @@ class _SyncSettingsWidgetState extends State<SyncSettingsWidget> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.green.withValues(alpha: .1),
+              color: StatusColors.success(context).withValues(alpha: .1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
               children: [
-                const Icon(Icons.check_circle, color: Colors.green, size: 20),
+                Icon(
+                  Icons.check_circle,
+                  color: StatusColors.success(context),
+                  size: 20,
+                ),
                 const SizedBox(width: 8),
                 Expanded(child: Text(message)),
               ],

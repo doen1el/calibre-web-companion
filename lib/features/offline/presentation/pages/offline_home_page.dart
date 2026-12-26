@@ -4,6 +4,8 @@ import 'package:calibre_web_companion/features/login_settings/presentation/pages
 import 'package:calibre_web_companion/features/offline/cubit/connectivity_cubit.dart';
 import 'package:calibre_web_companion/features/offline/presentation/pages/offline_library_page.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
+import 'package:calibre_web_companion/shared/widgets/adaptive_navigation_scaffold.dart';
+import 'package:calibre_web_companion/shared/widgets/content_width.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -21,7 +23,7 @@ class _OfflineHomePageState extends State<OfflineHomePage> {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
 
-    return Scaffold(
+    return AdaptiveNavigationScaffold(
       appBar: AppBar(
         title: Text(localizations.offline),
         actions: [
@@ -39,21 +41,12 @@ class _OfflineHomePageState extends State<OfflineHomePage> {
           const _OfflineMenu(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.book_rounded),
-            label: localizations.books,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_rounded),
-            label: localizations.settings,
-          ),
-        ],
-      ),
+      selectedIndex: _index,
+      onSelected: (i) => setState(() => _index = i),
+      items: [
+        (icon: Icons.book_rounded, label: localizations.books),
+        (icon: Icons.settings_rounded, label: localizations.settings),
+      ],
     );
   }
 
@@ -100,42 +93,44 @@ class _OfflineMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
 
-    return ListView(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      children: [
-        _MenuCard(
-          icon: Icons.refresh_rounded,
-          title: localizations.tryAgain,
-          onTap: () => context.read<ConnectivityCubit>().recheck(),
-        ),
-        _MenuCard(
-          icon: Icons.link_rounded,
-          title: localizations.connectionSettings,
-          onTap:
-              () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const LoginSettingsPage()),
-              ),
-        ),
-        _MenuCard(
-          icon: Icons.troubleshoot_rounded,
-          title: localizations.connectionDiagnostics,
-          subtitle: localizations.connectionDiagnosticsSubtitle,
-          onTap:
-              () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const ConnectionDiagnosticsPage(),
+    return ContentWidth(
+      child: ListView(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        children: [
+          _MenuCard(
+            icon: Icons.refresh_rounded,
+            title: localizations.tryAgain,
+            onTap: () => context.read<ConnectivityCubit>().recheck(),
+          ),
+          _MenuCard(
+            icon: Icons.link_rounded,
+            title: localizations.connectionSettings,
+            onTap:
+                () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const LoginSettingsPage()),
                 ),
-              ),
-        ),
-        _MenuCard(
-          icon: Icons.manage_accounts_rounded,
-          title: localizations.accounts,
-          onTap:
-              () => Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (_) => const LoginPage())),
-        ),
-      ],
+          ),
+          _MenuCard(
+            icon: Icons.troubleshoot_rounded,
+            title: localizations.connectionDiagnostics,
+            subtitle: localizations.connectionDiagnosticsSubtitle,
+            onTap:
+                () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const ConnectionDiagnosticsPage(),
+                  ),
+                ),
+          ),
+          _MenuCard(
+            icon: Icons.manage_accounts_rounded,
+            title: localizations.accounts,
+            onTap:
+                () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const LoginPage())),
+          ),
+        ],
+      ),
     );
   }
 }

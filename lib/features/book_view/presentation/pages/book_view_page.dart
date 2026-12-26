@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:calibre_web_companion/core/services/app_transition.dart';
 import 'package:calibre_web_companion/core/services/snackbar.dart';
+import 'package:calibre_web_companion/core/utils/friendly_error.dart';
 import 'package:calibre_web_companion/features/book_details/presentation/pages/book_details_page.dart';
 import 'package:calibre_web_companion/features/book_view/bloc/book_view_bloc.dart';
 import 'package:calibre_web_companion/features/book_view/bloc/book_view_event.dart';
@@ -15,6 +16,7 @@ import 'package:calibre_web_companion/features/offline/data/services/offline_bac
 import 'package:calibre_web_companion/features/scan_book/presentation/pages/scan_book_page.dart';
 import 'package:calibre_web_companion/features/scan_book/presentation/scan_flow.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
+import 'package:calibre_web_companion/shared/utils/book_grid_delegate.dart';
 import 'package:calibre_web_companion/shared/widgets/app_options_sheet.dart';
 import 'package:calibre_web_companion/shared/widgets/book_card_skeleton_widget.dart';
 import 'package:calibre_web_companion/shared/widgets/book_card_widget.dart';
@@ -80,7 +82,15 @@ class _BookViewPageState extends State<BookViewPage> {
         }
 
         if (state.hasError) {
-          context.showSnackBar(state.errorMessage, isError: true);
+          final uploadFailed = state.uploadStatus == UploadStatus.failed;
+          context.showErrorSnackBar(
+            state.errorMessage,
+            fallback:
+                uploadFailed
+                    ? localizations.uploadFailed
+                    : localizations.errorLoadingBooks,
+            serverReason: uploadFailed,
+          );
           context.read<ConnectivityCubit>().reportFailure();
         }
 
@@ -222,12 +232,7 @@ class _BookViewPageState extends State<BookViewPage> {
               : GridView.builder(
                 controller: _scrollController,
                 padding: const EdgeInsets.all(16.0),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: state.columnCount,
-                  childAspectRatio: state.columnCount <= 2 ? 0.7 : 0.9,
-                  crossAxisSpacing: 16.0,
-                  mainAxisSpacing: 16.0,
-                ),
+                gridDelegate: BookGridDelegate(state.columnCount),
                 itemCount:
                     state.hasMoreBooks
                         ? state.books.length + 1
@@ -278,16 +283,9 @@ class _BookViewPageState extends State<BookViewPage> {
   }
 
   Widget _buildBookGridSkeletons(BookViewState state) {
-    final aspectRatio = state.columnCount <= 2 ? 0.7 : 0.9;
-
     return GridView.builder(
       padding: const EdgeInsets.all(16.0),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: state.columnCount,
-        childAspectRatio: aspectRatio,
-        crossAxisSpacing: 16.0,
-        mainAxisSpacing: 16.0,
-      ),
+      gridDelegate: BookGridDelegate(state.columnCount),
       itemCount: 10,
       itemBuilder: (context, index) {
         return const BookCardSkeleton();
@@ -352,12 +350,7 @@ class _BookViewPageState extends State<BookViewPage> {
               : GridView.builder(
                 controller: _scrollController,
                 padding: const EdgeInsets.all(16.0),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: state.columnCount,
-                  childAspectRatio: state.columnCount <= 2 ? 0.7 : 0.9,
-                  crossAxisSpacing: 16.0,
-                  mainAxisSpacing: 16.0,
-                ),
+                gridDelegate: BookGridDelegate(state.columnCount),
                 itemCount: folders.length,
                 itemBuilder: (context, index) {
                   final entry = folders[index];
@@ -675,7 +668,12 @@ class _BookViewPageState extends State<BookViewPage> {
                         Padding(
                           padding: const EdgeInsets.only(top: 8.0),
                           child: Text(
-                            state.errorMessage,
+                            friendlyError(
+                              localizations,
+                              state.errorMessage,
+                              fallback: localizations.uploadFailed,
+                              serverReason: true,
+                            ),
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.error,
                               fontSize: 12,

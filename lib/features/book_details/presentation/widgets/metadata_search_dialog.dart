@@ -82,9 +82,10 @@ class _MetadataSearchDialogState extends State<MetadataSearchDialog> {
       });
     } catch (e) {
       if (mounted) {
-        context.showSnackBar(
-          '${localizations.searchFailed}: $e',
-          isError: true,
+        context.showErrorSnackBar(
+          e,
+          fallback: localizations.searchFailed,
+          showNetworkErrors: true,
         );
       }
     } finally {

@@ -46,7 +46,11 @@ class LoginPage extends StatelessWidget {
 
           if (state.status == LoginStatus.failure &&
               state.errorMessage != null) {
-            context.showSnackBar(state.errorMessage!, isError: true);
+            context.showErrorSnackBar(
+              state.errorMessage,
+              fallback: AppLocalizations.of(context)!.failedToLognIn,
+              serverReason: true,
+            );
           }
         },
         child: const Center(child: SingleChildScrollView(child: LoginForm())),

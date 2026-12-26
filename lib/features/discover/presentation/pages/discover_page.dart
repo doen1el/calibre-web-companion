@@ -11,6 +11,7 @@ import 'package:calibre_web_companion/features/settings/bloc/settings_state.dart
 import 'package:calibre_web_companion/features/settings/data/models/discover_layout_config.dart';
 import 'package:calibre_web_companion/features/settings/presentation/pages/settings_page.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
+import 'package:calibre_web_companion/shared/widgets/content_width.dart';
 import 'package:calibre_web_companion/shared/widgets/long_button_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -49,7 +50,9 @@ class DiscoverPage extends StatelessWidget {
           }
 
           return SafeArea(
-            child: Scaffold(body: SingleChildScrollView(child: body)),
+            child: Scaffold(
+              body: SingleChildScrollView(child: ContentWidth(child: body)),
+            ),
           );
         },
       ),

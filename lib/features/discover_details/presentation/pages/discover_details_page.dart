@@ -1,5 +1,6 @@
 import 'package:calibre_web_companion/core/services/app_transition.dart';
 import 'package:calibre_web_companion/core/services/snackbar.dart';
+import 'package:calibre_web_companion/core/utils/friendly_error.dart';
 import 'package:calibre_web_companion/features/book_details/data/models/book_details_model.dart';
 import 'package:calibre_web_companion/features/book_details/presentation/pages/book_details_page.dart';
 import 'package:calibre_web_companion/features/book_view/bloc/book_view_bloc.dart';
@@ -15,6 +16,8 @@ import 'package:calibre_web_companion/features/discover_details/presentation/wid
 import 'package:calibre_web_companion/features/discover_details/presentation/widgets/category_list_item_widget.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
 import 'package:calibre_web_companion/main.dart';
+import 'package:calibre_web_companion/shared/utils/book_grid_delegate.dart';
+import 'package:calibre_web_companion/shared/utils/status_colors.dart';
 import 'package:calibre_web_companion/shared/widgets/book_card_skeleton_widget.dart';
 import 'package:calibre_web_companion/shared/widgets/book_card_widget.dart';
 import 'package:calibre_web_companion/shared/widgets/book_cover_widget.dart';
@@ -63,9 +66,9 @@ class DiscoverDetailsPage extends StatelessWidget {
         listener: (context, state) {
           if (state.status == DiscoverDetailsStatus.error &&
               !state.isNotFound) {
-            context.showSnackBar(
-              '${localizations.errorLoadingData}: ${state.errorMessage}',
-              isError: true,
+            context.showErrorSnackBar(
+              state.errorMessage,
+              fallback: localizations.errorLoadingData,
             );
           }
         },
@@ -111,20 +114,21 @@ class DiscoverDetailsPage extends StatelessWidget {
     final int fullStars = ratingValue.floor();
     final double remainder = ratingValue - fullStars;
 
+    final color = StatusColors.rating(context);
     final List<Widget> stars = [];
 
     for (int i = 0; i < fullStars; i++) {
-      stars.add(const Icon(Icons.star, color: Colors.amber, size: 24));
+      stars.add(Icon(Icons.star, color: color, size: 24));
     }
 
     if (remainder >= 0.25 && remainder < 0.75) {
-      stars.add(const Icon(Icons.star_half, color: Colors.amber, size: 24));
+      stars.add(Icon(Icons.star_half, color: color, size: 24));
     } else if (remainder >= 0.75) {
-      stars.add(const Icon(Icons.star, color: Colors.amber, size: 24));
+      stars.add(Icon(Icons.star, color: color, size: 24));
     }
 
     while (stars.length < 5) {
-      stars.add(const Icon(Icons.star_border, color: Colors.amber, size: 24));
+      stars.add(Icon(Icons.star_border, color: color, size: 24));
     }
 
     final formattedRating = ratingValue.toStringAsFixed(1);
@@ -258,12 +262,7 @@ class DiscoverDetailsPage extends StatelessWidget {
                   ),
                 )
                 : SliverGrid(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: viewState.columnCount,
-                    childAspectRatio: viewState.columnCount <= 2 ? 0.7 : 0.9,
-                    crossAxisSpacing: 16.0,
-                    mainAxisSpacing: 16.0,
-                  ),
+                  gridDelegate: BookGridDelegate(viewState.columnCount),
                   delegate: SliverChildBuilderDelegate((context, index) {
                     final book = feed.books[index];
                     return BookCard(
@@ -506,12 +505,7 @@ class DiscoverDetailsPage extends StatelessWidget {
   Widget _buildBookGridSkeletons() {
     return GridView.builder(
       padding: const EdgeInsets.all(16.0),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.7,
-        crossAxisSpacing: 16.0,
-        mainAxisSpacing: 16.0,
-      ),
+      gridDelegate: const BookGridDelegate(0),
       itemCount: 10,
       itemBuilder: (context, index) => const BookCardSkeleton(),
     );
@@ -538,7 +532,7 @@ class DiscoverDetailsPage extends StatelessWidget {
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 8),
-          Text(state.errorMessage ?? localizations.unknownError),
+          Text(friendlyError(localizations, state.errorMessage)),
         ],
       ),
     );

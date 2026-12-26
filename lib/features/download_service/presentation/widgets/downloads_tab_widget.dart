@@ -1,3 +1,4 @@
+import 'package:calibre_web_companion/core/utils/friendly_error.dart';
 import 'package:calibre_web_companion/features/download_service/bloc/download_service_bloc.dart';
 import 'package:calibre_web_companion/features/download_service/bloc/download_service_event.dart';
 import 'package:calibre_web_companion/features/download_service/bloc/download_service_state.dart';
@@ -60,7 +61,14 @@ class DownloadsTabWidget extends StatelessWidget {
     if (state.isLoading) {
       return _buildBookCardSkeletons(context);
     } else if (state.errorMessage != null) {
-      return _buildErrorMessage(context, state.errorMessage!);
+      return _buildErrorMessage(
+        context,
+        friendlyError(
+          localizations,
+          state.errorMessage,
+          fallback: localizations.errorLoadingData,
+        ),
+      );
     } else if (state.books.isNotEmpty) {
       return _buildBookList(context, localizations, state.books);
     } else {

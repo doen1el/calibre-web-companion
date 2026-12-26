@@ -173,7 +173,7 @@ class _ComicReaderPageState extends State<ComicReaderPage> {
                   padding: const EdgeInsets.all(24),
                   child: Text(
                     _error != null
-                        ? '${localizations.errorOpeningBookInInternalReader} $_error'
+                        ? localizations.errorOpeningBookInInternalReader
                         : localizations.comicHasNoPages,
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.white70),

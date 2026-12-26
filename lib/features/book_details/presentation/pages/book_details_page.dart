@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:calibre_web_companion/core/di/injection_container.dart';
 import 'package:calibre_web_companion/core/services/app_transition.dart';
@@ -34,10 +35,12 @@ import 'package:calibre_web_companion/features/settings/data/models/book_details
 import 'package:calibre_web_companion/features/settings/data/models/book_details_section.dart';
 import 'package:calibre_web_companion/features/settings/presentation/pages/settings_page.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
+import 'package:calibre_web_companion/shared/utils/status_colors.dart';
 import 'package:calibre_web_companion/shared/widgets/app_dialog_button.dart';
 import 'package:calibre_web_companion/shared/widgets/app_options_sheet.dart';
 import 'package:calibre_web_companion/shared/widgets/app_skeletonizer.dart';
 import 'package:calibre_web_companion/shared/widgets/book_cover_widget.dart';
+import 'package:calibre_web_companion/shared/widgets/content_width.dart';
 import 'package:cosmos_epub/cosmos_epub.dart';
 import 'package:cosmos_epub/show_epub.dart' as cosmos_reader;
 import 'package:docman/docman.dart';
@@ -308,9 +311,9 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
       );
     } catch (e) {
       if (context.mounted) {
-        context.showSnackBar(
-          '${localization.errorOpeningBookInInternalReader} $e',
-          isError: true,
+        context.showErrorSnackBar(
+          e,
+          fallback: localization.errorOpeningBookInInternalReader,
         );
       }
       return;
@@ -727,9 +730,9 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
 
             if (state.openInInternalReaderState ==
                 OpenInInternalReaderState.error) {
-              context.showSnackBar(
-                '${localizations.errorOpeningBookInInternalReader} ${state.errorMessage}',
-                isError: true,
+              context.showErrorSnackBar(
+                state.errorMessage,
+                fallback: localizations.errorOpeningBookInInternalReader,
               );
             }
 
@@ -874,7 +877,8 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                                   16,
                                 ),
                                 child: SelectableText(
-                                  state.errorMessage ?? 'Unknown Error',
+                                  state.errorMessage ??
+                                      localizations.unknownError,
                                   style: TextStyle(
                                     color:
                                         Theme.of(context).colorScheme.onSurface,
@@ -983,10 +987,10 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                   ),
                 ),
               ),
-              floatingActionButton:
-                  isLoading
-                      ? null
-                      : SendToEreaderWidget(book: book, isLoading: isLoading),
+              bottomNavigationBar: SendToEreaderWidget(
+                book: book,
+                isLoading: isLoading,
+              ),
             );
           },
         ),
@@ -1223,60 +1227,135 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
-          child: SizedBox(
-            height: 420,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                _buildCoverImage(context, book.id, book.cover),
-                Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.0),
-                        Colors.black.withValues(alpha: 0.3),
-                        Colors.black,
-                      ],
-                      stops: const [0.0, 0.65, 1.0],
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 16,
-                  right: 16,
-                  bottom: 20,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        book.title,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.headlineMedium?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      _buildAuthorLine(context, localizations, state, book),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+          child:
+              MediaQuery.sizeOf(context).width >= 600
+                  ? _buildWideHeader(context, localizations, state, book)
+                  : _buildCompactHeader(context, localizations, state, book),
         ),
 
         SliverToBoxAdapter(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [...bodySections, const SizedBox(height: 24)],
+          child: ContentWidth(
+            maxWidth: 840,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [...bodySections, const SizedBox(height: 24)],
+            ),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildCompactHeader(
+    BuildContext context,
+    AppLocalizations localizations,
+    BookDetailsState state,
+    BookDetailsModel book,
+  ) {
+    return SizedBox(
+      height: 420,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          _buildCoverImage(context, book.id, book.cover),
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.0),
+                  Colors.black.withValues(alpha: 0.3),
+                  Colors.black,
+                ],
+                stops: const [0.0, 0.65, 1.0],
+              ),
+            ),
+          ),
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 20,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  book.title,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                _buildAuthorLine(context, localizations, state, book),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWideHeader(
+    BuildContext context,
+    AppLocalizations localizations,
+    BookDetailsState state,
+    BookDetailsModel book,
+  ) {
+    return ClipRect(
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+              child: _buildCoverImage(context, book.id, book.cover),
+            ),
+          ),
+          Positioned.fill(
+            child: ColoredBox(color: Colors.black.withValues(alpha: .62)),
+          ),
+          ContentWidth(
+            maxWidth: 840,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: SizedBox(
+                      width: 200,
+                      height: 300,
+                      child: _buildCoverImage(context, book.id, book.cover),
+                    ),
+                  ),
+                  const SizedBox(width: 24),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          book.title,
+                          style: Theme.of(
+                            context,
+                          ).textTheme.headlineMedium?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        _buildAuthorLine(context, localizations, state, book),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1934,7 +2013,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                 : (i == filledStars && hasHalfStar)
                 ? Icons.star_half
                 : Icons.star_border,
-            color: Colors.amber,
+            color: StatusColors.rating(context),
             size: 20,
           ),
       ],

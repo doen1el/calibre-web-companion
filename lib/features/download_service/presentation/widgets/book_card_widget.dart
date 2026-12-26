@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:calibre_web_companion/core/services/snackbar.dart';
+import 'package:calibre_web_companion/core/utils/friendly_error.dart';
 import 'package:calibre_web_companion/features/download_service/bloc/download_service_bloc.dart';
 import 'package:calibre_web_companion/features/download_service/bloc/download_service_event.dart';
 import 'package:calibre_web_companion/features/download_service/data/downloader_request_headers.dart';
@@ -122,7 +123,12 @@ class _BookCardWidgetState extends State<BookCardWidget> {
                   vertical: 8.0,
                 ),
                 child: Text(
-                  '${localizations.error}: ${widget.book.errorMessage}',
+                  friendlyError(
+                    localizations,
+                    widget.book.errorMessage,
+                    fallback: localizations.downloadFailed,
+                    serverReason: true,
+                  ),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.error,
                     fontSize: 12,

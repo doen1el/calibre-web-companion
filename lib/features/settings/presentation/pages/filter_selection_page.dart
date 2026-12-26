@@ -1,3 +1,4 @@
+import 'package:calibre_web_companion/core/utils/friendly_error.dart';
 import 'package:calibre_web_companion/features/discover/blocs/discover_event.dart';
 import 'package:calibre_web_companion/features/discover_details/data/models/category_feed_model.dart';
 import 'package:calibre_web_companion/features/discover_details/data/models/category_model.dart';
@@ -141,7 +142,9 @@ class _FilterSelectionPageState extends State<FilterSelectionPage> {
               : errorMessage != null
               ? isNotFound
                   ? _buildNotFoundWidget(context, localizations)
-                  : Center(child: Text('${localizations.error}: $errorMessage'))
+                  : Center(
+                    child: Text(friendlyError(localizations, errorMessage)),
+                  )
               : ListView.builder(
                 itemCount: items.length,
                 itemBuilder: (context, index) {

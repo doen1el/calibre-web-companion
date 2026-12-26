@@ -5,6 +5,7 @@ import 'package:calibre_web_companion/core/utils/http_header_utils.dart';
 import 'package:calibre_web_companion/core/utils/plain_http_hint.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
 import 'package:calibre_web_companion/shared/utils/status_colors.dart';
+import 'package:calibre_web_companion/shared/widgets/content_width.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -44,9 +45,10 @@ class _ConnectionDiagnosticsPageState extends State<ConnectionDiagnosticsPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isRunning = false);
-      context.showSnackBar(
-        '${AppLocalizations.of(context)!.diagnosticsFailed}: $e',
-        isError: true,
+      context.showErrorSnackBar(
+        e,
+        fallback: AppLocalizations.of(context)!.diagnosticsFailed,
+        showNetworkErrors: true,
       );
     }
   }
@@ -216,42 +218,46 @@ class _ConnectionDiagnosticsPageState extends State<ConnectionDiagnosticsPage> {
         children: [
           if (_isRunning) const LinearProgressIndicator(),
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  child: Text(
-                    l.connectionDiagnosticsIntro,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-                if (_results.isNotEmpty) ...[
-                  _buildSectionTitle(context, l.diagnosticsCustomHeaders),
-                  _buildCustomHeadersCard(context, l),
-                  _buildSectionTitle(context, l.diagnosticsEndpoints),
-                  ..._results.map((r) => _buildResultCard(context, r, l)),
-                  _buildInterpretationCard(context, l),
+            child: ContentWidth(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                    child: Center(
-                      child: ElevatedButton.icon(
-                        onPressed: _copyReport,
-                        icon: const Icon(Icons.copy_rounded),
-                        label: Text(l.diagnosticsCopyReport),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              Theme.of(context).colorScheme.primaryContainer,
-                          foregroundColor:
-                              Theme.of(context).colorScheme.onPrimaryContainer,
-                        ),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: Text(
+                      l.connectionDiagnosticsIntro,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
+                  if (_results.isNotEmpty) ...[
+                    _buildSectionTitle(context, l.diagnosticsCustomHeaders),
+                    _buildCustomHeadersCard(context, l),
+                    _buildSectionTitle(context, l.diagnosticsEndpoints),
+                    ..._results.map((r) => _buildResultCard(context, r, l)),
+                    _buildInterpretationCard(context, l),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                      child: Center(
+                        child: ElevatedButton.icon(
+                          onPressed: _copyReport,
+                          icon: const Icon(Icons.copy_rounded),
+                          label: Text(l.diagnosticsCopyReport),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor:
+                                Theme.of(context).colorScheme.primaryContainer,
+                            foregroundColor:
+                                Theme.of(
+                                  context,
+                                ).colorScheme.onPrimaryContainer,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ],
