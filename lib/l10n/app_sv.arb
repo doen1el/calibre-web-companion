@@ -124,7 +124,6 @@
     "queued": "Köad",
     "notDownloaded": "Inte nedladdad",
     "enterUrlOfYourDownloadService": "Ange URL för din nedladdningstjänst",
-    "bookWillBeSendToYourEmailAdress": "Boken skickas som EPUB till din registrerade e-postadress.",
     "makeSureEmailSettingsAreConfigured": "Se till att SMTP-postinställningar är konfigurerade på servern.",
     "markAsReadUnread": "Märk som läst/oläst",
     "archiveUnarchive": "Arkivera/Packa upp",
@@ -664,5 +663,13 @@
     "magicLinkCopied": "Länken kopierad",
     "magicLinkWaiting": "Väntar på godkännande…",
     "magicLinkExpired": "Länken har gått ut. Börja om för att få en ny.",
-    "magicLinkDisabled": "Inloggning via webbläsaren är avstängd på den här servern. En administratör måste aktivera \"Fjärrinloggning (magisk länk)\" i Calibre-Webs grundinställningar."
+    "magicLinkDisabled": "Inloggning via webbläsaren är avstängd på den här servern. En administratör måste aktivera \"Fjärrinloggning (magisk länk)\" i Calibre-Webs grundinställningar.",
+    "externalReaderFormat": "Format för andra läsappar",
+    "externalReaderFormatDescription": "Används av \"Öppna i läsaren\" och \"Läs nu\". Appen frågar om en bok saknar formatet.",
+    "alwaysAsk": "Fråga alltid",
+    "chooseFormat": "Välj ett format",
+    "formatAlreadyDownloaded": "Redan nedladdad",
+    "eReaderRecipients": "Skicka till",
+    "eReaderSendsToAllAddresses": "Boken skickas till alla läsplattsadresser i din serverprofil. För att välja enskilda adresser krävs Calibre-Web Automated eller Calibre-Web NextGen.",
+    "eReaderAddressesFailed": "Dina läsplattsadresser kunde inte läsas in."
 }

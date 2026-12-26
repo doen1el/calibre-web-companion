@@ -126,7 +126,6 @@
     "notDownloaded": "No descargado",
     "downloadServiceUrl": "URL del servicio de descarga",
     "enterUrlOfYourDownloadService": "Introduce la URL de tu servicio de descarga",
-    "bookWillBeSendToYourEmailAdress": "El libro se enviará como EPUB a tu dirección de correo electrónico registrada.",
     "makeSureEmailSettingsAreConfigured": "Asegúrate de que la configuración de correo SMTP esté configurada en el servidor.",
     "markAsReadUnread": "Marcar como leído/no leído",
     "archiveUnarchive": "Archivar/Desarchivar",
@@ -670,5 +669,13 @@
     "magicLinkCopied": "Enlace copiado",
     "magicLinkWaiting": "Esperando aprobación…",
     "magicLinkExpired": "El enlace ha caducado. Empieza de nuevo para obtener otro.",
-    "magicLinkDisabled": "El inicio de sesión por navegador está desactivado en este servidor. Un administrador debe activar «Inicio de sesión remoto (enlace mágico)» en la configuración básica de Calibre-Web."
+    "magicLinkDisabled": "El inicio de sesión por navegador está desactivado en este servidor. Un administrador debe activar «Inicio de sesión remoto (enlace mágico)» en la configuración básica de Calibre-Web.",
+    "externalReaderFormat": "Formato para otras apps de lectura",
+    "externalReaderFormatDescription": "Se usa en «Abrir en lector» y «Leer ahora». La app pregunta si un libro no tiene este formato.",
+    "alwaysAsk": "Preguntar siempre",
+    "chooseFormat": "Elegir un formato",
+    "formatAlreadyDownloaded": "Ya descargado",
+    "eReaderRecipients": "Enviar a",
+    "eReaderSendsToAllAddresses": "El libro se envía a todas las direcciones de lector de tu perfil del servidor. Para elegir direcciones concretas se necesita Calibre-Web Automated o Calibre-Web NextGen.",
+    "eReaderAddressesFailed": "No se pudieron cargar tus direcciones de lector."
 }

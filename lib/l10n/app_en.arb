@@ -144,7 +144,6 @@
   "enterUrlOfYourDownloadService": "Enter URL of your download service",
   "downloaderUseSsoSession": "Use SSO session for downloader",
   "downloaderUseSsoSessionDescription": "Send the SSO login cookie (e.g. Authelia, Authentik) with downloader requests. Enable this if the downloader sits behind the same auth proxy as Calibre-Web.",
-  "bookWillBeSendToYourEmailAdress": "The book will be sent as EPUB to your registered email address.",
   "makeSureEmailSettingsAreConfigured": "Make sure SMTP mail settings are configured on the server.",
   "markAsReadUnread": "Mark as read/unread",
   "archiveUnarchive": "Archive/Unarchive",
@@ -672,5 +671,13 @@
   "discoverUnavailableCalibre": "Discover is not available for calibre content servers. Search and sort on the Books tab work as usual.",
   "currentAccount": "Current account",
   "showHiddenText": "Show",
-  "hideText": "Hide"
+  "hideText": "Hide",
+  "externalReaderFormat": "Format for other reading apps",
+  "externalReaderFormatDescription": "Used by \"Open in reader\" and \"Read Now\". The app asks if a book does not have this format.",
+  "alwaysAsk": "Always ask",
+  "chooseFormat": "Choose a format",
+  "formatAlreadyDownloaded": "Already downloaded",
+  "eReaderRecipients": "Send to",
+  "eReaderSendsToAllAddresses": "The book goes to every e-reader address in your server profile. Choosing single addresses needs Calibre-Web Automated or Calibre-Web NextGen.",
+  "eReaderAddressesFailed": "Your e-reader addresses could not be loaded."
 }

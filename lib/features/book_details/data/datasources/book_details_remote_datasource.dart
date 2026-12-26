@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:calibre_web_companion/core/exceptions/ereader_send_exception.dart';
 import 'package:calibre_web_companion/core/services/api_service.dart';
 import 'package:calibre_web_companion/core/services/tag_service.dart';
 import 'package:calibre_web_companion/core/utils/book_drop.dart';
@@ -14,6 +15,7 @@ import 'package:calibre_web_companion/core/utils/pubdate.dart';
 import 'package:calibre_web_companion/core/utils/saf_file_copy.dart';
 import 'package:calibre_web_companion/features/book_details/data/models/book_details_model.dart';
 import 'package:calibre_web_companion/features/book_details/data/models/custom_column_model.dart';
+import 'package:calibre_web_companion/features/book_details/data/models/ereader_send_options.dart';
 import 'package:calibre_web_companion/features/book_details/data/models/metadata_models.dart';
 import 'package:calibre_web_companion/features/book_view/data/models/book_view_model.dart';
 import 'package:calibre_web_companion/features/reader/data/internal_reader_formats.dart';
@@ -1114,30 +1116,77 @@ class BookDetailsRemoteDatasource {
     }
   }
 
+  Future<EReaderSendOptions?> getEReaderSendOptions(String bookId) async {
+    final response = await apiService.get(
+      endpoint: '/book/$bookId',
+      authMethod: AuthMethod.auto,
+      extraHeaders: ApiService.browserAcceptHeaders,
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to load send options (${response.statusCode})');
+    }
+    return EReaderSendOptions.fromDetailPage(response.body);
+  }
+
+  /// Calibre-Web answers 200 even when it refuses to send; the reason is in
+  /// the body as `[{"type": "danger", "message": "..."}]`.
+  static String? sendFailureMessage(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is! List) return null;
+      for (final entry in decoded.whereType<Map>()) {
+        if (entry['type'] == 'danger') return entry['message']?.toString();
+      }
+    } on FormatException {
+      return null;
+    }
+    return null;
+  }
+
   Future<bool> sendBookViaEmail(
     String bookId,
     String format,
-    int conversion,
-  ) async {
+    int conversion, {
+    List<String>? recipients,
+  }) async {
     try {
       logger.i(
         'Sending book via email - BookId: $bookId, Format: $format, Conversion: $conversion',
       );
 
-      final response = await apiService.post(
-        endpoint: '/send/$bookId/$format/$conversion',
-        authMethod: AuthMethod.cookie,
-        useCsrf: true,
-        csrfTokenUrl: '/me',
-      );
+      final response =
+          recipients == null
+              ? await apiService.post(
+                endpoint: '/send/$bookId/$format/$conversion',
+                authMethod: AuthMethod.cookie,
+                useCsrf: true,
+                csrfTokenUrl: '/me',
+              )
+              : await apiService.post(
+                endpoint: '/send_selected/$bookId',
+                authMethod: AuthMethod.cookie,
+                useCsrf: true,
+                csrfTokenUrl: '/me',
+                contentType: 'application/x-www-form-urlencoded',
+                body: {
+                  'selected_emails': recipients.join(','),
+                  'book_format': format,
+                  'convert': conversion.toString(),
+                },
+              );
 
       if (response.statusCode == 200) {
+        final failure = sendFailureMessage(response.body);
+        if (failure != null) throw EReaderSendException(failure);
         logger.i('Successfully sent book via email');
         return true;
       } else {
         logger.e('Failed to send book via email: ${response.statusCode}');
         throw Exception('Failed to send email (${response.statusCode})');
       }
+    } on EReaderSendException catch (e) {
+      logger.e('Server refused to send the book: $e');
+      rethrow;
     } catch (e) {
       logger.e('Error sending book via email: $e');
       throw Exception('Error sending book via email: $e');
@@ -1149,16 +1198,12 @@ class BookDetailsRemoteDatasource {
     DocumentFile? selectedDirectory,
     DownloadSchema schema, {
     required String pathTemplate,
+    required String format,
     Function(int)? progressCallback,
     Future<void> Function(String path)? onFileDownloaded,
   }) async {
     try {
-      logger.i('Opening book in reader: ${book.title}');
-
-      String format = 'epub';
-      if (book.formats.isNotEmpty) {
-        format = book.formats.first.toLowerCase();
-      }
+      logger.i('Opening book in reader: ${book.title}, format: $format');
 
       String localPath;
       String durablePath;

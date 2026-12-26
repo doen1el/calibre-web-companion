@@ -126,7 +126,6 @@
     "notDownloaded": "Non téléchargé",
     "downloadServiceUrl": "URL du service de téléchargement",
     "enterUrlOfYourDownloadService": "Entrez l'URL de votre service de téléchargement",
-    "bookWillBeSendToYourEmailAdress": "Le livre sera envoyé en EPUB à votre adresse e-mail enregistrée.",
     "makeSureEmailSettingsAreConfigured": "Assurez-vous que les paramètres de messagerie SMTP sont configurés sur le serveur.",
     "markAsReadUnread": "Marquer comme lu/non lu",
     "archiveUnarchive": "Archiver/Désarchiver",
@@ -670,5 +669,13 @@
     "magicLinkCopied": "Lien copié",
     "magicLinkWaiting": "En attente d'approbation…",
     "magicLinkExpired": "Le lien a expiré. Recommencez pour en obtenir un nouveau.",
-    "magicLinkDisabled": "La connexion via le navigateur est désactivée sur ce serveur. Un administrateur doit activer « Connexion à distance (lien magique) » dans la configuration de base de Calibre-Web."
+    "magicLinkDisabled": "La connexion via le navigateur est désactivée sur ce serveur. Un administrateur doit activer « Connexion à distance (lien magique) » dans la configuration de base de Calibre-Web.",
+    "externalReaderFormat": "Format pour les autres applis de lecture",
+    "externalReaderFormatDescription": "Utilisé par « Ouvrir dans le lecteur » et « Lire maintenant ». L'application demande si un livre n'existe pas dans ce format.",
+    "alwaysAsk": "Toujours demander",
+    "chooseFormat": "Choisir un format",
+    "formatAlreadyDownloaded": "Déjà téléchargé",
+    "eReaderRecipients": "Envoyer à",
+    "eReaderSendsToAllAddresses": "Le livre est envoyé à toutes les adresses de liseuse de votre profil serveur. Le choix d'adresses précises nécessite Calibre-Web Automated ou Calibre-Web NextGen.",
+    "eReaderAddressesFailed": "Impossible de charger vos adresses de liseuse."
 }

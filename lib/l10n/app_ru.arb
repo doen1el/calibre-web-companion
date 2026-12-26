@@ -125,7 +125,6 @@
     "notDownloaded": "Не загружено",
     "downloadServiceUrl": "URL сервиса загрузки",
     "enterUrlOfYourDownloadService": "Введите URL сервиса загрузки",
-    "bookWillBeSendToYourEmailAdress": "Книга будет отправлена в формате EPUB на ваш зарегистрированный адрес электронной почты.",
     "makeSureEmailSettingsAreConfigured": "Убедитесь, что настройки SMTP настроены на сервере.",
     "markAsReadUnread": "Отметить как прочитанную/непрочитанную",
     "archiveUnarchive": "Архивировать/Разархивировать",
@@ -620,5 +619,13 @@
     "magicLinkCopied": "Ссылка скопирована",
     "magicLinkWaiting": "Ожидание подтверждения…",
     "magicLinkExpired": "Срок действия ссылки истёк. Начните заново, чтобы получить новую.",
-    "magicLinkDisabled": "Вход через браузер отключён на этом сервере. Администратор должен включить «Удалённый вход (magic link)» в основных настройках Calibre-Web."
+    "magicLinkDisabled": "Вход через браузер отключён на этом сервере. Администратор должен включить «Удалённый вход (magic link)» в основных настройках Calibre-Web.",
+    "externalReaderFormat": "Формат для других приложений для чтения",
+    "externalReaderFormatDescription": "Используется для «Открыть в читалке» и «Читать сейчас». Если у книги нет этого формата, приложение спросит.",
+    "alwaysAsk": "Всегда спрашивать",
+    "chooseFormat": "Выберите формат",
+    "formatAlreadyDownloaded": "Уже скачано",
+    "eReaderRecipients": "Отправить на",
+    "eReaderSendsToAllAddresses": "Книга будет отправлена на все адреса читалок из вашего профиля на сервере. Для выбора отдельных адресов нужен Calibre-Web Automated или Calibre-Web NextGen.",
+    "eReaderAddressesFailed": "Не удалось загрузить адреса читалок."
 }

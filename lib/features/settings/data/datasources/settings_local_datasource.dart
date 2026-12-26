@@ -56,6 +56,8 @@ class SettingsLocalDataSource {
             DownloadPathTemplate.defaultTemplate,
         'language_code':
             sharedPreferences.getString('language_code') ?? systemLanguageCode,
+        'preferred_reader_format':
+            sharedPreferences.getString('preferred_reader_format') ?? '',
         'show_read_now_button':
             sharedPreferences.getBool('show_read_now_button') ?? false,
         'show_send_to_ereader_button':
@@ -289,6 +291,15 @@ class SettingsLocalDataSource {
     } catch (e) {
       logger.e('Error opening buy me a coffe page: $e');
       throw Exception('Error opening buy me a coffe page: $e');
+    }
+  }
+
+  Future<void> savePreferredReaderFormat(String format) async {
+    try {
+      await sharedPreferences.setString('preferred_reader_format', format);
+    } catch (e) {
+      logger.e('Error saving preferred reader format: $e');
+      throw Exception('Failed to save preferred reader format: $e');
     }
   }
 

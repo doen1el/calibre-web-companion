@@ -1384,6 +1384,8 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
             const SizedBox(height: 20),
+            _buildReaderFormatSetting(context, state, localizations),
+            const SizedBox(height: 20),
             const Divider(),
             const SizedBox(height: 8),
             _buildBookActionsCustomization(context, state, localizations),
@@ -1394,6 +1396,89 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
         ),
       ),
+    );
+  }
+
+  static const _readerFormats = [
+    'epub',
+    'kepub',
+    'pdf',
+    'azw3',
+    'mobi',
+    'kfx',
+    'fb2',
+    'cbz',
+    'cbr',
+    'djvu',
+    'txt',
+  ];
+
+  Widget _buildReaderFormatSetting(
+    BuildContext context,
+    SettingsState state,
+    AppLocalizations localizations,
+  ) {
+    final theme = Theme.of(context);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          Icons.open_in_new_rounded,
+          size: 28,
+          color: theme.colorScheme.primary,
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                localizations.externalReaderFormat,
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                localizations.externalReaderFormatDescription,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: state.preferredReaderFormat,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: '',
+                    child: Text(localizations.alwaysAsk),
+                  ),
+                  for (final format in _readerFormats)
+                    DropdownMenuItem(
+                      value: format,
+                      child: Text(format.toUpperCase()),
+                    ),
+                ],
+                onChanged: (format) {
+                  if (format == null) return;
+                  context.read<SettingsBloc>().add(
+                    SetPreferredReaderFormat(format),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

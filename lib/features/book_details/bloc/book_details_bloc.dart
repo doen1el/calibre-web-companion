@@ -449,10 +449,27 @@ class BookDetailsBloc extends Bloc<BookDetailsEvent, BookDetailsState> {
 
       final details = state.bookDetails!;
       final uuid = state.bookViewModel?.uuid ?? details.uuid;
-      final format =
-          details.formats.isNotEmpty
-              ? details.formats.first.toLowerCase()
-              : 'epub';
+      final format = event.format.toLowerCase();
+
+      final downloadedPath =
+          await downloadManager.checkFileExistence(uuid)
+              ? downloadManager.getBookPath(uuid, format: format)
+              : null;
+      if (downloadedPath != null &&
+          await repository.openLocalFileExternally(
+            downloadedPath,
+            format: format,
+          )) {
+        logger.i('Opened the already downloaded $format file');
+        emit(
+          state.copyWith(
+            openInReaderState: OpenInReaderState.success,
+            downloadProgress: 100,
+          ),
+        );
+        await _recordCurrentBookForWidget(format: format);
+        return;
+      }
 
       String? localFilePath;
 
@@ -461,6 +478,7 @@ class BookDetailsBloc extends Bloc<BookDetailsEvent, BookDetailsState> {
         event.selectedDirectory,
         event.schema,
         pathTemplate: event.pathTemplate,
+        format: format,
         progressCallback: (progress) {
           logger.d('Reader download progress: $progress%');
           emit(state.copyWith(downloadProgress: progress));
@@ -852,7 +870,8 @@ class BookDetailsBloc extends Bloc<BookDetailsEvent, BookDetailsState> {
       final success = await repository.sendBookViaEmail(
         event.bookId,
         event.format,
-        0,
+        event.conversion,
+        recipients: event.recipients,
       );
 
       emit(

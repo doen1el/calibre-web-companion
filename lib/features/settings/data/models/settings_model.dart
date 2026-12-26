@@ -25,6 +25,7 @@ class SettingsModel extends Equatable {
   final DownloadSchema downloadSchema;
   final String downloadPathTemplate;
   final String languageCode;
+  final String preferredReaderFormat;
   final bool showReadNowButton;
   final bool showSendToEReaderButton;
   final bool storeReadNowAndSendToEReaderOnDevice;
@@ -62,6 +63,7 @@ class SettingsModel extends Equatable {
     required this.downloadSchema,
     required this.downloadPathTemplate,
     required this.languageCode,
+    this.preferredReaderFormat = '',
     required this.showReadNowButton,
     required this.showSendToEReaderButton,
     required this.storeReadNowAndSendToEReaderOnDevice,
@@ -103,6 +105,7 @@ class SettingsModel extends Equatable {
           json['download_path_template'] ??
           DownloadPathTemplate.defaultTemplate,
       languageCode: json['language_code'] ?? systemLanguageCode,
+      preferredReaderFormat: json['preferred_reader_format'] ?? '',
       showReadNowButton: json['show_read_now_button'] ?? false,
       showSendToEReaderButton: json['show_send_to_ereader_button'] ?? true,
       storeReadNowAndSendToEReaderOnDevice:
@@ -194,6 +197,7 @@ class SettingsModel extends Equatable {
     downloadSchema,
     downloadPathTemplate,
     languageCode,
+    preferredReaderFormat,
     showReadNowButton,
     showSendToEReaderButton,
     storeReadNowAndSendToEReaderOnDevice,

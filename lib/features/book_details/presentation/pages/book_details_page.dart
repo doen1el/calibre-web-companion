@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:calibre_web_companion/core/di/injection_container.dart';
 import 'package:calibre_web_companion/core/services/app_transition.dart';
+import 'package:calibre_web_companion/core/services/download_manager.dart';
 import 'package:calibre_web_companion/core/services/kosync_service.dart';
 import 'package:calibre_web_companion/core/services/server_capabilities.dart';
 import 'package:calibre_web_companion/core/services/snackbar.dart';
@@ -19,6 +20,7 @@ import 'package:calibre_web_companion/features/book_details/data/models/tag_mode
 import 'package:calibre_web_companion/features/book_details/presentation/widgets/add_to_shelf_widget.dart';
 import 'package:calibre_web_companion/features/book_details/presentation/widgets/download_to_device_widget.dart';
 import 'package:calibre_web_companion/features/book_details/presentation/widgets/edit_book_metadata_widget.dart';
+import 'package:calibre_web_companion/features/book_details/presentation/widgets/reader_format_picker.dart';
 import 'package:calibre_web_companion/features/book_details/presentation/widgets/send_to_ereader_widget.dart';
 import 'package:calibre_web_companion/features/book_view/data/models/book_view_model.dart';
 import 'package:calibre_web_companion/features/discover/blocs/discover_event.dart';
@@ -169,23 +171,8 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                 AppOptionsSheetHeader(title: localizations.downlaodFomat),
                 ...formats.map((format) {
                   final isSupported = _isInternalReaderSupportedFormat(format);
-                  IconData icon;
-
-                  switch (format) {
-                    case 'epub':
-                      icon = Icons.menu_book;
-                    case 'pdf':
-                      icon = Icons.picture_as_pdf;
-                    case 'cbz':
-                      icon = Icons.collections_bookmark_rounded;
-                    case 'kepub':
-                      icon = Icons.book;
-                    default:
-                      icon = Icons.file_present;
-                  }
-
                   return AppOptionTile(
-                    icon: icon,
+                    icon: bookFormatIcon(format),
                     title: format.toUpperCase(),
                     enabled: isSupported,
                     subtitle:
@@ -437,6 +424,19 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
     AppLocalizations localizations,
   ) async {
     final settingsState = context.read<SettingsBloc>().state;
+    final details = context.read<BookDetailsBloc>().state.bookDetails;
+    if (details == null) return;
+
+    final format = await pickReaderFormat(
+      context,
+      formats: details.formats,
+      preferredFormat: settingsState.preferredReaderFormat,
+      downloadedFormats: getIt<DownloadManager>().downloadedFormats(
+        widget.bookUuid,
+      ),
+    );
+    if (format == null || !context.mounted) return;
+
     DocumentFile? selectedDirectory;
 
     if (Platform.isAndroid) {
@@ -473,6 +473,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
         selectedDirectory: selectedDirectory,
         schema: settingsState.downloadSchema,
         pathTemplate: settingsState.downloadPathTemplate,
+        format: format,
       ),
     );
   }
@@ -1546,50 +1547,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
             onPressed:
                 isLoading
                     ? null
-                    : () async {
-                      DocumentFile? selectedDirectory;
-
-                      if (Platform.isAndroid) {
-                        if (settingsState.defaultDownloadPath.isEmpty) {
-                          selectedDirectory = await DocMan.pick.directory();
-                          if (selectedDirectory == null) {
-                            // ignore: use_build_context_synchronously
-                            Navigator.pop(context);
-
-                            // ignore: use_build_context_synchronously
-                            context.showSnackBar(
-                              localizations.noFolderWasSelected,
-                              isError: true,
-                            );
-                            return;
-                          }
-                        } else {
-                          final uri = settingsState.defaultDownloadPath;
-                          selectedDirectory =
-                              uri.isNotEmpty
-                                  ? await DocumentFile.fromUri(uri)
-                                  : null;
-                          if (selectedDirectory == null ||
-                              !selectedDirectory.isDirectory) {
-                            // ignore: use_build_context_synchronously
-                            context.showSnackBar(
-                              localizations.noFolderWasSelected,
-                              isError: true,
-                            );
-                            return;
-                          }
-                        }
-                      }
-
-                      // ignore: use_build_context_synchronously
-                      context.read<BookDetailsBloc>().add(
-                        OpenBookInReader(
-                          selectedDirectory: selectedDirectory,
-                          schema: settingsState.downloadSchema,
-                          pathTemplate: settingsState.downloadPathTemplate,
-                        ),
-                      );
-                    },
+                    : () => _triggerExternalReader(context, localizations),
             tooltip: localizations.openInReader,
           ),
       BookDetailsAction.openInBrowser.key:

@@ -141,7 +141,6 @@
     "notDownloaded": "பதிவிறக்கம் செய்யப்படவில்லை",
     "downloadServiceUrl": "பணி முகவரி ஐப் பதிவிறக்கவும்",
     "enterUrlOfYourDownloadService": "உங்கள் பதிவிறக்க சேவையின் முகவரி ஐ உள்ளிடவும்",
-    "bookWillBeSendToYourEmailAdress": "உங்கள் பதிவு செய்யப்பட்ட மின்னஞ்சல் முகவரிக்கு நூல் EPUB ஆக அனுப்பப்படும்.",
     "makeSureEmailSettingsAreConfigured": "SMTP அஞ்சல் அமைப்புகள் சர்வரில் உள்ளமைக்கப்பட்டுள்ளதா என்பதை உறுதிப்படுத்தவும்.",
     "markAsReadUnread": "படித்தது/படிக்காதது எனக் குறி",
     "archiveUnarchive": "காப்பகம்/காப்பகத்தை அகற்று",
@@ -525,5 +524,13 @@
     "magicLinkCopied": "இணைப்பு நகலெடுக்கப்பட்டது",
     "magicLinkWaiting": "அங்கீகாரத்திற்காகக் காத்திருக்கிறது…",
     "magicLinkExpired": "இணைப்பு காலாவதியானது. புதிய இணைப்பைப் பெற மீண்டும் தொடங்கவும்.",
-    "magicLinkDisabled": "இந்த சேவையகத்தில் உலாவி உள்நுழைவு முடக்கப்பட்டுள்ளது. Calibre-Web அடிப்படை அமைப்புகளில் \"Remote login (magic link)\" ஐ நிர்வாகி இயக்க வேண்டும்."
+    "magicLinkDisabled": "இந்த சேவையகத்தில் உலாவி உள்நுழைவு முடக்கப்பட்டுள்ளது. Calibre-Web அடிப்படை அமைப்புகளில் \"Remote login (magic link)\" ஐ நிர்வாகி இயக்க வேண்டும்.",
+    "externalReaderFormat": "பிற வாசிப்பு செயலிகளுக்கான வடிவம்",
+    "externalReaderFormatDescription": "\"ரீடரில் திறக்கவும்\" மற்றும் \"இப்போது படியுங்கள்\" ஆகியவற்றுக்குப் பயன்படும். புத்தகத்தில் இந்த வடிவம் இல்லையெனில் செயலி கேட்கும்.",
+    "alwaysAsk": "எப்போதும் கேள்",
+    "chooseFormat": "வடிவத்தைத் தேர்ந்தெடுக்கவும்",
+    "formatAlreadyDownloaded": "ஏற்கனவே பதிவிறக்கப்பட்டது",
+    "eReaderRecipients": "இதற்கு அனுப்பு",
+    "eReaderSendsToAllAddresses": "உங்கள் சேவையக சுயவிவரத்தில் உள்ள அனைத்து மின்-வாசிப்பான் முகவரிகளுக்கும் புத்தகம் அனுப்பப்படும். தனி முகவரிகளைத் தேர்ந்தெடுக்க Calibre-Web Automated அல்லது Calibre-Web NextGen தேவை.",
+    "eReaderAddressesFailed": "உங்கள் மின்-வாசிப்பான் முகவரிகளை ஏற்ற முடியவில்லை."
 }
