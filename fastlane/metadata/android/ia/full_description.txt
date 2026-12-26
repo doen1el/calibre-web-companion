@@ -1,21 +1,28 @@
-Aplicación complementaria no oficial para Calibre-Web y Calibre-Web Automated. Explora tu colección de libros y gestiona tu biblioteca digital estés donde estés.
+Application companion non official pro Calibre-Web. Illo functiona anque con Calibre-Web Automated, Calibre-Web-NextGen, Grimmory, le servitor de contento de calibre e altere catalogos OPDS.
 
-Desarrollada con Flutter y Material You para una experiencia moderna, intuitiva y adaptable. Disponible para Android en 15 idiomas.
+Tu ha besonio de tu proprie servitor: le application non contine libros, illo monstra lo que es in tu bibliotheca.
 
-Funciones:
+Functiones:
 
-- Conéctate a tu servidor Calibre-Web (Automated), incluyendo configuraciones de proxy inverso/SSO, encabezados HTTP personalizados y certificados autofirmados.
-- Explora toda tu biblioteca y descubre libros por autor, serie, editorial, calificación, popularidad y más.
-- Consulta información detallada de cada libro, edita sus metadatos y sube nuevas portadas.
-- Marca libros como leídos o no leídos, archívalos y organízalos en estanterías.
-- Crea, edita y explora Estanterías Mágicas: estanterías dinámicas basadas en reglas (solo para Calibre-Web Automated).
-- Añade libros rápidamente escaneando su código de barras ISBN.
-- Lee libros en el lector de eBooks integrado y sincroniza tu progreso de lectura en todos tus dispositivos mediante WebDAV. - Envía libros a tu lector electrónico (Kindle/Kobo) mediante BookDrop o la función de correo electrónico de Calibre-Web.
+- Aperi session con contrasigno, per un proxy SSO, in le navigator con un passkey (magic link) o como invitato. Capites HTTP personalisate e certificatos auto-signate es supportate.
+- Naviga tu bibliotheca como grillia o lista, ordina lo, cerca in illo e aperi series como dossiers.
+- Discoperi libros per autor, serie, categoria, editor e evalutation, e anque libros popular e nove.
+- Vide tote le detalios de un libro, modifica su metadatos e incarga nove copertinas.
+- Marca libros como legite o non legite, archiva los e organisa los in scaffales.
+- Crea e modifica Magic Shelves: scaffales basate super regulas (solmente Calibre-Web Automated e Calibre-Web-NextGen).
+- Adde libros per scannar lor codice de barras ISBN.
+- Lege EPUB, PDF e CBZ in le lector integrate, con marcapaginas.
+- Synchronisa le progresso de lectura con KOReader Sync o tu proprie servitor WebDAV.
+- Invia libros a tu Kindle o Kobo per BookDrop o le function de e-mail de Calibre-Web.
+- Incarga libros a tu servitor.
+- Guarda tote le bibliotheca o libros seligite in tu apparato pro leger sin connexion.
+- Widgets pro le schermo initial con le libro que tu lege e le statisticas de tu bibliotheca.
+- Discarga libros in tu collection con Shelfmark. Iste application non supporta ni incoragia le pirateria de obras protegite per derecto de autor; per favor discarga solmente contento al qual tu ha derecto legal.
+- Reordina o cela actiones e sectiones, elige un thema, activa le modo e-ink e cambia le dimension del texto.
+- Disponibile in 19 linguas, traducite per le communitate in Weblate.
 
-- Descarga libros a tu colección con Shelfmark. Esta app no apoya ni fomenta la piratería de obras con derechos de autor; descarga únicamente el contenido al que tengas derecho legal.
-- Sube libros a tu servidor y sincroniza toda tu biblioteca o los libros seleccionados para leerlos sin conexión.
-- Personalízala: reordena u oculta las acciones y secciones de los libros, elige un tema, activa el modo de tinta electrónica y ajusta el tamaño del texto.
+Fonte aperte: le application es software libere (GNU GPL v3), e le codice fonte es in GitHub.
 
-La app está en desarrollo activo. Puedes abrir incidencias en GitHub para informar de errores, enviar comentarios y sugerir nuevas funciones.
+Le application es in disveloppamento active. Per favor reporta errores e ideas in GitHub.
 
-Créditos: Calibre-Web, Calibre-Web Automated, Shelfmark, BookDrop, Flutter.
+Creditos: Calibre-Web, Calibre-Web Automated, Shelfmark, BookDrop, Flutter.

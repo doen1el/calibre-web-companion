@@ -1,5 +1,7 @@
-Neu: Beim Senden an den E-Reader per E-Mail wählst du die Adressen aus (Calibre-Web Automated und NextGen)
-Neu: Format wählen, wenn ein Buch in einer anderen Lese-App geöffnet wird, oder ein bevorzugtes Format in den Einstellungen festlegen
-Fix: „In E-Book App öffnen“ nutzt eine bereits heruntergeladene Datei
-Fix: Die App zeigt den Grund des Servers, wenn eine E-Mail nicht gesendet werden konnte
-Fix: Keine leeren Texte mehr auf Arabisch, Chinesisch, Niederländisch, Estnisch und Türkisch
+Neu: Layout für iPad und Querformat mit Seitenleiste und mehr Spalten
+Neu: Beim Senden per E-Mail wählst du die E-Reader-Adressen aus (Calibre-Web Automated und NextGen)
+Neu: Wähle das Format, wenn ein Buch in einer anderen Lese-App geöffnet wird
+Korrektur: Fehlermeldungen sind verständliche Sätze
+Korrektur: Die App zeigt an, warum der Server eine E-Mail nicht senden konnte
+Korrektur: Die Schaltfläche zum Senden verdeckt die Buchdetails nicht mehr
+Korrektur: Leere Texte auf Arabisch, Chinesisch, Niederländisch, Estnisch und Türkisch sind ausgefüllt
