@@ -1,0 +1,1 @@
+Korrektur: Mit AutoCaliWeb werden Bücher wieder geladen und hochgeladen, statt mit „Session not accepted“ abzubrechen

@@ -1,0 +1,1 @@
+Fix: Books load and uploads work again on AutoCaliWeb instead of failing with "Session not accepted"
