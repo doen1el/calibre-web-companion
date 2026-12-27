@@ -169,7 +169,9 @@ class ApiService {
   String buildCookieHeaderFromSetCookie(String? setCookieHeader) {
     if (setCookieHeader == null || setCookieHeader.isEmpty) return '';
     final cookiePairs = <String>[];
-    final regex = RegExp(r'(?:(?:^|, )\s*)([^=;,\s]+)=([^;,]+)');
+    // package:http joins repeated headers with ',' and no space. Requiring
+    // ', ' dropped every cookie but the first (#249).
+    final regex = RegExp(r'(?:^|,)\s*([^=;,\s]+)=([^;,]+)');
     for (final match in regex.allMatches(setCookieHeader)) {
       final name = match.group(1);
       final value = match.group(2);
