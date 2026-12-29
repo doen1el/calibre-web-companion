@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:calibre_web_companion/core/exceptions/api_v1_exception.dart';
 import 'package:calibre_web_companion/core/exceptions/redirect_exception.dart';
 import 'package:calibre_web_companion/core/services/api_service.dart';
 import 'package:calibre_web_companion/core/utils/http_header_utils.dart';
@@ -32,6 +33,7 @@ class LoginRemoteDataSource {
       await prefs.setString('password', credentials.password);
       await prefs.setString('server_type', storedServerType);
       await prefs.setBool('is_guest_session', credentials.guest);
+      await apiService.forgetApiVersion();
 
       bool isLoggedIn = false;
 
@@ -222,11 +224,8 @@ class LoginRemoteDataSource {
   }
 
   Future<bool> _guestCanBrowse() async {
-    final response = await apiService.get(
-      endpoint: '/ajax/listbooks',
+    final response = await apiService.probeBookList(
       authMethod: AuthMethod.none,
-      queryParams: const {'limit': '1'},
-      checkStatus: false,
     );
     return response.statusCode == 200 &&
         !response.body.trimLeft().startsWith('<');
@@ -238,6 +237,14 @@ class LoginRemoteDataSource {
       logger.i('Attempting SSO login...');
       await _startSsoLogin(credentials.baseUrl);
       logger.i('Existing session is still valid, no SSO web view needed.');
+      return true;
+    }
+
+    if (await apiService.usesApiV1()) {
+      await _loginApiV1(credentials);
+      await prefs.setBool('is_sso_session', false);
+      await apiService.initialize();
+      logger.i('Login successful');
       return true;
     }
 
@@ -289,6 +296,17 @@ class LoginRemoteDataSource {
     throw Exception(response.reasonPhrase ?? response.body);
   }
 
+  Future<void> _loginApiV1(LoginCredentials credentials) async {
+    try {
+      await apiService.loginApiV1(credentials.username, credentials.password);
+    } on ApiV1Exception catch (e) {
+      logger.w('Login failed: $e');
+      throw Exception(
+        e.statusCode == 401 ? 'Invalid username or password' : e.message,
+      );
+    }
+  }
+
   Exception _wrongServerTypeCalibre() => Exception(
     'This is a calibre content server, not Calibre-Web. '
     'Choose "Calibre" as the server type',
@@ -335,11 +353,7 @@ class LoginRemoteDataSource {
 
   Future<bool> _hasValidCalibreWebSession() async {
     try {
-      final response = await apiService.get(
-        endpoint: '/ajax/listbooks',
-        authMethod: AuthMethod.cookie,
-        queryParams: const {'limit': '1'},
-      );
+      final response = await apiService.probeBookList();
 
       return response.statusCode == 200 &&
           !response.body.trimLeft().startsWith('<');
@@ -410,12 +424,7 @@ class LoginRemoteDataSource {
     int attempts = 0;
     while (attempts < 2) {
       try {
-        final response = await apiService.get(
-          endpoint: '/ajax/listbooks',
-          authMethod: AuthMethod.cookie,
-          queryParams: const {'limit': '1'},
-          followRedirects: false,
-        );
+        final response = await apiService.probeBookList(followRedirects: false);
 
         if (response.statusCode == 200) {
           if (response.body.trim().startsWith('<!DOCTYPE') ||
@@ -730,7 +739,24 @@ class LoginRemoteDataSource {
     await prefs.setBool('is_sso_session', false);
     await prefs.remove('calibre_web_cookie');
     await prefs.remove('calibre_web_session');
+    await apiService.forgetApiVersion();
     await apiService.initialize();
+
+    // The server builds its own link from the Host it sees, which behind a
+    // reverse proxy can be an internal address.
+    final base =
+        baseUrl.endsWith('/')
+            ? baseUrl.substring(0, baseUrl.length - 1)
+            : baseUrl;
+
+    if (await apiService.usesApiV1()) {
+      final token = await _startMagicLinkApiV1();
+      return MagicLinkTicket(
+        token: token,
+        csrfToken: '',
+        verifyUrl: '$base/verify/$token',
+      );
+    }
 
     final response = await apiService.get(
       endpoint: '/remote/login',
@@ -749,12 +775,6 @@ class LoginRemoteDataSource {
       throw const MagicLinkDisabledException();
     }
 
-    // The server builds its own link from the Host it sees, which behind a
-    // reverse proxy can be an internal address.
-    final base =
-        baseUrl.endsWith('/')
-            ? baseUrl.substring(0, baseUrl.length - 1)
-            : baseUrl;
     return MagicLinkTicket(
       token: token,
       csrfToken: csrf,
@@ -762,7 +782,43 @@ class LoginRemoteDataSource {
     );
   }
 
+  Future<String> _startMagicLinkApiV1() async {
+    try {
+      final ticket = await apiService.requestApiV1(
+        'POST',
+        '/auth/remote/start',
+        allowReauth: false,
+      );
+      return (ticket as Map)['token'].toString();
+    } on ApiV1Exception catch (e) {
+      if (e.statusCode == 403) throw const MagicLinkDisabledException();
+      rethrow;
+    }
+  }
+
+  Future<MagicLinkStatus> _pollMagicLinkApiV1(String token) async {
+    try {
+      final result = await apiService.requestApiV1(
+        'GET',
+        '/auth/remote/status',
+        queryParams: {'token': token},
+        allowReauth: false,
+      );
+      return switch ((result as Map)['status']) {
+        'verified' => MagicLinkStatus.approved,
+        'pending' => MagicLinkStatus.pending,
+        _ => MagicLinkStatus.expired,
+      };
+    } on ApiV1Exception catch (e) {
+      if (e.statusCode == 403) throw const MagicLinkDisabledException();
+      if (e.statusCode == 404) return MagicLinkStatus.expired;
+      rethrow;
+    }
+  }
+
   Future<MagicLinkStatus> pollMagicLinkLogin(MagicLinkTicket ticket) async {
+    if (await apiService.usesApiV1()) return _pollMagicLinkApiV1(ticket.token);
+
     final response = await apiService.post(
       endpoint: '/ajax/verify_token',
       body: {'token': ticket.token, 'csrf_token': ticket.csrfToken},
@@ -800,12 +856,7 @@ class LoginRemoteDataSource {
     await prefs.setString('password', credentials.password);
     await apiService.initialize();
 
-    final response = await apiService.get(
-      endpoint: '/ajax/listbooks',
-      authMethod: AuthMethod.cookie,
-      queryParams: const {'limit': '1'},
-      checkStatus: false,
-    );
+    final response = await apiService.probeBookList();
     if (response.statusCode != 200 ||
         response.body.trimLeft().startsWith('<')) {
       await prefs.remove('calibre_web_cookie');
@@ -839,12 +890,11 @@ class LoginRemoteDataSource {
     await apiService.initialize();
 
     try {
-      final response = await apiService.get(
-        endpoint: '/ajax/listbooks',
-        authMethod: AuthMethod.cookie,
-        queryParams: const {'limit': '1'},
-      );
+      final response = await apiService.probeBookList();
 
+      if (response.statusCode >= 400) {
+        throw Exception('Server returned ${response.statusCode}');
+      }
       if (response.body.trim().startsWith('<!DOCTYPE') ||
           response.body.contains('<html')) {
         throw Exception('Session probe failed');

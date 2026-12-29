@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:calibre_web_companion/core/services/api_service.dart';
 import 'package:calibre_web_companion/core/services/snackbar.dart';
@@ -94,6 +95,35 @@ class _WebViewLoginPageState extends State<WebViewLoginPage> {
     }
   }
 
+  /// Whether Calibre-Web Automated 5.0+ says the web view is signed in, null
+  /// for any other server. Its single-page app opens the base URL signed out,
+  /// so the address alone does not tell (#251).
+  Future<bool?> _signedInApiV1(InAppWebViewController controller) async {
+    try {
+      final base = Uri.parse(
+        widget.baseUrl,
+      ).path.replaceFirst(RegExp(r'/+$'), '');
+      final answer = await controller.evaluateJavascript(
+        source: '''
+(function () {
+  try {
+    var request = new XMLHttpRequest();
+    request.open('GET', ${jsonEncode('$base/api/v1/auth/me')}, false);
+    request.setRequestHeader('Accept', 'application/json');
+    request.send();
+    return request.status + ' ' + request.responseText;
+  } catch (e) {
+    return '';
+  }
+})()''',
+      );
+      return ApiService.signedInFromAuthMe(answer?.toString() ?? '');
+    } catch (e) {
+      _logger.w('Could not ask the web view for its session: $e');
+      return null;
+    }
+  }
+
   String _cookieHeaderFromCookies(List<Cookie> cookies) {
     final map = <String, String>{};
     for (final c in cookies) {
@@ -137,7 +167,7 @@ class _WebViewLoginPageState extends State<WebViewLoginPage> {
   }
 
   Future<void> _extractCookiesAndFinish() async {
-    if (_isExtracting) return;
+    if (_isExtracting || !mounted) return;
     setState(() => _isExtracting = true);
 
     try {
@@ -278,7 +308,15 @@ class _WebViewLoginPageState extends State<WebViewLoginPage> {
                     }
 
                     final urlString = url.toString();
-                    if (_isLoginSuccessPage(urlString)) {
+                    if (_isLoginSuccessPage(urlString) &&
+                        await _signedInApiV1(controller) != false) {
+                      await _extractCookiesAndFinish();
+                    }
+                  },
+                  // A single-page app signs in without loading a new page.
+                  onUpdateVisitedHistory: (controller, url, _) async {
+                    if (_isLoginSuccessPage(url.toString()) &&
+                        await _signedInApiV1(controller) == true) {
                       await _extractCookiesAndFinish();
                     }
                   },

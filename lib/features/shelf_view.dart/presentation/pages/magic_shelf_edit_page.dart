@@ -182,7 +182,7 @@ class _MagicShelfEditPageState extends State<MagicShelfEditPage> {
             : localizations.magicShelfCreated,
         isError: false,
       );
-      Navigator.of(context).pop((name: name, icon: icon));
+      Navigator.of(context).pop((name: name, icon: _displayIcon(icon)));
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -368,12 +368,14 @@ class _MagicShelfEditPageState extends State<MagicShelfEditPage> {
     );
   }
 
+  // Named line icons of Calibre-Web Automated 5.0 ("ns:book") are kept on
+  // save but cannot be shown.
+  String _displayIcon(String icon) =>
+      icon.isEmpty || icon.startsWith('ns:') ? '🪄' : icon;
+
   Widget _buildIconPicker(AppLocalizations localizations) {
     final scheme = Theme.of(context).colorScheme;
-    final icon =
-        _iconController.text.trim().isEmpty
-            ? '🪄'
-            : _iconController.text.trim();
+    final icon = _displayIcon(_iconController.text.trim());
     return Row(
       children: [
         InkWell(

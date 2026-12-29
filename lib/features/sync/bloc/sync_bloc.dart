@@ -373,6 +373,7 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
           limit: limit,
           sortBy: 'timestamp',
           sortOrder: 'desc',
+          complete: true,
         );
 
         if (chunk.isEmpty) {

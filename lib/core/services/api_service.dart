@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:calibre_web_companion/core/exceptions/api_v1_exception.dart';
 import 'package:calibre_web_companion/core/exceptions/redirect_exception.dart';
 import 'package:calibre_web_companion/core/services/connection_diagnostics.dart';
 import 'package:calibre_web_companion/core/services/digest_auth.dart';
@@ -40,6 +41,11 @@ class ApiService {
   bool _isSsoSession = false;
   Future<bool>? _reauthFuture;
   final DigestAuth _digest = DigestAuth();
+
+  static const _apiV1ServerKey = 'api_v1_server';
+  // Null until the server has answered a book list request.
+  bool? _usesApiV1;
+  Future<bool>? _apiDetection;
 
   static final ApiService _instance = ApiService._internal();
   factory ApiService() => _instance;
@@ -111,6 +117,7 @@ class ApiService {
     _userAgent = prefs.getString('user_agent'); // User Agent laden
     _allowSelfSigned = prefs.getBool('allow_self_signed') ?? false;
     _isSsoSession = prefs.getBool('is_sso_session') ?? false;
+    _usesApiV1 = _storedApiVersion(prefs);
 
     _digest.reset();
 
@@ -374,6 +381,11 @@ class ApiService {
     if (await _renewSessionFromRememberCookie()) return true;
     if (!_hasStoredCredentials) return false;
     try {
+      if (await usesApiV1()) {
+        await loginApiV1(_username!, _password!);
+        _logger.i('Re-authentication successful');
+        return true;
+      }
       final response = await post(
         endpoint: '/login',
         body: {
@@ -410,12 +422,8 @@ class ApiService {
     if (withoutSession == null) return false;
     try {
       // get() merges the new session cookie the server answers with.
-      final response = await get(
-        endpoint: '/ajax/listbooks',
-        authMethod: AuthMethod.cookie,
-        queryParams: const {'limit': '1'},
+      final response = await probeBookList(
         extraHeaders: {'Cookie': withoutSession},
-        checkStatus: false,
       );
       final ok =
           response.statusCode == 200 &&
@@ -426,6 +434,262 @@ class ApiService {
       _logger.w('Session renewal from the remember cookie failed: $e');
       return false;
     }
+  }
+
+  bool? _storedApiVersion(SharedPreferences prefs) {
+    final stored = prefs.getString(_apiV1ServerKey);
+    final url = getBaseUrl();
+    if (url.isEmpty) return null;
+    if (stored == 'v1 $url') return true;
+    if (stored == 'classic $url') return false;
+    return null;
+  }
+
+  Future<void> _rememberApiVersion(bool usesV1) async {
+    if (_usesApiV1 == usesV1) return;
+    _usesApiV1 = usesV1;
+    _logger.i('Server uses ${usesV1 ? '/api/v1' : 'the classic endpoints'}');
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _apiV1ServerKey,
+      '${usesV1 ? 'v1' : 'classic'} ${getBaseUrl()}',
+    );
+  }
+
+  /// Whether the server dropped Calibre-Web's classic endpoints in favour of
+  /// `/api/v1`, as Calibre-Web Automated 5.0 did (#251).
+  ///
+  /// Decided by the missing `/ajax/listbooks`, not by the presence of
+  /// `/api/v1`: Calibre-Web-NextGen has both and keeps the classic path.
+  Future<bool> usesApiV1() async {
+    await _ensureInitialized();
+    final known = _usesApiV1;
+    if (known != null) return known;
+
+    final prefs = await SharedPreferences.getInstance();
+    final serverType = prefs.getString('server_type');
+    if (serverType != null && serverType != 'calibreWeb') return false;
+
+    return _apiDetection ??= _detectApiVersion().whenComplete(
+      () => _apiDetection = null,
+    );
+  }
+
+  /// OPDS needs a password unless a proxy signs the user in, so accounts
+  /// without one read shelves through the session on `/api/v1` servers.
+  Future<T> opdsOrApiV1<T>(
+    Future<T> Function() opds,
+    Future<T> Function() apiV1,
+  ) async {
+    try {
+      return await opds();
+    } catch (e) {
+      if (getPassword().isNotEmpty || !await usesApiV1()) rethrow;
+      _logger.i('OPDS is not accessible without a password, using /api/v1');
+      return apiV1();
+    }
+  }
+
+  /// Makes the next request find out again. A login must not rely on what the
+  /// server was before an upgrade or downgrade.
+  Future<void> forgetApiVersion() async {
+    _usesApiV1 = null;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_apiV1ServerKey);
+  }
+
+  /// Reads `"<status> <body>"` of `/api/v1/auth/me`; null when the answer did
+  /// not come from that API.
+  static bool? signedInFromAuthMe(String answer) {
+    final separator = answer.indexOf(' ');
+    if (separator < 0) return null;
+    final Object? body;
+    try {
+      body = json.decode(answer.substring(separator + 1));
+    } on FormatException {
+      return null;
+    }
+    if (body is! Map) return null;
+    return switch (answer.substring(0, separator)) {
+      '200' when body['role'] is Map => true,
+      '401' when body['error'] is Map => false,
+      _ => null,
+    };
+  }
+
+  Future<bool> _detectApiVersion() async {
+    try {
+      await probeBookList();
+    } catch (e) {
+      _logger.w('Could not detect the server API: $e');
+    }
+    return _usesApiV1 ?? false;
+  }
+
+  /// Requests a single book from whichever book list the server has. Also
+  /// notices when the server was upgraded or downgraded in the meantime.
+  Future<http.Response> probeBookList({
+    AuthMethod authMethod = AuthMethod.cookie,
+    bool followRedirects = true,
+    Map<String, String> extraHeaders = const {},
+  }) async {
+    await _ensureInitialized();
+
+    Future<http.Response> request(bool v1) => get(
+      endpoint: v1 ? '/api/v1/books' : '/ajax/listbooks',
+      authMethod: authMethod,
+      queryParams: v1 ? const {'per_page': '1'} : const {'limit': '1'},
+      followRedirects: followRedirects,
+      extraHeaders: extraHeaders,
+      checkStatus: false,
+    );
+
+    final triedV1 = _usesApiV1 ?? false;
+    final response = await request(triedV1);
+
+    if (response.statusCode == 200 && !_looksLikeHtml(response.body)) {
+      await _rememberApiVersion(triedV1);
+    } else if (response.statusCode == 404) {
+      if (triedV1) {
+        final classic = await request(false);
+        if (classic.statusCode != 404) {
+          await _rememberApiVersion(false);
+          return classic;
+        }
+      } else if (await _hasApiV1()) {
+        await _rememberApiVersion(true);
+        return request(true);
+      }
+    }
+    return response;
+  }
+
+  Future<bool> _hasApiV1() async {
+    final response = await get(
+      endpoint: '/api/v1/health',
+      authMethod: AuthMethod.cookie,
+      checkStatus: false,
+    );
+    return response.statusCode == 200 &&
+        _tryDecodeJsonMap(response.body)?['api'] == 'v1';
+  }
+
+  Future<void> _storeCookies(http.BaseResponse response) async {
+    final setCookie = response.headers['set-cookie'];
+    if (setCookie == null) return;
+    final merged = mergeCookieHeaders(
+      _cookie ?? '',
+      buildCookieHeaderFromSetCookie(setCookie),
+    );
+    if (merged.trim().isEmpty) return;
+    _cookie = merged;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('calibre_web_cookie', merged);
+  }
+
+  /// Signs in through `/api/v1`. Throws [ApiV1Exception] when refused.
+  Future<void> loginApiV1(String username, String password) async {
+    await _ensureInitialized();
+    // A session that is still valid would be answered with its own account
+    // instead of the one signing in. Proxy cookies have to stay.
+    final cookies = _parseCookieHeader(
+      cookieWithoutCalibreWebSession(_cookie) ?? _cookie ?? '',
+    )..removeWhere(
+      (name, _) => name == 'session' || name.endsWith('remember_token'),
+    );
+    _cookie = cookies.entries.map((e) => '${e.key}=${e.value}').join('; ');
+
+    await requestApiV1(
+      'POST',
+      '/auth/login',
+      body: {'username': username, 'password': password, 'remember': true},
+      allowReauth: false,
+    );
+  }
+
+  Future<String> _fetchApiV1CsrfToken() async {
+    // get() keeps the session cookie the token belongs to.
+    final response = await get(
+      endpoint: '/api/v1/auth/csrf',
+      authMethod: AuthMethod.cookie,
+      checkStatus: false,
+    );
+    final token = _tryDecodeJsonMap(response.body)?['csrf_token'];
+    if (response.statusCode != 200 || token is! String) {
+      throw Exception('Failed to fetch CSRF token: ${response.statusCode}');
+    }
+    return token;
+  }
+
+  /// Calls [path] below `/api/v1` and returns the decoded JSON, or null for an
+  /// empty answer. Throws [ApiV1Exception] with the server's reason on errors.
+  Future<dynamic> requestApiV1(
+    String method,
+    String path, {
+    Map<String, String> queryParams = const {},
+    Map<String, dynamic>? body,
+    http.MultipartFile Function()? file,
+    bool allowReauth = true,
+  }) async {
+    await _ensureInitialized();
+    final uri = _buildUri(endpoint: '/api/v1$path', queryParams: queryParams);
+
+    Future<http.Response> send() async {
+      final csrfToken = method == 'GET' ? null : await _fetchApiV1CsrfToken();
+      final headers = {
+        ...getAuthHeaders(authMethod: AuthMethod.cookie),
+        'Accept': 'application/json',
+        if (csrfToken != null) 'X-CSRFToken': csrfToken,
+        if (_userAgent != null) 'User-Agent': _userAgent!,
+        ...await resolveCustomHeaders(),
+      };
+
+      final http.BaseRequest request;
+      if (file != null) {
+        request = http.MultipartRequest(method, uri)..files.add(file());
+      } else {
+        final plain = http.Request(method, uri);
+        if (method != 'GET' && method != 'DELETE') {
+          plain.headers['Content-Type'] = 'application/json';
+          plain.body = json.encode(body ?? const <String, dynamic>{});
+        }
+        request = plain;
+      }
+      request.headers.addAll(headers);
+
+      final response = await http.Response.fromStream(
+        await _client!.send(request),
+      );
+      _logger.d('$method $uri -> ${response.statusCode}');
+      await _storeCookies(response);
+      return response;
+    }
+
+    // An SSO proxy answers an expired session with its own HTML page.
+    bool sessionLost(http.Response r) =>
+        r.statusCode == 401 || (r.statusCode < 400 && _looksLikeHtml(r.body));
+
+    var response = await send();
+    if (allowReauth && sessionLost(response)) {
+      if (_canReauthenticate && await _reauthenticate()) {
+        response = await send();
+      }
+      if (sessionLost(response) && _isSsoSession) {
+        _logger.w('SSO session lost; requesting re-auth web view.');
+        unawaited(SessionReauthService().requestReauth());
+      }
+    }
+
+    if (response.statusCode < 400) {
+      if (response.body.trim().isEmpty) return null;
+      if (_looksLikeHtml(response.body)) {
+        throw Exception(
+          'Session not accepted by the server (received a login page instead of data).',
+        );
+      }
+      return json.decode(response.body);
+    }
+    throw ApiV1Exception.fromResponse(response.statusCode, response.body);
   }
 
   Map<String, dynamic>? _tryDecodeJsonMap(String responseBody) {
@@ -1551,13 +1815,22 @@ class ApiService {
         connectivityOnly: true,
         extraHeaders: browserAcceptHeaders,
       ),
-      await _probe(
-        DiagnosticProbeId.bookList,
-        'Book list (AJAX)',
-        '/ajax/listbooks',
-        AuthMethod.cookie,
-        queryParams: const {'limit': '1'},
-      ),
+      if (await usesApiV1())
+        await _probe(
+          DiagnosticProbeId.bookList,
+          'Book list (API v1)',
+          '/api/v1/books',
+          AuthMethod.cookie,
+          queryParams: const {'per_page': '1'},
+        )
+      else
+        await _probe(
+          DiagnosticProbeId.bookList,
+          'Book list (AJAX)',
+          '/ajax/listbooks',
+          AuthMethod.cookie,
+          queryParams: const {'limit': '1'},
+        ),
       await _probe(
         DiagnosticProbeId.opdsFeed,
         'OPDS feed',
@@ -1897,11 +2170,15 @@ class ApiService {
       return {'success': false, 'cancelled': true};
     }
 
-    final csrfResult = await fetchCsrfToken(
-      endpoint: '/',
-      authMethod: authMethod,
-      selector: 'input[name="csrf_token"]',
-    );
+    final apiV1 = endpoint == '/upload' && await usesApiV1();
+    final csrfResult =
+        apiV1
+            ? <String, String?>{'token': await _fetchApiV1CsrfToken()}
+            : await fetchCsrfToken(
+              endpoint: '/',
+              authMethod: authMethod,
+              selector: 'input[name="csrf_token"]',
+            );
 
     if (cancelToken?.isCancelled == true) {
       _logger.i('Upload cancelled after CSRF token fetch');
@@ -1924,7 +2201,7 @@ class ApiService {
       sessionCookie = mergeCookieHeaders(sessionCookie, newCookie);
     }
 
-    final uri = _buildUri(endpoint: endpoint);
+    final uri = _buildUri(endpoint: apiV1 ? '/api/v1/upload' : endpoint);
     final request = http.MultipartRequest('POST', uri);
 
     // Without this the POST carries only a cookie: on Basic-auth setups the
@@ -1942,11 +2219,15 @@ class ApiService {
       request.headers['User-Agent'] = _userAgent!;
     }
 
-    request.fields['csrf_token'] = csrfToken;
+    if (apiV1) {
+      request.headers['X-CSRFToken'] = csrfToken;
+    } else {
+      request.fields['csrf_token'] = csrfToken;
 
-    additionalFields.forEach((key, value) {
-      request.fields[key] = value;
-    });
+      additionalFields.forEach((key, value) {
+        request.fields[key] = value;
+      });
+    }
 
     final customHeaders = await resolveCustomHeaders();
     request.headers.addAll(customHeaders);
@@ -1993,7 +2274,7 @@ class ApiService {
 
     request.files.add(
       await http.MultipartFile.fromPath(
-        formFieldName,
+        apiV1 ? 'file' : formFieldName,
         file.path,
         filename: uploadFileName,
         contentType: MediaType.parse(contentType),
@@ -2067,7 +2348,7 @@ class ApiService {
         _logger.d('Upload response body: $preview');
       }
 
-      if (_isLoginRedirect(response)) {
+      if (_isLoginRedirect(response) || (apiV1 && response.statusCode == 401)) {
         if (allowReauthRetry && await _reauthenticate()) {
           _logger.w('Upload was redirected to the login page, retrying once');
           client.close();
@@ -2092,6 +2373,22 @@ class ApiService {
               'The server rejected the upload and returned the login page. '
               'The session is no longer valid or the account is not allowed '
               'to upload.',
+        };
+      }
+
+      if (apiV1) {
+        // 202: the book is queued for the server's ingest service.
+        final accepted = response.statusCode == 202;
+        return {
+          'success': accepted,
+          'statusCode': response.statusCode,
+          'response': response,
+          if (!accepted)
+            'error':
+                ApiV1Exception.fromResponse(
+                  response.statusCode,
+                  response.body,
+                ).toString(),
         };
       }
 

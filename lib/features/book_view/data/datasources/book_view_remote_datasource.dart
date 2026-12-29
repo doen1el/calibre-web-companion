@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:calibre_web_companion/core/services/api_service.dart';
+import 'package:calibre_web_companion/core/services/cwa_api_v1.dart';
 import 'package:calibre_web_companion/core/services/server_capabilities.dart';
 import 'package:calibre_web_companion/core/utils/opds_entry_mapper.dart';
 import 'package:calibre_web_companion/core/utils/upload_file_name.dart';
@@ -30,12 +31,15 @@ class BookViewRemoteDatasource {
        _apiService = apiService ?? ApiService(),
        _logger = logger ?? Logger();
 
+  /// [complete] asks for the fields that `/api/v1` leaves out of its lists,
+  /// such as the uuid. Costs extra requests there.
   Future<List<BookViewModel>> fetchBooks({
     required int offset,
     required int limit,
     String? searchQuery,
     String sortBy = '',
     String sortOrder = '',
+    bool complete = false,
   }) async {
     try {
       final serverType = _preferences.getString('server_type');
@@ -58,60 +62,97 @@ class BookViewRemoteDatasource {
         );
       }
 
-      final List<BookViewModel> books = [];
+      Future<List<BookViewModel>> fetch(bool usesApiV1) =>
+          usesApiV1
+              ? CwaApiV1(api: _apiService, logger: _logger).fetchBooks(
+                offset: offset,
+                limit: limit,
+                searchQuery: searchQuery,
+                sortBy: sortBy,
+                sortOrder: sortOrder,
+                complete: complete,
+              )
+              : _fetchBooksClassic(
+                offset: offset,
+                limit: limit,
+                searchQuery: searchQuery,
+                sortBy: sortBy,
+                sortOrder: sortOrder,
+              );
 
-      final queryParams = {
-        'offset': offset.toString(),
-        'limit': limit.toString(),
-        'sort': sortBy,
-        'order': sortOrder,
-      };
-
-      if (searchQuery != null && searchQuery.isNotEmpty) {
-        queryParams['search'] = searchQuery;
+      final usesApiV1 = await _apiService.usesApiV1();
+      try {
+        return await fetch(usesApiV1);
+      } catch (e) {
+        if (!e.toString().contains('404')) rethrow;
+        // The server may have been upgraded since the app last checked.
+        await _apiService.probeBookList();
+        if (await _apiService.usesApiV1() == usesApiV1) rethrow;
+        return await fetch(!usesApiV1);
       }
-
-      var response = await _apiService.getJson(
-        endpoint: '/ajax/listbooks',
-        authMethod: AuthMethod.cookie,
-        queryParams: queryParams,
-      );
-
-      // CWA 4.x fails the paged title sort server-side ("no such column:
-      // title") and answers with empty rows. Its search path sorts fine, so
-      // retry with a match-all term (#207).
-      if (_isSwallowedSortError(response, offset) &&
-          !queryParams.containsKey('search')) {
-        _logger.w('Server returned no rows for sort=$sortBy, retrying');
-        response = await _apiService.getJson(
-          endpoint: '/ajax/listbooks',
-          authMethod: AuthMethod.cookie,
-          queryParams: {...queryParams, 'search': '%'},
-        );
-      }
-
-      if (response.containsKey('rows') && response['rows'] is List) {
-        final List<dynamic> rows = response['rows'];
-        if (rows.isEmpty) {
-          _logger.i('Received empty book list');
-          return books;
-        }
-        for (final bookData in rows) {
-          try {
-            final book = BookViewModel.fromJson(bookData);
-            books.add(book);
-          } catch (e) {
-            _logger.e('Error parsing book: $e');
-          }
-        }
-        _logger.i('Parsed ${books.length} books');
-        return books;
-      }
-      throw Exception('Invalid response format: $response');
     } catch (e) {
       _logger.e('Error fetching books: $e');
       throw Exception('Failed to load books: $e');
     }
+  }
+
+  Future<List<BookViewModel>> _fetchBooksClassic({
+    required int offset,
+    required int limit,
+    String? searchQuery,
+    required String sortBy,
+    required String sortOrder,
+  }) async {
+    final List<BookViewModel> books = [];
+
+    final queryParams = {
+      'offset': offset.toString(),
+      'limit': limit.toString(),
+      'sort': sortBy,
+      'order': sortOrder,
+    };
+
+    if (searchQuery != null && searchQuery.isNotEmpty) {
+      queryParams['search'] = searchQuery;
+    }
+
+    var response = await _apiService.getJson(
+      endpoint: '/ajax/listbooks',
+      authMethod: AuthMethod.cookie,
+      queryParams: queryParams,
+    );
+
+    // CWA 4.x fails the paged title sort server-side ("no such column:
+    // title") and answers with empty rows. Its search path sorts fine, so
+    // retry with a match-all term (#207).
+    if (_isSwallowedSortError(response, offset) &&
+        !queryParams.containsKey('search')) {
+      _logger.w('Server returned no rows for sort=$sortBy, retrying');
+      response = await _apiService.getJson(
+        endpoint: '/ajax/listbooks',
+        authMethod: AuthMethod.cookie,
+        queryParams: {...queryParams, 'search': '%'},
+      );
+    }
+
+    if (response.containsKey('rows') && response['rows'] is List) {
+      final List<dynamic> rows = response['rows'];
+      if (rows.isEmpty) {
+        _logger.i('Received empty book list');
+        return books;
+      }
+      for (final bookData in rows) {
+        try {
+          final book = BookViewModel.fromJson(bookData);
+          books.add(book);
+        } catch (e) {
+          _logger.e('Error parsing book: $e');
+        }
+      }
+      _logger.i('Parsed ${books.length} books');
+      return books;
+    }
+    throw Exception('Invalid response format: $response');
   }
 
   bool _isSwallowedSortError(Map<String, dynamic> response, int offset) {

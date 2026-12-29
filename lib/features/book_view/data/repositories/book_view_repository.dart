@@ -17,6 +17,7 @@ class BookViewRepository {
     String? searchQuery,
     String sortBy = '',
     String sortOrder = '',
+    bool complete = false,
   }) async {
     try {
       return await datasource.fetchBooks(
@@ -25,6 +26,7 @@ class BookViewRepository {
         searchQuery: searchQuery,
         sortBy: sortBy,
         sortOrder: sortOrder,
+        complete: complete,
       );
     } catch (e) {
       logger.e('Repository error fetching books: $e');
