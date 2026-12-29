@@ -1,0 +1,1 @@
+New: Works with Calibre-Web Automated 5.0, which replaced its old web interface. Older versions and other forks keep working as before

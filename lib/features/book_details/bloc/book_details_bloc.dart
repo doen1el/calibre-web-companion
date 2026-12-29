@@ -60,14 +60,16 @@ class BookDetailsBloc extends Bloc<BookDetailsEvent, BookDetailsState> {
 
   bool _sendToEReaderCancelled = false;
 
-  /// Books opened from a shelf carry id 0; once the details resolved the real
-  /// numeric id, reflect it on the view model too.
+  /// Books opened from a shelf carry id 0, books from a `/api/v1` list no
+  /// uuid. Once the details resolved it, reflect it on the view model too.
   BookViewModel _withResolvedId(
     BookViewModel bookViewModel,
     BookDetailsModel bookDetails,
   ) {
-    if (bookViewModel.id > 0 || bookDetails.id <= 0) return bookViewModel;
-    return bookViewModel.copyWith(id: bookDetails.id);
+    return bookViewModel.copyWith(
+      id: bookViewModel.id > 0 ? null : bookDetails.id,
+      uuid: bookViewModel.uuid.isNotEmpty ? null : bookDetails.uuid,
+    );
   }
 
   Future<void> _onLoadBookDetails(
@@ -90,14 +92,14 @@ class BookDetailsBloc extends Bloc<BookDetailsEvent, BookDetailsState> {
         event.bookUuid,
       );
 
-      final isDownloaded = await downloadManager.checkFileExistence(
-        event.bookUuid,
-      );
+      final uuid =
+          event.bookUuid.isNotEmpty ? event.bookUuid : bookDetails.uuid;
+      final isDownloaded = await downloadManager.checkFileExistence(uuid);
 
       // The page owns this bloc; leaving it before the server answered
       // closes it, and add() would throw.
       if (isClosed) return;
-      add(LoadReadingProgress(event.bookUuid));
+      add(LoadReadingProgress(uuid));
 
       logger.i(bookDetails.tags);
 

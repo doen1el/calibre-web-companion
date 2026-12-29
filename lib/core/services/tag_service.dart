@@ -1,4 +1,5 @@
 import 'package:calibre_web_companion/core/services/api_service.dart';
+import 'package:calibre_web_companion/core/services/cwa_api_v1.dart';
 import 'package:calibre_web_companion/features/book_details/data/models/tag_model.dart';
 import 'package:logger/logger.dart';
 
@@ -26,6 +27,10 @@ class TagService {
     final categoriesMap = <String, int>{};
 
     try {
+      if (await _apiService.usesApiV1()) {
+        return await CwaApiV1(api: _apiService, logger: logger).tagIds();
+      }
+
       final response = await _apiService.get(
         endpoint: '/category',
         authMethod: AuthMethod.cookie,

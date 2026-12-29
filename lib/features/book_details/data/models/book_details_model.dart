@@ -156,7 +156,7 @@ class BookDetailsModel extends BookViewModel {
       thumbnail: additionalData['thumbnail'] ?? '',
       titleSort: additionalData['title_sort'] ?? '',
       rating: double.tryParse(additionalData['rating'].toString()) ?? 0.0,
-      comments: _removeHtmlTags(additionalData['comments'] ?? ''),
+      comments: removeHtmlTags(additionalData['comments'] ?? ''),
       tags:
           (additionalData['tags'] as List?)
               ?.map((tag) => tag.toString())
@@ -167,7 +167,7 @@ class BookDetailsModel extends BookViewModel {
     );
   }
 
-  static String _removeHtmlTags(String htmlString) {
+  static String removeHtmlTags(String htmlString) {
     final RegExp exp = RegExp(r'<[^>]*>', multiLine: true, caseSensitive: true);
     String parsedString = htmlString.replaceAll(exp, '');
 

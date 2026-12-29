@@ -153,6 +153,7 @@ class WidgetShelfLoader {
       limit: limit,
       sortBy: 'added',
       sortOrder: 'desc',
+      complete: true,
     );
 
     return books

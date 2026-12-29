@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:calibre_web_companion/core/exceptions/ereader_send_exception.dart';
 import 'package:calibre_web_companion/core/services/api_service.dart';
+import 'package:calibre_web_companion/core/services/cwa_api_v1.dart';
 import 'package:calibre_web_companion/core/services/tag_service.dart';
 import 'package:calibre_web_companion/core/utils/book_drop.dart';
 import 'package:calibre_web_companion/core/utils/book_mime_types.dart';
@@ -44,6 +45,8 @@ class BookDetailsRemoteDatasource {
     required this.logger,
     required this.tagService,
   });
+
+  CwaApiV1 get _apiV1 => CwaApiV1(api: apiService, logger: logger);
 
   Future<BookDetailsModel> fetchBookDetails(
     BookViewModel bookListModel,
@@ -92,6 +95,10 @@ class BookDetailsRemoteDatasource {
         await tagService.initialize();
       }
 
+      if (await apiService.usesApiV1()) {
+        return await _fetchApiV1BookDetails(bookListModel, bookUuid);
+      }
+
       // Custom columns are only in the detail page HTML, so load it alongside.
       // Shelf books arrive with id 0; their id is only known from the ajax
       // payload, so the detail page has to wait for it.
@@ -121,6 +128,42 @@ class BookDetailsRemoteDatasource {
       logger.e('Error fetching book details: $e');
       throw Exception('Failed to fetch book details: $e');
     }
+  }
+
+  Future<BookDetailsModel> _fetchApiV1BookDetails(
+    BookViewModel bookListModel,
+    String bookUuid,
+  ) async {
+    var id =
+        bookListModel.id > 0
+            ? bookListModel.id
+            : CwaApiV1.idFromFallbackUuid(bookUuid) ?? 0;
+    if (id <= 0) {
+      final book = await apiService.getJson(
+        endpoint: '/ajax/book/$bookUuid',
+        authMethod: AuthMethod.auto,
+      );
+      id = int.parse(book['application_id'].toString());
+    }
+
+    final detail = await _apiV1.fetchBook(id);
+    final uuid =
+        bookUuid.isNotEmpty
+            ? bookUuid
+            : await _apiV1.resolveUuid(id, detail['title']?.toString() ?? '');
+
+    return BookDetailsModel.fromBookListModel(
+      bookListModel.copyWith(
+        id: id,
+        uuid: uuid,
+        readStatus: detail['read'] == true,
+        isArchived: detail['archived'] == true,
+        hasCover: detail['cover_url'] != null,
+      ),
+      CwaApiV1.toAjaxBook(detail),
+      tagService,
+      customColumns: CwaApiV1.customColumns(detail),
+    ).copyWith(coverUrl: _apiV1.coverPath(detail['cover_url']?.toString()));
   }
 
   String _removeHtmlTags(String htmlString) {
@@ -223,6 +266,11 @@ class BookDetailsRemoteDatasource {
     try {
       logger.i('Toggling read status for book: $bookId');
 
+      if (await apiService.usesApiV1()) {
+        await _apiV1.toggleRead(bookId);
+        return true;
+      }
+
       final response = await apiService.post(
         endpoint: '/ajax/toggleread/$bookId',
         authMethod: AuthMethod.cookie,
@@ -248,6 +296,11 @@ class BookDetailsRemoteDatasource {
   Future<bool> toggleArchiveStatus(int bookId) async {
     try {
       logger.i('Toggling archive status for book: $bookId');
+
+      if (await apiService.usesApiV1()) {
+        await _apiV1.toggleArchived(bookId);
+        return true;
+      }
 
       final response = await apiService.post(
         endpoint: '/ajax/togglearchived/$bookId',
@@ -298,6 +351,11 @@ class BookDetailsRemoteDatasource {
         }
         logger.e('Failed to delete book (Calibre): ${response.statusCode}');
         throw Exception('Failed to delete book (${response.statusCode})');
+      }
+
+      if (await apiService.usesApiV1()) {
+        await _apiV1.deleteBook(bookId);
+        return true;
       }
 
       final response = await apiService.post(
@@ -422,6 +480,10 @@ class BookDetailsRemoteDatasource {
 
   Future<List<MetadataProvider>> getMetadataProviders() async {
     try {
+      if (await apiService.usesApiV1()) {
+        return await _apiV1.metadataProviders();
+      }
+
       final response = await apiService.get(
         endpoint: '/metadata/provider',
         authMethod: AuthMethod.cookie,
@@ -447,6 +509,10 @@ class BookDetailsRemoteDatasource {
     List<String> activeProviderIds,
   ) async {
     try {
+      if (await apiService.usesApiV1()) {
+        return await _apiV1.searchMetadata(query, activeProviderIds);
+      }
+
       // Calibre-Web-NextGen honours the `providers` allowlist; stock
       // Calibre-Web ignores it and uses the per-user provider toggles.
       final body = {
@@ -514,6 +580,26 @@ class BookDetailsRemoteDatasource {
           rating: rating,
           coverImageBytes: coverImageBytes,
         );
+      }
+
+      if (await apiService.usesApiV1()) {
+        await _apiV1.updateBook(
+          int.parse(bookId),
+          title: title,
+          authors: authors,
+          comments: comments,
+          tags: tags,
+          series: series,
+          seriesIndex: seriesIndex,
+          pubdate: pubdate,
+          publisher: publisher,
+          languages: languages,
+          rating: rating,
+          coverImageBytes: coverImageBytes,
+          coverFileName: coverFileName,
+          coverUrl: coverUrl,
+        );
+        return true;
       }
 
       final body = {
@@ -815,6 +901,10 @@ class BookDetailsRemoteDatasource {
     int bookId,
   ) async {
     try {
+      if (await apiService.usesApiV1()) {
+        return CwaApiV1.customColumns(await _apiV1.fetchBook(bookId));
+      }
+
       final response = await apiService.get(
         endpoint: '/book/$bookId',
         authMethod: AuthMethod.auto,
@@ -1117,6 +1207,8 @@ class BookDetailsRemoteDatasource {
   }
 
   Future<EReaderSendOptions?> getEReaderSendOptions(String bookId) async {
+    if (await apiService.usesApiV1()) return _apiV1.sendOptions(bookId);
+
     final response = await apiService.get(
       endpoint: '/book/$bookId',
       authMethod: AuthMethod.auto,
@@ -1153,6 +1245,16 @@ class BookDetailsRemoteDatasource {
       logger.i(
         'Sending book via email - BookId: $bookId, Format: $format, Conversion: $conversion',
       );
+
+      if (await apiService.usesApiV1()) {
+        await _apiV1.sendBook(
+          bookId,
+          format,
+          conversion,
+          recipients: recipients,
+        );
+        return true;
+      }
 
       final response =
           recipients == null
@@ -1313,6 +1415,11 @@ class BookDetailsRemoteDatasource {
     try {
       logger.i('Adding book $bookId to shelf $shelfId');
 
+      if (await apiService.usesApiV1()) {
+        await _apiV1.addToShelf(shelfId, bookId);
+        return true;
+      }
+
       final response = await apiService.post(
         endpoint: '/shelf/add/$shelfId/$bookId',
         authMethod: AuthMethod.cookie,
@@ -1339,6 +1446,11 @@ class BookDetailsRemoteDatasource {
   Future<bool> removeBookFromShelf(String shelfId, String bookId) async {
     try {
       logger.i('Removing book $bookId from shelf $shelfId');
+
+      if (await apiService.usesApiV1()) {
+        await _apiV1.removeFromShelf(shelfId, bookId);
+        return true;
+      }
 
       final response = await apiService.post(
         endpoint: '/shelf/remove/$shelfId/$bookId',

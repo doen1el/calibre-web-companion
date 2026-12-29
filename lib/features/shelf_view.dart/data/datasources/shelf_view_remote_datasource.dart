@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:calibre_web_companion/core/services/api_service.dart';
+import 'package:calibre_web_companion/core/services/cwa_api_v1.dart';
 import 'package:calibre_web_companion/features/shelf_details/data/datasources/shelf_details_remote_datasource.dart';
 import 'package:calibre_web_companion/features/shelf_details/data/models/shelf_details_model.dart';
 import 'package:calibre_web_companion/features/shelf_view.dart/data/models/magic_rule_models.dart';
@@ -24,6 +25,8 @@ class ShelfViewRemoteDataSource {
     required this.preferences,
   });
 
+  CwaApiV1 get _apiV1 => CwaApiV1(api: apiService, logger: logger);
+
   Future<ShelfListViewModel> loadShelves() async {
     try {
       final serverType = preferences.getString('server_type');
@@ -34,11 +37,15 @@ class ShelfViewRemoteDataSource {
         return await _loadOpdsShelves();
       }
 
-      final res = await apiService.getXmlAsJson(
-        endpoint: '/opds/shelfindex',
-        authMethod: AuthMethod.auto,
+      return await apiService.opdsOrApiV1(
+        () async => ShelfListViewModel.fromFeedJson(
+          await apiService.getXmlAsJson(
+            endpoint: '/opds/shelfindex',
+            authMethod: AuthMethod.auto,
+          ),
+        ),
+        _apiV1.shelves,
       );
-      return ShelfListViewModel.fromFeedJson(res);
     } catch (e) {
       logger.e('Error loading shelves: $e');
       throw Exception('Failed to load shelves: $e');
@@ -55,6 +62,10 @@ class ShelfViewRemoteDataSource {
 
   Future<String> createShelf(String shelfName, {bool isPublic = false}) async {
     try {
+      if (await apiService.usesApiV1()) {
+        return await _apiV1.createShelf(shelfName, isPublic: isPublic);
+      }
+
       final Map<String, dynamic> body = {'title': shelfName};
       if (isPublic) {
         body['is_public'] = 'on';
@@ -87,6 +98,10 @@ class ShelfViewRemoteDataSource {
     required String shelfId,
   }) async {
     try {
+      if (await apiService.usesApiV1()) {
+        return await _apiV1.removeFromShelf(shelfId, bookId);
+      }
+
       final response = await apiService.post(
         endpoint: '/shelf/remove/$shelfId/$bookId',
         authMethod: AuthMethod.cookie,
@@ -112,6 +127,10 @@ class ShelfViewRemoteDataSource {
     required String shelfId,
   }) async {
     try {
+      if (await apiService.usesApiV1()) {
+        return await _apiV1.addToShelf(shelfId, bookId);
+      }
+
       final response = await apiService.post(
         endpoint: '/shelf/add/$shelfId/$bookId',
         authMethod: AuthMethod.cookie,
@@ -183,18 +202,24 @@ class ShelfViewRemoteDataSource {
       return supported;
     } catch (e) {
       logger.w('Magic shelf capability probe failed: $e');
+      if (await apiService.usesApiV1()) return true;
       return preferences.getBool('supports_magic_shelves') ?? false;
     }
   }
 
   Future<MagicShelfListModel> loadMagicShelves() async {
-    final res = await apiService.getXmlAsJson(
-      endpoint: '/opds/magicshelfindex',
-      authMethod: AuthMethod.auto,
+    final shelves = await apiService.opdsOrApiV1(
+      () async => MagicShelfListModel.fromFeedJson(
+        await apiService.getXmlAsJson(
+          endpoint: '/opds/magicshelfindex',
+          authMethod: AuthMethod.auto,
+        ),
+      ),
+      _apiV1.magicShelves,
     );
 
     await preferences.setBool('supports_magic_shelves', true);
-    return MagicShelfListModel.fromFeedJson(res);
+    return shelves;
   }
 
   Future<List<MagicShelfModel>> findMagicShelvesContainingBook(
@@ -232,6 +257,8 @@ class ShelfViewRemoteDataSource {
   }
 
   Future<MagicShelfFormData> getMagicShelfFormData({String? shelfId}) async {
+    if (await apiService.usesApiV1()) return _magicShelfFormApiV1(shelfId);
+
     if (shelfId == null) {
       return const MagicShelfFormData(canBePublic: true);
     }
@@ -280,6 +307,32 @@ class ShelfViewRemoteDataSource {
       canBePublic: canBePublic,
       languages: languages,
       rules: rules,
+    );
+  }
+
+  Future<MagicShelfFormData> _magicShelfFormApiV1(String? shelfId) async {
+    final canBePublic = await _apiV1.canEditPublicShelves();
+    final languages = await _apiV1.libraryLanguages();
+    if (shelfId == null) {
+      return MagicShelfFormData(canBePublic: canBePublic, languages: languages);
+    }
+
+    final shelf = await _apiV1.magicShelf(shelfId);
+    final rules = shelf['rules'];
+    // Saving the form without them would overwrite the shelf's rules.
+    if (rules is! Map<String, dynamic>) {
+      throw Exception('The rules of this shelf are not available');
+    }
+    final icon = shelf['icon']?.toString() ?? '';
+    return MagicShelfFormData(
+      name: shelf['name']?.toString() ?? '',
+      icon: icon.trim().isEmpty ? '🪄' : icon,
+      koboSync: shelf['kobo_sync'] == true,
+      isPublic: shelf['is_public'] == true,
+      isSystem: shelf['is_system'] == true,
+      canBePublic: canBePublic,
+      languages: languages,
+      rules: MagicGroup.fromJson(rules),
     );
   }
 
@@ -341,10 +394,16 @@ class ShelfViewRemoteDataSource {
     }
   }
 
-  Future<void> deleteMagicShelf(String shelfId) =>
-      _magicShelfAction('/magicshelf/$shelfId/delete');
+  Future<void> deleteMagicShelf(String shelfId) async {
+    if (await apiService.usesApiV1()) return _apiV1.deleteMagicShelf(shelfId);
+    return _magicShelfAction('/magicshelf/$shelfId/delete');
+  }
 
   Future<String> duplicateMagicShelf(String shelfId) async {
+    if (await apiService.usesApiV1()) {
+      return _apiV1.duplicateMagicShelf(shelfId);
+    }
+
     final response = await apiService.post(
       endpoint: '/magicshelf/$shelfId/duplicate',
       authMethod: AuthMethod.cookie,
@@ -372,6 +431,16 @@ class ShelfViewRemoteDataSource {
     bool koboSync = false,
     bool isPublic = false,
   }) async {
+    if (await apiService.usesApiV1()) {
+      return _apiV1.createMagicShelf({
+        'name': name,
+        'rules': rules,
+        'icon': icon,
+        'kobo_sync': koboSync,
+        'is_public': isPublic,
+      });
+    }
+
     final response = await apiService.post(
       endpoint: '/magicshelf',
       authMethod: AuthMethod.cookie,
@@ -399,6 +468,16 @@ class ShelfViewRemoteDataSource {
     bool koboSync = false,
     bool isPublic = false,
   }) async {
+    if (await apiService.usesApiV1()) {
+      return _apiV1.editMagicShelf(shelfId, {
+        'name': name,
+        'rules': rules,
+        'icon': icon,
+        'kobo_sync': koboSync,
+        'is_public': isPublic,
+      });
+    }
+
     final response = await apiService.post(
       endpoint: '/magicshelf/$shelfId/edit',
       authMethod: AuthMethod.cookie,
@@ -420,6 +499,8 @@ class ShelfViewRemoteDataSource {
   Future<Map<String, dynamic>> previewMagicShelf(
     Map<String, dynamic> rules,
   ) async {
+    if (await apiService.usesApiV1()) return _apiV1.previewMagicShelf(rules);
+
     final response = await apiService.post(
       endpoint: '/magicshelf/preview',
       authMethod: AuthMethod.cookie,
@@ -448,8 +529,20 @@ class ShelfViewRemoteDataSource {
   }
 
   Future<void> hideMagicShelf(String shelfId) =>
-      _magicShelfAction('/magicshelf/$shelfId/hide');
+      _setMagicShelfHidden(shelfId, hidden: true);
 
   Future<void> unhideMagicShelf(String shelfId) =>
-      _magicShelfAction('/magicshelf/$shelfId/unhide');
+      _setMagicShelfHidden(shelfId, hidden: false);
+
+  Future<void> _setMagicShelfHidden(
+    String shelfId, {
+    required bool hidden,
+  }) async {
+    if (await apiService.usesApiV1()) {
+      return _apiV1.setMagicShelfHidden(shelfId, hidden: hidden);
+    }
+    return _magicShelfAction(
+      '/magicshelf/$shelfId/${hidden ? 'hide' : 'unhide'}',
+    );
+  }
 }

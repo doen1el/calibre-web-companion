@@ -1,0 +1,1 @@
+Neu: Funktioniert mit Calibre-Web Automated 5.0, das seine alte Weboberfläche ersetzt hat. Ältere Versionen und andere Forks laufen weiter wie bisher

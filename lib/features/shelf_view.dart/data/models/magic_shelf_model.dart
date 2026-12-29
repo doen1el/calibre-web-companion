@@ -26,6 +26,9 @@ class MagicShelfModel extends Equatable {
 
     title = title.replaceAll('(Magic)', '').trim();
 
+    // Calibre-Web Automated 5.0 names its own line icons ("ns:book").
+    title = title.replaceFirst(RegExp(r'^ns:\S+\s+'), '');
+
     final icon = _leadingEmoji(title);
     String name = title;
     if (icon != null) {

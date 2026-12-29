@@ -34,6 +34,7 @@ class _FakeRepository implements BookViewRepository {
     String? searchQuery,
     String sortBy = '',
     String sortOrder = '',
+    bool complete = false,
   }) async {
     fetchedSorts.add('$sortBy:$sortOrder');
     final count = (bookCount - offset).clamp(0, limit);

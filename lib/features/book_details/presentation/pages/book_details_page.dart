@@ -435,7 +435,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
       formats: details.formats,
       preferredFormat: settingsState.preferredReaderFormat,
       downloadedFormats: getIt<DownloadManager>().downloadedFormats(
-        widget.bookUuid,
+        details.uuid,
       ),
     );
     if (format == null || !context.mounted) return;
