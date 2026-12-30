@@ -14,6 +14,7 @@ import 'package:calibre_web_companion/core/utils/document_bytes.dart';
 import 'package:calibre_web_companion/core/utils/file_name_utils.dart';
 import 'package:calibre_web_companion/core/utils/pubdate.dart';
 import 'package:calibre_web_companion/core/utils/saf_file_copy.dart';
+import 'package:calibre_web_companion/core/utils/saf_folder_index.dart';
 import 'package:calibre_web_companion/features/book_details/data/models/book_details_model.dart';
 import 'package:calibre_web_companion/features/book_details/data/models/custom_column_model.dart';
 import 'package:calibre_web_companion/features/book_details/data/models/ereader_send_options.dart';
@@ -50,8 +51,9 @@ class BookDetailsRemoteDatasource {
 
   Future<BookDetailsModel> fetchBookDetails(
     BookViewModel bookListModel,
-    String bookUuid,
-  ) async {
+    String bookUuid, {
+    bool withCustomColumns = true,
+  }) async {
     try {
       final prefs = GetIt.instance<SharedPreferences>();
       final serverType = prefs.getString('server_type');
@@ -103,7 +105,7 @@ class BookDetailsRemoteDatasource {
       // Shelf books arrive with id 0; their id is only known from the ajax
       // payload, so the detail page has to wait for it.
       final earlyCustomColumns =
-          bookListModel.id > 0
+          withCustomColumns && bookListModel.id > 0
               ? _fetchCalibreWebCustomColumns(bookListModel.id)
               : null;
 
@@ -120,7 +122,7 @@ class BookDetailsRemoteDatasource {
       if (earlyCustomColumns != null) {
         return details.copyWith(customColumns: await earlyCustomColumns);
       }
-      if (details.id <= 0) return details;
+      if (!withCustomColumns || details.id <= 0) return details;
       return details.copyWith(
         customColumns: await _fetchCalibreWebCustomColumns(details.id),
       );
@@ -201,6 +203,40 @@ class BookDetailsRemoteDatasource {
       );
     }
 
+    return _mapCalibreBookDetails(bookListModel, data, librarySegment);
+  }
+
+  /// Details of many books in one request, by book id. Empty on servers that
+  /// have no such request; books can also be missing from the result.
+  Future<Map<int, BookDetailsModel>> fetchBookDetailsBatch(
+    List<BookViewModel> books,
+  ) async {
+    final prefs = GetIt.instance<SharedPreferences>();
+    if (prefs.getString('server_type') != 'calibre') return const {};
+
+    final libraryId = prefs.getString('calibre_library_id');
+    final librarySegment =
+        (libraryId != null && libraryId.isNotEmpty) ? '/$libraryId' : '';
+    final data = await apiService.getJson(
+      endpoint: '/ajax/books$librarySegment',
+      authMethod: AuthMethod.auto,
+      queryParams: {
+        'ids': books.map((book) => book.id).join(','),
+        'category_urls': 'false',
+      },
+    );
+    return {
+      for (final book in books)
+        if (data['${book.id}'] case final Map<String, dynamic> details)
+          book.id: _mapCalibreBookDetails(book, details, librarySegment),
+    };
+  }
+
+  BookDetailsModel _mapCalibreBookDetails(
+    BookViewModel bookListModel,
+    Map<String, dynamic> data,
+    String librarySegment,
+  ) {
     String joinList(dynamic value, String fallback) {
       if (value is List) return value.map((e) => e.toString()).join(', ');
       final str = value?.toString();
@@ -385,6 +421,7 @@ class BookDetailsRemoteDatasource {
     required String pathTemplate,
     String format = 'epub',
     Function(int)? progressCallback,
+    SafFolderIndex? folderIndex,
   }) async {
     return downloadBookToPath(
       book: book,
@@ -393,6 +430,7 @@ class BookDetailsRemoteDatasource {
       pathTemplate: pathTemplate,
       format: format,
       progressCallback: progressCallback,
+      folderIndex: folderIndex,
     );
   }
 
@@ -745,13 +783,16 @@ class BookDetailsRemoteDatasource {
   // Downloads from before #223 were saved with '_' instead of spaces and
   // brackets; rename them so KOReader's filename sync matches again.
   Future<String?> _renameLegacyDownload(
+    SafFolderIndex folders,
     DocumentFile directory,
     String legacyName,
     String fileName,
   ) async {
     if (legacyName == fileName) return null;
-    final legacyFile = await directory.find(legacyName);
-    if (legacyFile == null || !legacyFile.isFile) return null;
+    final entry = await folders.find(directory, legacyName);
+    if (entry == null || entry.isDirectory) return null;
+    final legacyFile = await DocumentFile.fromUri(entry.uri);
+    if (legacyFile == null) return null;
 
     final renamed = await renameSafDocument(legacyFile, fileName);
     if (renamed == null) {
@@ -778,19 +819,16 @@ class BookDetailsRemoteDatasource {
   }
 
   Future<DocumentFile> _getOrCreateDirectory(
+    SafFolderIndex folders,
     DocumentFile parent,
     String name,
   ) async {
-    final existing = await parent.find(name);
-    if (existing != null && existing.isDirectory) {
-      return existing;
-    }
-    final created = await parent.createDirectory(name);
-    if (created == null) {
+    final directory = await folders.directory(parent, name);
+    if (directory == null) {
       logger.w('Could not create directory "$name", using ${parent.uri}');
       return parent;
     }
-    return created;
+    return directory;
   }
 
   Future<Map<String, String>> _fetchCustomColumns(BookDetailsModel book) async {
@@ -800,7 +838,10 @@ class BookDetailsRemoteDatasource {
     List<CustomColumnModel> columns = const [];
     try {
       if (serverType == 'calibre') {
-        columns = await _fetchCalibreCustomColumns(book, prefs);
+        columns =
+            book.customColumns.isNotEmpty
+                ? book.customColumns
+                : await _fetchCalibreCustomColumns(book, prefs);
       } else if (serverType == null || serverType == 'calibreWeb') {
         columns =
             book.customColumns.isNotEmpty
@@ -988,7 +1029,9 @@ class BookDetailsRemoteDatasource {
     Function(int)? progressCallback,
     bool reuseExistingFile = true,
     bool deleteOnError = true,
+    SafFolderIndex? folderIndex,
   }) async {
+    final folders = folderIndex ?? SafFolderIndex();
     try {
       logger.i(
         'Downloading book: ${book.title}, Format: $format, Schema: $schema, Directory: $selectedDirectory',
@@ -1020,57 +1063,90 @@ class BookDetailsRemoteDatasource {
           break;
         case DownloadSchema.authorOnly:
           targetDir = await _getOrCreateDirectory(
+            folders,
             selectedDirectory,
             safeAuthor,
           );
         case DownloadSchema.authorBook:
           final authorDir = await _getOrCreateDirectory(
+            folders,
             selectedDirectory,
             safeAuthor,
           );
-          targetDir = await _getOrCreateDirectory(authorDir, safeTitle);
+          targetDir = await _getOrCreateDirectory(
+            folders,
+            authorDir,
+            safeTitle,
+          );
         case DownloadSchema.authorSeriesBook:
           final authorDir = await _getOrCreateDirectory(
+            folders,
             selectedDirectory,
             safeAuthor,
           );
           if (safeSeries != null && safeSeries.isNotEmpty) {
             final seriesDir = await _getOrCreateDirectory(
+              folders,
               authorDir,
               safeSeries,
             );
-            targetDir = await _getOrCreateDirectory(seriesDir, safeTitle);
+            targetDir = await _getOrCreateDirectory(
+              folders,
+              seriesDir,
+              safeTitle,
+            );
           } else {
-            targetDir = await _getOrCreateDirectory(authorDir, safeTitle);
+            targetDir = await _getOrCreateDirectory(
+              folders,
+              authorDir,
+              safeTitle,
+            );
           }
         case DownloadSchema.authorSortOnly:
           targetDir = await _getOrCreateDirectory(
+            folders,
             selectedDirectory,
             safeAuthorSort,
           );
         case DownloadSchema.authorSortBook:
           final authorDir = await _getOrCreateDirectory(
+            folders,
             selectedDirectory,
             safeAuthorSort,
           );
-          targetDir = await _getOrCreateDirectory(authorDir, safeTitle);
+          targetDir = await _getOrCreateDirectory(
+            folders,
+            authorDir,
+            safeTitle,
+          );
         case DownloadSchema.authorSortSeriesBook:
           final authorDir = await _getOrCreateDirectory(
+            folders,
             selectedDirectory,
             safeAuthorSort,
           );
           if (safeSeries != null && safeSeries.isNotEmpty) {
             final seriesDir = await _getOrCreateDirectory(
+              folders,
               authorDir,
               safeSeries,
             );
-            targetDir = await _getOrCreateDirectory(seriesDir, safeTitle);
+            targetDir = await _getOrCreateDirectory(
+              folders,
+              seriesDir,
+              safeTitle,
+            );
           } else {
-            targetDir = await _getOrCreateDirectory(authorDir, safeTitle);
+            targetDir = await _getOrCreateDirectory(
+              folders,
+              authorDir,
+              safeTitle,
+            );
           }
         case DownloadSchema.seriesOnly:
           if (safeSeries != null && safeSeries.isNotEmpty) {
             targetDir = await _getOrCreateDirectory(
+              folders,
               selectedDirectory,
               safeSeries,
             );
@@ -1100,7 +1176,7 @@ class BookDetailsRemoteDatasource {
             fallbackName: book.title,
           );
           for (final folder in segments.take(segments.length - 1)) {
-            targetDir = await _getOrCreateDirectory(targetDir, folder);
+            targetDir = await _getOrCreateDirectory(folders, targetDir, folder);
           }
           final baseName = DownloadPathTemplate.sanitizeFileName(
             toFileName(segments.last),
@@ -1122,15 +1198,18 @@ class BookDetailsRemoteDatasource {
         if (remembered != null) fileName = remembered;
       }
 
-      final existingFile = await targetDir.find(fileName);
+      final existingFile = await folders.find(targetDir, fileName);
 
-      if (reuseExistingFile && existingFile != null && existingFile.isFile) {
+      if (reuseExistingFile &&
+          existingFile != null &&
+          !existingFile.isDirectory) {
         logger.w('File already exists: $fileName');
-        return existingFile.uri.toString();
+        return existingFile.uri;
       }
 
       if (reuseExistingFile && !nameOptions.useServerFileName) {
         final renamed = await _renameLegacyDownload(
+          folders,
           targetDir,
           '${DownloadPathTemplate.legacyDocmanName(legacyBaseName)}.$format',
           fileName,
@@ -1156,11 +1235,11 @@ class BookDetailsRemoteDatasource {
             format,
             fileName,
           );
-          final existing = await targetDir.find(fileName);
-          if (reuseExistingFile && existing != null && existing.isFile) {
+          final existing = await folders.find(targetDir, fileName);
+          if (reuseExistingFile && existing != null && !existing.isDirectory) {
             logger.w('File already exists: $fileName');
             await response.stream.listen(null).cancel();
-            return existing.uri.toString();
+            return existing.uri;
           }
         }
       }
@@ -1177,7 +1256,7 @@ class BookDetailsRemoteDatasource {
         '${(await getTemporaryDirectory()).path}/downloads',
       ).create(recursive: true);
       final tempFile = File(
-        '${tempDir.path}/${DateTime.now().microsecondsSinceEpoch}.$format',
+        '${tempDir.path}/${DateTime.now().microsecondsSinceEpoch}-$bookId.$format',
       );
 
       final String? createdUri;
@@ -1201,6 +1280,10 @@ class BookDetailsRemoteDatasource {
         logger.e('Failed to create file in SAF directory');
         throw Exception('Failed to create file in SAF directory');
       }
+      await folders.add(targetDir, fileName, (
+        uri: createdUri,
+        isDirectory: false,
+      ));
 
       logger.i('Download complete: $createdUri with $receivedBytes bytes');
       return createdUri;

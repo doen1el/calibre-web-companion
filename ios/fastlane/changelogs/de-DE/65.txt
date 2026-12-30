@@ -1,1 +1,2 @@
 Neu: Die Bibliothekssynchronisierung findet Downloads, die auf dem Server gelöscht wurden, und entfernt sie nach Rückfrage vom Gerät
+Verbessert: Die Bibliothekssynchronisierung ist deutlich schneller, vor allem bei großen Bibliotheken und mit dem calibre Content Server

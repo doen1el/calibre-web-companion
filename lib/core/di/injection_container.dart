@@ -432,6 +432,7 @@ Future<void> init() async {
       downloadManager: getIt<DownloadManager>(),
       settingsRepository: getIt<SettingsRepository>(),
       shelfDetailsRepository: getIt<ShelfDetailsRepository>(),
+      offlineRepository: getIt<OfflineLibraryRepository>(),
     ),
   );
 }

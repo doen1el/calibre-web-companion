@@ -2,11 +2,14 @@ import 'dart:io';
 
 import 'package:calibre_web_companion/core/services/api_service.dart';
 import 'package:calibre_web_companion/core/services/download_manager.dart';
+import 'package:calibre_web_companion/core/utils/saf_folder_index.dart';
+import 'package:calibre_web_companion/features/book_details/data/models/book_details_model.dart';
 import 'package:calibre_web_companion/features/book_details/data/repositories/book_details_repository.dart';
 import 'package:calibre_web_companion/features/book_view/data/models/book_view_model.dart';
 import 'package:calibre_web_companion/features/book_view/data/repositories/book_view_repository.dart';
 import 'package:calibre_web_companion/features/offline/data/models/offline_book_model.dart';
 import 'package:calibre_web_companion/features/offline/data/repositories/offline_library_repository.dart';
+import 'package:calibre_web_companion/features/settings/data/models/settings_model.dart';
 import 'package:calibre_web_companion/features/settings/data/repositories/settings_repository.dart';
 import 'package:calibre_web_companion/features/shelf_details/data/repositories/shelf_details_repository.dart';
 import 'package:calibre_web_companion/features/sync/bloc/sync_event.dart';
@@ -24,8 +27,18 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
   final DownloadManager downloadManager;
   final SettingsRepository settingsRepository;
   final ShelfDetailsRepository shelfDetailsRepository;
+  final OfflineLibraryRepository offlineRepository;
 
-  bool _isProcessing = false;
+  static const _parallelDownloads = 3;
+  static const _detailsBatchSize = 50;
+
+  int _activeDownloads = 0;
+
+  // Downloads of a cancelled sync still finish; they must not touch the queue
+  // of the next one.
+  int _run = 0;
+  Future<_SyncTarget>? _target;
+  final _detailBatches = <int, Future<Map<int, BookDetailsModel>>>{};
 
   SyncBloc({
     required this.logger,
@@ -34,6 +47,7 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
     required this.downloadManager,
     required this.settingsRepository,
     required this.shelfDetailsRepository,
+    required this.offlineRepository,
   }) : super(const SyncState()) {
     on<CheckForUnsyncedBooks>(_onCheckForUnsyncedBooks);
     on<StartSync>(_onStartSync);
@@ -95,6 +109,7 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
         emit(state.copyWith(status: SyncStatus.preview, previewBooks: books));
       } else {
         final queue = books.map((b) => SyncQueueItem(book: b)).toList();
+        _beginRun();
 
         emit(
           state.copyWith(
@@ -125,6 +140,7 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
     }
     final queue =
         state.previewBooks.map((b) => SyncQueueItem(book: b)).toList();
+    _beginRun();
     emit(
       state.copyWith(
         status: SyncStatus.syncing,
@@ -413,161 +429,225 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
   }
 
   Future<void> _onCancelSync(CancelSync event, Emitter<SyncState> emit) async {
+    _run++;
     emit(state.copyWith(status: SyncStatus.canceled, queue: []));
+    await _endBatch();
+  }
+
+  void _beginRun() {
+    _run++;
+    _target = null;
+    _detailBatches.clear();
+    downloadManager.beginBatch();
+    offlineRepository.beginBatch();
+  }
+
+  Future<void> _endBatch() async {
+    await downloadManager.endBatch();
+    await offlineRepository.endBatch();
+  }
+
+  @override
+  Future<void> close() async {
+    await _endBatch();
+    return super.close();
   }
 
   Future<void> _onProcessNextSyncItem(
     ProcessNextSyncItem event,
     Emitter<SyncState> emit,
   ) async {
-    if (state.status != SyncStatus.syncing || _isProcessing) return;
-
-    final index = state.queue.indexWhere((item) => item.status == 'pending');
-    if (index == -1) {
-      emit(
-        state.copyWith(status: SyncStatus.completed, currentBookTitle: null),
-      );
+    if (state.status != SyncStatus.syncing ||
+        _activeDownloads >= _parallelDownloads) {
       return;
     }
 
-    _isProcessing = true;
-    final item = state.queue[index];
-
-    List<SyncQueueItem> newQueue = List.from(state.queue);
-    newQueue[index] = item.copyWith(status: 'downloading');
-    emit(
-      state.copyWith(
-        queue: newQueue,
-        currentBookTitle: item.book.title,
-        currentProgress: 0.0,
-      ),
-    );
-
-    try {
-      final settings = await settingsRepository.getSettings();
-      // iOS has no SAF folder; books go to the app sandbox instead.
-      DocumentFile? dir;
-      if (Platform.isAndroid) {
-        try {
-          if (settings.defaultDownloadPath.isNotEmpty) {
-            dir = await DocumentFile.fromUri(settings.defaultDownloadPath);
-          }
-        } catch (e) {
-          logger.e('Error accessing download directory: $e');
-        }
-
-        if (dir == null) throw Exception('Invalid download directory');
-      }
-
-      var bookDetails = await bookDetailsRepository.getBookDetails(
-        item.book,
-        item.book.uuid,
+    final index = state.queue.indexWhere((item) => item.status == 'pending');
+    if (index == -1) {
+      if (_activeDownloads > 0) return;
+      emit(
+        state.copyWith(status: SyncStatus.completed, currentBookTitle: null),
       );
+      await _endBatch();
+      return;
+    }
 
-      if (bookDetails.id == 0 && item.book.id != 0) {
-        logger.i(
-          'API returned ID 0, restoring ID ${item.book.id} parsed from OPDS link.',
-        );
-        bookDetails = bookDetails.copyWith(id: item.book.id);
-      }
+    final run = _run;
+    final book = state.queue[index].book;
 
-      if (bookDetails.id == 0) {
-        throw Exception(
-          "Fatal: Server returned ID 0 for book '${item.book.title}' (UUID: ${item.book.uuid}). Cannot construct download URL.",
-        );
-      }
-
-      String? formatToDownload;
-
-      if (state.filter.selectedFormats.isNotEmpty) {
-        formatToDownload = _pickFormat(
-          bookDetails.formats,
-          state.filter.selectedFormats,
-        );
-
-        if (formatToDownload == null) {
-          logger.i(
-            'Skipping "${bookDetails.title}" - Formats ${bookDetails.formats} do not match ${state.filter.selectedFormats}',
-          );
-
-          throw Exception('Skipped: No matching format found.');
-        }
-      } else {
-        if (bookDetails.formats.contains('EPUB')) {
-          formatToDownload = 'epub';
-        } else if (bookDetails.formats.isNotEmpty) {
-          formatToDownload = bookDetails.formats.first;
-        } else {
-          throw Exception('Skipped: No formats available.');
-        }
-      }
-
-      final path =
-          dir == null
-              ? await bookDetailsRepository.downloadBookToDevice(
-                bookDetails,
-                format: formatToDownload.toLowerCase(),
-              )
-              : await bookDetailsRepository.downloadBook(
-                bookDetails,
-                dir,
-                settings.downloadSchema,
-                pathTemplate: settings.downloadPathTemplate,
-                format: formatToDownload,
-                progressCallback: (bytes) {},
-              );
-
-      await downloadManager.registerDownload(item.book.uuid, path);
-
-      try {
-        final coverBytes = await bookDetailsRepository.fetchCoverBytes(
-          bookDetails.id,
-          bookDetails.coverUrl,
-        );
-        await GetIt.instance<OfflineLibraryRepository>().saveBook(
-          OfflineBookModel(
-            uuid: item.book.uuid,
-            id: bookDetails.id,
-            title: bookDetails.title,
-            authors: bookDetails.authors,
-            series: bookDetails.series,
-            seriesIndex: bookDetails.seriesIndex.toInt(),
-            filePath: path,
-            format: formatToDownload,
-            savedAt: DateTime.now().millisecondsSinceEpoch,
-          ),
-          coverBytes: coverBytes,
-        );
-      } catch (e) {
-        logger.w('Could not cache offline metadata (sync): $e');
-      }
-
-      newQueue = List.from(state.queue);
-      newQueue[index] = item.copyWith(status: 'done');
+    void setStatus(String status) {
+      if (run != _run || emit.isDone) return;
+      final queue = List.of(state.queue);
+      queue[index] = queue[index].copyWith(status: status);
       emit(
         state.copyWith(
-          queue: newQueue,
-          syncedCount: state.syncedCount + 1,
-          currentProgress: 1.0,
+          queue: queue,
+          currentBookTitle: status == 'downloading' ? book.title : null,
+          syncedCount: state.syncedCount + (status == 'done' ? 1 : 0),
+          currentProgress: status == 'done' ? 1.0 : 0.0,
         ),
       );
+    }
+
+    _activeDownloads++;
+    setStatus('downloading');
+    add(ProcessNextSyncItem());
+
+    try {
+      await _syncBook(book, index);
+      setStatus('done');
     } catch (e) {
       final msg = e.toString();
-      final isSkip = msg.contains('Skipped:');
-
-      if (isSkip) {
+      if (msg.contains('Skipped:')) {
         logger.d(msg);
       } else {
-        logger.e('Sync error for ${item.book.title}: $e');
+        logger.e('Sync error for ${book.title}: $e');
       }
-
-      newQueue = List.from(state.queue);
-
-      newQueue[index] = item.copyWith(status: 'error');
-      emit(state.copyWith(queue: newQueue));
+      setStatus('error');
     } finally {
-      _isProcessing = false;
-      add(ProcessNextSyncItem());
+      _activeDownloads--;
+      if (!isClosed) add(ProcessNextSyncItem());
+    }
+  }
+
+  Future<_SyncTarget> _openTarget() async {
+    final settings = await settingsRepository.getSettings();
+    // iOS has no SAF folder; books go to the app sandbox instead.
+    DocumentFile? directory;
+    if (Platform.isAndroid) {
+      try {
+        if (settings.defaultDownloadPath.isNotEmpty) {
+          directory = await DocumentFile.fromUri(settings.defaultDownloadPath);
+        }
+      } catch (e) {
+        logger.e('Error accessing download directory: $e');
+      }
+      if (directory == null) throw Exception('Invalid download directory');
+    }
+    return (
+      settings: settings,
+      directory: directory,
+      folderIndex: SafFolderIndex(),
+    );
+  }
+
+  Future<BookDetailsModel> _loadDetails(BookViewModel book, int index) async {
+    final batch = index ~/ _detailsBatchSize;
+    _detailBatches.removeWhere((key, _) => key < batch - 1);
+    final details =
+        await (_detailBatches[batch] ??= _loadDetailsBatch(
+          state.queue
+              .skip(batch * _detailsBatchSize)
+              .take(_detailsBatchSize)
+              .map((item) => item.book)
+              .toList(),
+        ));
+    return details[book.id] ??
+        await bookDetailsRepository.getBookDetails(
+          book,
+          book.uuid,
+          withCustomColumns: false,
+        );
+  }
+
+  Future<Map<int, BookDetailsModel>> _loadDetailsBatch(
+    List<BookViewModel> books,
+  ) async {
+    try {
+      return await bookDetailsRepository.getBookDetailsBatch(books);
+    } catch (e) {
+      logger.w('Could not load the details of ${books.length} books: $e');
+      return const {};
+    }
+  }
+
+  Future<void> _syncBook(BookViewModel book, int index) async {
+    final wantedFormats = state.filter.selectedFormats;
+    final target = await (_target ??= _openTarget());
+    var bookDetails = await _loadDetails(book, index);
+    if (bookDetails.id == 0 && book.id != 0) {
+      logger.i(
+        'API returned ID 0, restoring ID ${book.id} parsed from OPDS link.',
+      );
+      bookDetails = bookDetails.copyWith(id: book.id);
+    }
+
+    if (bookDetails.id == 0) {
+      throw Exception(
+        "Fatal: Server returned ID 0 for book '${book.title}' (UUID: ${book.uuid}). Cannot construct download URL.",
+      );
+    }
+
+    String? formatToDownload;
+
+    if (wantedFormats.isNotEmpty) {
+      formatToDownload = _pickFormat(bookDetails.formats, wantedFormats);
+
+      if (formatToDownload == null) {
+        logger.i(
+          'Skipping "${bookDetails.title}" - Formats ${bookDetails.formats} do not match $wantedFormats',
+        );
+
+        throw Exception('Skipped: No matching format found.');
+      }
+    } else {
+      if (bookDetails.formats.contains('EPUB')) {
+        formatToDownload = 'epub';
+      } else if (bookDetails.formats.isNotEmpty) {
+        formatToDownload = bookDetails.formats.first;
+      } else {
+        throw Exception('Skipped: No formats available.');
+      }
+    }
+
+    // Never throws, it only logs.
+    final coverRequest = bookDetailsRepository.fetchCoverBytes(
+      bookDetails.id,
+      bookDetails.coverUrl,
+    );
+
+    final directory = target.directory;
+    final path =
+        directory == null
+            ? await bookDetailsRepository.downloadBookToDevice(
+              bookDetails,
+              format: formatToDownload.toLowerCase(),
+            )
+            : await bookDetailsRepository.downloadBook(
+              bookDetails,
+              directory,
+              target.settings.downloadSchema,
+              pathTemplate: target.settings.downloadPathTemplate,
+              format: formatToDownload,
+              folderIndex: target.folderIndex,
+            );
+
+    await downloadManager.registerDownload(book.uuid, path);
+
+    try {
+      await offlineRepository.saveBook(
+        OfflineBookModel(
+          uuid: book.uuid,
+          id: bookDetails.id,
+          title: bookDetails.title,
+          authors: bookDetails.authors,
+          series: bookDetails.series,
+          seriesIndex: bookDetails.seriesIndex.toInt(),
+          filePath: path,
+          format: formatToDownload,
+          savedAt: DateTime.now().millisecondsSinceEpoch,
+        ),
+        coverBytes: await coverRequest,
+      );
+    } catch (e) {
+      logger.w('Could not cache offline metadata (sync): $e');
     }
   }
 }
+
+typedef _SyncTarget =
+    ({
+      SettingsModel settings,
+      DocumentFile? directory,
+      SafFolderIndex folderIndex,
+    });

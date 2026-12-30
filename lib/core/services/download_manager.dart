@@ -163,6 +163,27 @@ class DownloadManager {
     return true;
   }
 
+  // Every save rewrites the whole list, which adds up when syncing a large
+  // library. Books lost to a crash are found again by their file name.
+  static const _batchSize = 20;
+  bool _batching = false;
+  int _unsaved = 0;
+
+  void beginBatch() => _batching = true;
+
+  Future<void> endBatch() async {
+    if (!_batching) return;
+    _batching = false;
+    await _saveAll();
+  }
+
+  Future<void> _saveAll() async {
+    if (_batching && ++_unsaved < _batchSize) return;
+    _unsaved = 0;
+    await _save();
+    await _saveOrigins();
+  }
+
   Future<void> _save() async {
     await _prefs.setString(_storageKey, json.encode(_downloadedBooks));
   }
@@ -198,8 +219,8 @@ class DownloadManager {
     final formats = Map<String, String>.from(_downloadedBooks[uuid] ?? {});
     formats[format] = path;
     _downloadedBooks[uuid] = formats;
-    await _save();
-    await confirmOrigin(uuid);
+    _origins[uuid] = currentServer;
+    await _saveAll();
     _logger.i('Registered download for book $uuid ($format) at $path');
   }
 

@@ -291,7 +291,7 @@ class BookViewRemoteDatasource {
       final booksResponse = await _apiService.getJson(
         endpoint: '/ajax/books$librarySegment',
         authMethod: AuthMethod.auto,
-        queryParams: {'ids': bookIds.join(',')},
+        queryParams: {'ids': bookIds.join(','), 'category_urls': 'false'},
       );
 
       final books = <BookViewModel>[];
