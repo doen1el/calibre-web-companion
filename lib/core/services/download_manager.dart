@@ -14,6 +14,10 @@ class DownloadManager {
   Map<String, Map<String, String>> _downloadedBooks = {};
   static const String _storageKey = 'downloaded_books_map';
 
+  // uuid -> server the book was downloaded from or last seen on.
+  Map<String, String> _origins = {};
+  static const String _originsKey = 'downloaded_books_origins';
+
   DownloadManager({required SharedPreferences prefs, required Logger logger})
     : _prefs = prefs,
       _logger = logger;
@@ -45,7 +49,35 @@ class DownloadManager {
       }
     }
 
+    try {
+      _origins = Map<String, String>.from(
+        json.decode(_prefs.getString(_originsKey) ?? '{}') as Map,
+      );
+    } catch (e) {
+      _logger.e('Error decoding download origins: $e');
+      _origins = {};
+    }
+
     await _verifyFilesExist();
+  }
+
+  String get currentServer => [
+    (_prefs.getString('base_url') ?? '').replaceAll(RegExp(r'/+$'), ''),
+    _prefs.getString('username') ?? '',
+    _prefs.getString('calibre_library_id') ?? '',
+  ].join('|');
+
+  /// `null` for books downloaded before the app kept track of this.
+  String? originOf(String uuid) => _origins[uuid];
+
+  Future<void> confirmOrigin(String uuid) async {
+    if (_origins[uuid] == currentServer) return;
+    _origins[uuid] = currentServer;
+    await _saveOrigins();
+  }
+
+  Future<void> _saveOrigins() async {
+    await _prefs.setString(_originsKey, json.encode(_origins));
   }
 
   Future<bool> _doesFileExist(String path) async {
@@ -91,10 +123,12 @@ class DownloadManager {
 
     for (final uuid in removedBooks) {
       _downloadedBooks.remove(uuid);
+      _origins.remove(uuid);
     }
 
     if (changed) {
       await _save();
+      await _saveOrigins();
     }
 
     _logger.i(
@@ -165,13 +199,16 @@ class DownloadManager {
     formats[format] = path;
     _downloadedBooks[uuid] = formats;
     await _save();
+    await confirmOrigin(uuid);
     _logger.i('Registered download for book $uuid ($format) at $path');
   }
 
   Future<void> unregisterDownload(String uuid) async {
     if (_downloadedBooks.containsKey(uuid)) {
       _downloadedBooks.remove(uuid);
+      _origins.remove(uuid);
       await _save();
+      await _saveOrigins();
     }
   }
 

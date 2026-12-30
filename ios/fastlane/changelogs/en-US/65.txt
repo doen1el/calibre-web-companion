@@ -1,0 +1,1 @@
+New: Library Sync can find downloads that were deleted on the server and remove them from the device after you confirm

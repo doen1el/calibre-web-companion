@@ -6,12 +6,12 @@ import 'package:calibre_web_companion/core/services/snackbar.dart';
 import 'package:calibre_web_companion/features/book_details/data/repositories/book_details_repository.dart';
 import 'package:calibre_web_companion/features/offline/data/models/offline_book_model.dart';
 import 'package:calibre_web_companion/features/offline/data/repositories/offline_library_repository.dart';
+import 'package:calibre_web_companion/features/offline/data/services/local_copy_service.dart';
 import 'package:calibre_web_companion/features/reader/data/epub_bookmark_source.dart';
 import 'package:calibre_web_companion/features/reader/data/internal_reader_formats.dart';
 import 'package:calibre_web_companion/features/reader/presentation/page_reader_launcher.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
 import 'package:cosmos_epub/cosmos_epub.dart';
-import 'package:docman/docman.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
@@ -201,20 +201,10 @@ class _OfflineLibraryPageState extends State<OfflineLibraryPage> {
     try {
       if (_cachedOnly.contains(book.uuid)) {
         await GetIt.instance<ReaderCacheService>().remove(book.uuid);
+        await GetIt.instance<OfflineLibraryRepository>().remove(book.uuid);
       } else {
-        final downloadManager = GetIt.instance<DownloadManager>();
-        // Every downloaded format, not just the one this entry shows.
-        final paths = {
-          book.filePath,
-          ...downloadManager.allBookPaths(book.uuid),
-        };
-        for (final path in paths) {
-          await _deleteFile(path);
-        }
-        await downloadManager.unregisterDownload(book.uuid);
-        await GetIt.instance<ReaderCacheService>().remove(book.uuid);
+        await GetIt.instance<LocalCopyService>().remove(book.uuid);
       }
-      await GetIt.instance<OfflineLibraryRepository>().remove(book.uuid);
     } catch (e) {
       if (mounted) {
         context.showSnackBar(
@@ -224,17 +214,6 @@ class _OfflineLibraryPageState extends State<OfflineLibraryPage> {
       }
     }
     await _load();
-  }
-
-  Future<void> _deleteFile(String path) async {
-    if (Platform.isAndroid &&
-        (path.startsWith('content://') || path.startsWith('file://'))) {
-      final doc = await DocumentFile.fromUri(path);
-      if (doc != null && doc.exists) await doc.delete();
-      return;
-    }
-    final file = File(path);
-    if (file.existsSync()) await file.delete();
   }
 
   @override

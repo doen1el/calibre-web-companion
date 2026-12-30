@@ -1,0 +1,2 @@
+New: Library Sync can find downloads that were deleted on the server and remove them from the device after you confirm
+New: Custom download paths support {first_author} and warn about unknown building blocks
