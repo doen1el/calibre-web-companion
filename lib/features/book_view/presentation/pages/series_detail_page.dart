@@ -38,6 +38,7 @@ class SeriesDetailPage extends StatelessWidget {
                   final book = books[index];
                   return BookCard(
                     bookId: book.id.toString(),
+uuid: book.uuid,
                     title: book.title,
                     authors: book.authors,
                     coverUrl: book.coverUrl,

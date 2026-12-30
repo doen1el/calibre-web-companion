@@ -3,10 +3,11 @@ import 'dart:io';
 
 import 'package:calibre_web_companion/core/utils/sandbox_path.dart';
 import 'package:docman/docman.dart';
+import 'package:flutter/foundation.dart';
 import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class DownloadManager {
+class DownloadManager extends ChangeNotifier {
   final SharedPreferences _prefs;
   final Logger _logger;
 
@@ -220,6 +221,7 @@ class DownloadManager {
     formats[format] = path;
     _downloadedBooks[uuid] = formats;
     _origins[uuid] = currentServer;
+    notifyListeners();
     await _saveAll();
     _logger.i('Registered download for book $uuid ($format) at $path');
   }
@@ -228,6 +230,7 @@ class DownloadManager {
     if (_downloadedBooks.containsKey(uuid)) {
       _downloadedBooks.remove(uuid);
       _origins.remove(uuid);
+      notifyListeners();
       await _save();
       await _saveOrigins();
     }

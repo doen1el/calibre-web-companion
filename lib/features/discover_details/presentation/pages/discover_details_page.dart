@@ -22,6 +22,7 @@ import 'package:calibre_web_companion/shared/widgets/book_card_skeleton_widget.d
 import 'package:calibre_web_companion/shared/widgets/book_card_widget.dart';
 import 'package:calibre_web_companion/shared/widgets/book_cover_widget.dart';
 import 'package:calibre_web_companion/shared/widgets/book_view_mode_selector.dart';
+import 'package:calibre_web_companion/shared/widgets/downloaded_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -268,6 +269,7 @@ class DiscoverDetailsPage extends StatelessWidget {
                     return BookCard(
                       showDetails: viewState.showCoverDetails,
                       bookId: book.id,
+                      uuid: book.uuid,
                       coverUrl: book.coverUrl,
                       title: book.title,
                       authors: book.authors,
@@ -371,6 +373,15 @@ class DiscoverDetailsPage extends StatelessWidget {
                       child: BookCoverWidget(
                         bookId: parsedId,
                         coverUrl: book.coverUrl,
+                      ),
+                    ),
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: DownloadedBadge(
+                        uuid: book.uuid,
+                        bookId: parsedId,
+                        size: 20,
                       ),
                     ),
                     if (seriesNumber != null)

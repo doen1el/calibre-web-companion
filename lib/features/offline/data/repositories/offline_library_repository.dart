@@ -108,6 +108,13 @@ class OfflineLibraryRepository {
     await _writeMap(map);
   }
 
+  Iterable<String> uuidsOf(int bookId) =>
+      bookId <= 0
+          ? const []
+          : _readMap().entries
+              .where((e) => e.value is Map && (e.value as Map)['id'] == bookId)
+              .map((e) => e.key);
+
   bool isSaved(String uuid) => _readMap().containsKey(uuid);
 
   Future<String?> _writeCover(String uuid, Uint8List bytes) async {

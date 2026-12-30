@@ -21,6 +21,7 @@ import 'package:calibre_web_companion/shared/widgets/app_skeletonizer.dart';
 import 'package:calibre_web_companion/shared/widgets/book_card_widget.dart';
 import 'package:calibre_web_companion/shared/widgets/book_cover_widget.dart';
 import 'package:calibre_web_companion/shared/widgets/book_view_mode_selector.dart';
+import 'package:calibre_web_companion/shared/widgets/downloaded_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -625,6 +626,7 @@ class ShelfDetailsPage extends StatelessWidget {
             (BookViewBloc bloc) => bloc.state.showCoverDetails,
           ),
           bookId: book.id,
+          uuid: book.uuid,
           coverUrl: book.coverUrl,
           title: book.title,
           authors: book.authors,
@@ -650,9 +652,24 @@ class ShelfDetailsPage extends StatelessWidget {
             children: [
               AspectRatio(
                 aspectRatio: 2 / 3,
-                child: BookCoverWidget(
-                  bookId: int.tryParse(book.id) ?? 0,
-                  coverUrl: book.coverUrl,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: BookCoverWidget(
+                        bookId: int.tryParse(book.id) ?? 0,
+                        coverUrl: book.coverUrl,
+                      ),
+                    ),
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: DownloadedBadge(
+                        uuid: book.uuid,
+                        bookId: int.tryParse(book.id) ?? 0,
+                        size: 20,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Expanded(

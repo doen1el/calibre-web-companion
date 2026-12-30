@@ -1,6 +1,7 @@
 import 'package:calibre_web_companion/core/utils/pubdate.dart';
 import 'package:calibre_web_companion/features/book_view/data/models/book_view_model.dart';
 import 'package:calibre_web_companion/shared/widgets/book_cover_widget.dart';
+import 'package:calibre_web_companion/shared/widgets/downloaded_badge.dart';
 import 'package:flutter/material.dart';
 
 class BookListTile extends StatelessWidget {
@@ -27,16 +28,26 @@ class BookListTile extends StatelessWidget {
                 child: Stack(
                   children: [
                     BookCoverWidget(bookId: book.id, coverUrl: book.coverUrl),
-                    if (book.readStatus)
-                      Positioned(
-                        top: 4,
-                        right: 4,
-                        child: Icon(
-                          Icons.check_circle,
-                          size: 16,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: Column(
+                        spacing: 4,
+                        children: [
+                          if (book.readStatus)
+                            Icon(
+                              Icons.check_circle,
+                              size: 16,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          DownloadedBadge(
+                            uuid: book.uuid,
+                            bookId: book.id,
+                            size: 20,
+                          ),
+                        ],
                       ),
+                    ),
                     if (book.seriesBadge != null)
                       Positioned(
                         top: 4,
