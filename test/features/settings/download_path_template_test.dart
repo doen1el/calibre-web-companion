@@ -5,6 +5,7 @@ void main() {
   const values = {
     'title': 'The Eye of the World',
     'author': 'Robert Jordan',
+    'first_author': 'Robert Jordan',
     'author_sort': 'Jordan, Robert',
     'series': 'The Wheel of Time',
     'series_index': '01',
@@ -85,6 +86,27 @@ void main() {
         'The Eye of the World',
       ]);
     });
+  });
+
+  test('first_author with a printf style precision', () {
+    const template = '{first_author:%1.1s}/{first_author}/{title} - {authors}';
+    expect(
+      resolve(template, {
+        'title': 'Der Talisman',
+        'author': 'Stephen King, Peter Straub',
+        'first_author': 'Stephen King',
+      }),
+      ['S', 'Stephen King', 'Der Talisman - Stephen King, Peter Straub'],
+    );
+  });
+
+  test('unknownFields ignores aliases, casing and custom columns', () {
+    expect(
+      DownloadPathTemplate.unknownFields(
+        '{#library}/{Authors:.1}/{first_author}/{foo:|| - }{title}',
+      ),
+      {'foo'},
+    );
   });
 
   group('calibre format specs', () {

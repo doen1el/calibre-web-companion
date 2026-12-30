@@ -239,6 +239,7 @@
     "downloadPathTemplate": "Pfadvorlage",
     "downloadPathTemplateHint": "Tippe auf einen Baustein, um ihn einzufügen. Ein '/' beginnt einen Unterordner, der letzte Teil ist der Dateiname. Bausteine ohne Wert werden weggelassen.",
     "downloadPathTemplateCalibreHint": "Die Vorlagensyntax von calibre funktioniert ebenfalls: Felder lassen sich kürzen, mit Präfix und Suffix umgeben, die nur bei gefülltem Feld erscheinen, und eigene Spalten verwenden. Beispiel:",
+    "downloadPathTemplateUnknownFields": "Unbekannte Bausteine werden weggelassen: {fields}",
     "lightGreen": "Hellgrün",
     "amber": "Bernstein",
     "blueGrey": "Blaugrau",

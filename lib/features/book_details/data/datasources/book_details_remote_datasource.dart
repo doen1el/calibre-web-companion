@@ -958,6 +958,10 @@ class BookDetailsRemoteDatasource {
       ...customColumns,
       DownloadPathToken.title.key: book.title,
       DownloadPathToken.author.key: book.authors,
+      DownloadPathToken.firstAuthor.key:
+          book.authorList.isNotEmpty
+              ? book.authorList.first
+              : book.authors.split('&').first.trim(),
       DownloadPathToken.authorSort.key:
           book.authorSort.isNotEmpty ? book.authorSort : book.authors,
       DownloadPathToken.series.key: book.series,

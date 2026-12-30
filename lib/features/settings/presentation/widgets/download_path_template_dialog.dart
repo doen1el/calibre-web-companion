@@ -57,6 +57,7 @@ class _DownloadPathTemplateDialogState
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final unknownFields = DownloadPathTemplate.unknownFields(_controller.text);
 
     return AlertDialog(
       title: Text(localizations.downloadPathTemplate),
@@ -74,6 +75,17 @@ class _DownloadPathTemplateDialogState
               style: const TextStyle(fontFamily: 'monospace'),
               decoration: const InputDecoration(border: OutlineInputBorder()),
             ),
+            if (unknownFields.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                localizations.downloadPathTemplateUnknownFields(
+                  unknownFields.map((field) => '{$field}').join(', '),
+                ),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
+              ),
+            ],
             const SizedBox(height: 8),
             Text(
               localizations.downloadPathTemplateHint,

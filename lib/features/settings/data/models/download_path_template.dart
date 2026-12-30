@@ -2,6 +2,7 @@
 enum DownloadPathToken {
   title('title'),
   author('author'),
+  firstAuthor('first_author'),
   authorSort('author_sort'),
   series('series'),
   seriesIndex('series_index'),
@@ -95,6 +96,23 @@ class DownloadPathTemplate {
     return '#$label';
   }
 
+  /// Fields the app does not know. They resolve to nothing, which silently
+  /// drops whole folders from the path.
+  static Set<String> unknownFields(String template) {
+    final known = {
+      for (final token in DownloadPathToken.values) token.key,
+      ..._fieldAliases.keys,
+    };
+    return {
+      for (final match in _placeholder.allMatches(template))
+        if (_fieldOf(match[1]!) case final field
+            when field.isNotEmpty &&
+                !field.startsWith('#') &&
+                !known.contains(field.toLowerCase()))
+          field,
+    };
+  }
+
   /// Removes characters that are illegal in file names on Android/SAF.
   static String sanitize(String value) => _stripIllegal(value).trim();
 
@@ -166,7 +184,12 @@ class DownloadPathTemplate {
   /// template functions like `re(...)`) leaves the value untouched.
   static String _applyFormat(String value, String spec) {
     final match = _formatSpec.firstMatch(spec);
-    if (match == null) return value;
+    if (match == null) {
+      // printf style, as in `{title:%1.1s}`
+      return spec.startsWith('%')
+          ? _applyFormat(value, spec.substring(1))
+          : value;
+    }
 
     final align = match[2];
     final zeroPad = match[5] != null;
@@ -253,6 +276,7 @@ class DownloadPathTemplate {
   static Map<String, String> get previewValues => {
     DownloadPathToken.title.key: 'The Eye of the World',
     DownloadPathToken.author.key: 'Robert Jordan',
+    DownloadPathToken.firstAuthor.key: 'Robert Jordan',
     DownloadPathToken.authorSort.key: 'Jordan, Robert',
     DownloadPathToken.series.key: 'The Wheel of Time',
     DownloadPathToken.seriesIndex.key: '01',
