@@ -11,6 +11,7 @@ import 'package:calibre_web_companion/features/reader/data/epub_bookmark_source.
 import 'package:calibre_web_companion/features/reader/data/internal_reader_formats.dart';
 import 'package:calibre_web_companion/features/reader/presentation/page_reader_launcher.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
+import 'package:calibre_web_companion/shared/widgets/remove_from_device_dialog.dart';
 import 'package:cosmos_epub/cosmos_epub.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -178,25 +179,7 @@ class _OfflineLibraryPageState extends State<OfflineLibraryPage> {
 
   Future<void> _remove(OfflineBookModel book) async {
     final localizations = AppLocalizations.of(context)!;
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder:
-          (dialogContext) => AlertDialog(
-            title: Text(localizations.removeFromDevice),
-            content: Text(localizations.removeFromDeviceConfirm(book.title)),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: Text(localizations.cancel),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: Text(localizations.remove),
-              ),
-            ],
-          ),
-    );
-    if (confirm != true) return;
+    if (!await showRemoveFromDeviceDialog(context, book.title)) return;
 
     try {
       if (_cachedOnly.contains(book.uuid)) {

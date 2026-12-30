@@ -40,6 +40,15 @@ class BookDetailsBloc extends Bloc<BookDetailsEvent, BookDetailsState> {
     on<DeleteBook>(_onDeleteBook);
     on<DownloadBook>(_onDownloadBook);
     on<CancelDownload>(_onCancelDownload);
+    on<DownloadRemoved>((event, emit) {
+      emit(
+        state.copyWith(
+          isDownloaded: false,
+          downloadState: DownloadState.initial,
+          downloadProgress: 0,
+        ),
+      );
+    });
     on<OpenBookInReader>(_onOpenBookInReader);
     on<OpenBookInBrowser>(_onOpenBookInBrowser);
     on<UpdateDownloadProgress>(_onUpdateDownloadProgress);
