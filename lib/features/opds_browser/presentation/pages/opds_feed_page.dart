@@ -247,7 +247,7 @@ class _OpdsFeedViewState extends State<OpdsFeedView> {
                 return BookCard(
                   showDetails: viewState.$3,
                   bookId: book.id.toString(),
-uuid: book.uuid,
+                  uuid: book.uuid,
                   title: book.title,
                   authors: book.authors,
                   coverUrl: book.coverUrl,
