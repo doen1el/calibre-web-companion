@@ -1,4 +1,5 @@
 import 'package:calibre_web_companion/core/services/snackbar.dart';
+import 'package:calibre_web_companion/features/settings/presentation/widgets/deleted_books_button.dart';
 import 'package:calibre_web_companion/features/settings/presentation/widgets/sync_filter_bottom_sheet.dart';
 import 'package:calibre_web_companion/features/sync/bloc/sync_bloc.dart';
 import 'package:calibre_web_companion/features/sync/bloc/sync_event.dart';
@@ -150,6 +151,7 @@ class _SyncSettingsWidgetState extends State<SyncSettingsWidget> {
             ),
           ),
         ),
+        const DeletedBooksButton(),
       ],
     );
   }

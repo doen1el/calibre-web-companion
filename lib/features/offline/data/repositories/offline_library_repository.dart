@@ -21,7 +21,24 @@ class OfflineLibraryRepository {
   }) : _prefs = prefs,
        _logger = logger;
 
-  Map<String, dynamic> _readMap() {
+  Map<String, dynamic>? _map;
+
+  // See DownloadManager.beginBatch.
+  static const _batchSize = 20;
+  bool _batching = false;
+  int _unsaved = 0;
+
+  void beginBatch() => _batching = true;
+
+  Future<void> endBatch() async {
+    if (!_batching) return;
+    _batching = false;
+    await _writeMap(_readMap());
+  }
+
+  Map<String, dynamic> _readMap() => _map ??= _decodeMap();
+
+  Map<String, dynamic> _decodeMap() {
     final raw = _prefs.getString(_storageKey);
     if (raw == null || raw.isEmpty) return {};
     try {
@@ -34,6 +51,8 @@ class OfflineLibraryRepository {
   }
 
   Future<void> _writeMap(Map<String, dynamic> map) async {
+    if (_batching && ++_unsaved < _batchSize) return;
+    _unsaved = 0;
     await _prefs.setString(_storageKey, json.encode(map));
   }
 
@@ -88,6 +107,13 @@ class OfflineLibraryRepository {
     map.remove(uuid);
     await _writeMap(map);
   }
+
+  Iterable<String> uuidsOf(int bookId) =>
+      bookId <= 0
+          ? const []
+          : _readMap().entries
+              .where((e) => e.value is Map && (e.value as Map)['id'] == bookId)
+              .map((e) => e.key);
 
   bool isSaved(String uuid) => _readMap().containsKey(uuid);
 

@@ -1,0 +1,4 @@
+New: Library Sync can find downloads that were deleted on the server and remove them from the device after you confirm
+Improved: Library Sync downloads three books at a time and needs fewer requests, especially with the calibre content server
+New: Covers show which books are on your device
+New: Remove a downloaded book from the device on its details page

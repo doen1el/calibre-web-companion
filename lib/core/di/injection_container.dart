@@ -35,6 +35,7 @@ import 'package:calibre_web_companion/features/me/data/datasources/me_remote_dat
 import 'package:calibre_web_companion/features/me/data/repositories/me_repository.dart';
 import 'package:calibre_web_companion/features/offline/cubit/connectivity_cubit.dart';
 import 'package:calibre_web_companion/features/offline/data/repositories/offline_library_repository.dart';
+import 'package:calibre_web_companion/features/offline/data/services/local_copy_service.dart';
 import 'package:calibre_web_companion/features/offline/data/services/offline_backfill_service.dart';
 import 'package:calibre_web_companion/features/settings/bloc/settings_bloc.dart';
 import 'package:calibre_web_companion/features/settings/data/datasources/settings_local_datasource.dart';
@@ -46,6 +47,7 @@ import 'package:calibre_web_companion/features/shelf_view.dart/bloc/shelf_view_b
 import 'package:calibre_web_companion/features/shelf_view.dart/data/datasources/shelf_view_remote_datasource.dart';
 import 'package:calibre_web_companion/features/shelf_view.dart/data/repositories/shelf_view_repository.dart';
 import 'package:calibre_web_companion/features/sync/bloc/sync_bloc.dart';
+import 'package:calibre_web_companion/features/sync/data/services/deleted_books_service.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
@@ -135,6 +137,24 @@ Future<void> init() async {
     });
     return cubit;
   });
+
+  getIt.registerLazySingleton<LocalCopyService>(
+    () => LocalCopyService(
+      downloadManager: getIt<DownloadManager>(),
+      offlineRepository: getIt<OfflineLibraryRepository>(),
+      readerCache: getIt<ReaderCacheService>(),
+    ),
+  );
+
+  getIt.registerLazySingleton<DeletedBooksService>(
+    () => DeletedBooksService(
+      apiService: getIt<ApiService>(),
+      bookViewRepository: getIt<BookViewRepository>(),
+      downloadManager: getIt<DownloadManager>(),
+      offlineRepository: getIt<OfflineLibraryRepository>(),
+      logger: getIt<Logger>(),
+    ),
+  );
 
   getIt.registerLazySingleton<OfflineBackfillService>(
     () => OfflineBackfillService(
@@ -412,6 +432,7 @@ Future<void> init() async {
       downloadManager: getIt<DownloadManager>(),
       settingsRepository: getIt<SettingsRepository>(),
       shelfDetailsRepository: getIt<ShelfDetailsRepository>(),
+      offlineRepository: getIt<OfflineLibraryRepository>(),
     ),
   );
 }

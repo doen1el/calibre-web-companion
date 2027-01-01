@@ -32,6 +32,10 @@ class ReloadBookDetails extends BookDetailsEvent {
   List<Object?> get props => [bookUuid];
 }
 
+class DownloadRemoved extends BookDetailsEvent {
+  const DownloadRemoved();
+}
+
 class ToggleReadStatus extends BookDetailsEvent {
   final int bookId;
 

@@ -21,7 +21,7 @@ import java.util.concurrent.Executors
 // docman rewrites spaces/brackets to '_' and cuts names at the first dot, which
 // breaks KOReader's filename-based sync (#223), so downloads are copied here.
 class SafFileChannel(private val context: Context, messenger: BinaryMessenger) {
-    private val executor = Executors.newSingleThreadExecutor()
+    private val executor = Executors.newFixedThreadPool(3)
     private val mainHandler = Handler(Looper.getMainLooper())
 
     init {
@@ -41,6 +41,21 @@ class SafFileChannel(private val context: Context, messenger: BinaryMessenger) {
                             mainHandler.post { result.success(uri.toString()) }
                         } catch (e: Exception) {
                             mainHandler.post { result.error("copy_failed", e.message, null) }
+                        }
+                    }
+                }
+                "listDirectory" -> {
+                    val directory = call.argument<String>("directory")
+                    if (directory == null) {
+                        result.error("invalid_args", "directory is required", null)
+                        return@setMethodCallHandler
+                    }
+                    executor.execute {
+                        try {
+                            val children = listDirectory(Uri.parse(directory))
+                            mainHandler.post { result.success(children) }
+                        } catch (e: Exception) {
+                            mainHandler.post { result.error("list_failed", e.message, null) }
                         }
                     }
                 }
@@ -78,9 +93,8 @@ class SafFileChannel(private val context: Context, messenger: BinaryMessenger) {
         }
     }
 
-    private fun copyFileToDirectory(source: File, directory: Uri, name: String): Uri {
-        val resolver = context.contentResolver
-        val parent = if (DocumentsContract.isDocumentUri(context, directory)) {
+    private fun documentUri(directory: Uri): Uri =
+        if (DocumentsContract.isDocumentUri(context, directory)) {
             directory
         } else {
             DocumentsContract.buildDocumentUriUsingTree(
@@ -88,6 +102,41 @@ class SafFileChannel(private val context: Context, messenger: BinaryMessenger) {
                 DocumentsContract.getTreeDocumentId(directory),
             )
         }
+
+    private fun listDirectory(directory: Uri): List<Map<String, Any>> {
+        val parent = documentUri(directory)
+        val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(
+            parent,
+            DocumentsContract.getDocumentId(parent),
+        )
+        val projection = arrayOf(
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            DocumentsContract.Document.COLUMN_MIME_TYPE,
+        )
+        val cursor = context.contentResolver.query(childrenUri, projection, null, null, null)
+            ?: throw IllegalStateException("Could not list the folder")
+        return cursor.use {
+            buildList {
+                while (it.moveToNext()) {
+                    val name = it.getString(1) ?: continue
+                    val uri = DocumentsContract.buildDocumentUriUsingTree(parent, it.getString(0))
+                    add(
+                        mapOf(
+                            "name" to name,
+                            "uri" to uri.toString(),
+                            "isDirectory" to
+                                (it.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR),
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun copyFileToDirectory(source: File, directory: Uri, name: String): Uri {
+        val resolver = context.contentResolver
+        val parent = documentUri(directory)
 
         val extension = name.substringAfterLast('.', "").lowercase()
         val mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)

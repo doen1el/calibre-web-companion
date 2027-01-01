@@ -244,6 +244,7 @@ class _BookViewPageState extends State<BookViewPage> {
                   final book = state.books[index];
                   return BookCard(
                     bookId: book.id.toString(),
+                    uuid: book.uuid,
                     title: book.title,
                     authors: book.authors,
                     coverUrl: book.coverUrl,

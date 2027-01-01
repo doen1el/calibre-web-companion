@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:calibre_web_companion/core/utils/saf_folder_index.dart';
 import 'package:calibre_web_companion/features/book_details/data/datasources/book_details_remote_datasource.dart';
 import 'package:calibre_web_companion/features/book_details/data/models/book_details_model.dart';
 import 'package:calibre_web_companion/features/book_details/data/models/ereader_send_options.dart';
@@ -17,14 +18,17 @@ class BookDetailsRepository {
 
   Future<BookDetailsModel> getBookDetails(
     BookViewModel bookListModel,
-    String bookUuid,
-  ) async {
-    try {
-      return await datasource.fetchBookDetails(bookListModel, bookUuid);
-    } catch (e) {
-      rethrow;
-    }
-  }
+    String bookUuid, {
+    bool withCustomColumns = true,
+  }) => datasource.fetchBookDetails(
+    bookListModel,
+    bookUuid,
+    withCustomColumns: withCustomColumns,
+  );
+
+  Future<Map<int, BookDetailsModel>> getBookDetailsBatch(
+    List<BookViewModel> books,
+  ) => datasource.fetchBookDetailsBatch(books);
 
   Future<bool> toggleReadStatus(int bookId) async {
     try {
@@ -188,6 +192,7 @@ class BookDetailsRepository {
     required String pathTemplate,
     String format = 'epub',
     Function(int)? progressCallback,
+    SafFolderIndex? folderIndex,
   }) async {
     try {
       return await datasource.downloadBook(
@@ -197,6 +202,7 @@ class BookDetailsRepository {
         pathTemplate: pathTemplate,
         format: format,
         progressCallback: progressCallback,
+        folderIndex: folderIndex,
       );
     } catch (e) {
       logger.e('Error downloading book: $e');

@@ -39,6 +39,32 @@ Future<String?> copyFileToSafDirectory(
   return created?.uri;
 }
 
+typedef SafEntry = ({String uri, bool isDirectory});
+
+/// The files and folders in [directory] by name, read with a single query.
+/// `null` when the platform cannot do that.
+Future<Map<String, SafEntry>?> listSafDirectory(String directory) async {
+  if (!Platform.isAndroid) return null;
+  try {
+    final children = await _channel.invokeListMethod<Map<Object?, Object?>>(
+      'listDirectory',
+      {'directory': directory},
+    );
+    if (children == null) return null;
+    return {
+      for (final child in children)
+        child['name']! as String: (
+          uri: child['uri']! as String,
+          isDirectory: child['isDirectory']! as bool,
+        ),
+    };
+  } on PlatformException {
+    return null;
+  } on MissingPluginException {
+    return null;
+  }
+}
+
 /// Renames [document] to exactly [name]; returns the new URI or null when the
 /// provider (or platform) can't rename.
 Future<String?> renameSafDocument(DocumentFile document, String name) async {

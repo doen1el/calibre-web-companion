@@ -6,12 +6,15 @@ import 'package:calibre_web_companion/features/book_details/bloc/book_details_bl
 import 'package:calibre_web_companion/features/book_details/bloc/book_details_event.dart';
 import 'package:calibre_web_companion/features/book_details/bloc/book_details_state.dart';
 import 'package:calibre_web_companion/features/book_details/data/models/book_details_model.dart';
+import 'package:calibre_web_companion/features/offline/data/services/local_copy_service.dart';
 import 'package:calibre_web_companion/features/settings/bloc/settings_bloc.dart';
 import 'package:calibre_web_companion/l10n/app_localizations.dart';
 import 'package:calibre_web_companion/shared/widgets/app_options_sheet.dart';
+import 'package:calibre_web_companion/shared/widgets/remove_from_device_dialog.dart';
 import 'package:docman/docman.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:open_file/open_file.dart';
 
 class DownloadToDeviceWidget extends StatelessWidget {
@@ -63,11 +66,12 @@ class DownloadToDeviceWidget extends StatelessWidget {
               isLoading || state.downloadState == DownloadState.downloading
                   ? null
                   : () {
-                    if (isDownloaded && book.formats.length == 1) {
-                      context.showSnackBar(localizations.bookAlreadyDownloaded);
-                    } else {
-                      _showDownloadOptions(context, localizations, book);
-                    }
+                    _showDownloadOptions(
+                      context,
+                      localizations,
+                      book,
+                      isDownloaded: isDownloaded,
+                    );
                   },
           tooltip:
               isDownloaded
@@ -81,9 +85,10 @@ class DownloadToDeviceWidget extends StatelessWidget {
   void _showDownloadOptions(
     BuildContext context,
     AppLocalizations localizations,
-    BookDetailsModel book,
-  ) {
-    if (book.formats.length == 1) {
+    BookDetailsModel book, {
+    required bool isDownloaded,
+  }) {
+    if (book.formats.length == 1 && !isDownloaded) {
       _downloadBook(
         context,
         localizations,
@@ -93,34 +98,71 @@ class DownloadToDeviceWidget extends StatelessWidget {
       return;
     }
 
-    final downloadedFormats = context
-        .read<BookDetailsBloc>()
-        .downloadManager
-        .downloadedFormats(book.uuid);
+    final bloc = context.read<BookDetailsBloc>();
+    // The key the download was registered under.
+    final uuid = bloc.state.bookViewModel?.uuid ?? book.uuid;
+    final downloadedFormats = bloc.downloadManager.downloadedFormats(uuid);
 
     showAppOptionsSheet(
       context,
-      title: localizations.downlaodFomat,
+      title:
+          book.formats.length == 1
+              ? localizations.bookAlreadyDownloaded
+              : localizations.downlaodFomat,
       options: [
-        for (final format in book.formats)
+        if (book.formats.length > 1)
+          for (final format in book.formats)
+            AppSheetOption(
+              icon: _formatIcon(format),
+              title: format.toUpperCase(),
+              subtitle:
+                  downloadedFormats.contains(format.toLowerCase())
+                      ? localizations.bookAlreadyDownloaded
+                      : null,
+              trailing:
+                  downloadedFormats.contains(format.toLowerCase())
+                      ? Icon(
+                        Icons.check_circle_rounded,
+                        color: Theme.of(context).colorScheme.primary,
+                      )
+                      : null,
+              onTap: () => _downloadBook(context, localizations, book, format),
+            ),
+        if (isDownloaded)
           AppSheetOption(
-            icon: _formatIcon(format),
-            title: format.toUpperCase(),
-            subtitle:
-                downloadedFormats.contains(format.toLowerCase())
-                    ? localizations.bookAlreadyDownloaded
-                    : null,
-            trailing:
-                downloadedFormats.contains(format.toLowerCase())
-                    ? Icon(
-                      Icons.check_circle_rounded,
-                      color: Theme.of(context).colorScheme.primary,
-                    )
-                    : null,
-            onTap: () => _downloadBook(context, localizations, book, format),
+            icon: Icons.delete_outline_rounded,
+            title: localizations.removeFromDevice,
+            isDestructive: true,
+            onTap: () => _removeDownload(context, localizations, book, uuid),
           ),
       ],
     );
+  }
+
+  Future<void> _removeDownload(
+    BuildContext context,
+    AppLocalizations localizations,
+    BookDetailsModel book,
+    String uuid,
+  ) async {
+    final confirmed = await showRemoveFromDeviceDialog(context, book.title);
+    if (!confirmed || !context.mounted) return;
+
+    final bloc = context.read<BookDetailsBloc>();
+    try {
+      await GetIt.instance<LocalCopyService>().remove(uuid);
+      if (!bloc.isClosed) bloc.add(const DownloadRemoved());
+      if (context.mounted) {
+        context.showSnackBar(localizations.deletedBooksRemoved(1));
+      }
+    } catch (_) {
+      if (context.mounted) {
+        context.showSnackBar(
+          localizations.removeFromDeviceFailed,
+          isError: true,
+        );
+      }
+    }
   }
 
   IconData _formatIcon(String format) {

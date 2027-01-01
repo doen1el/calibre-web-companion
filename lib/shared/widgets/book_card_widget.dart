@@ -1,8 +1,10 @@
 import 'package:calibre_web_companion/shared/widgets/book_cover_widget.dart';
+import 'package:calibre_web_companion/shared/widgets/downloaded_badge.dart';
 import 'package:flutter/material.dart';
 
 class BookCard extends StatelessWidget {
   final String bookId;
+  final String? uuid;
   final String title;
   final String authors;
   final VoidCallback? onTap;
@@ -15,6 +17,7 @@ class BookCard extends StatelessWidget {
   const BookCard({
     super.key,
     required this.bookId,
+    this.uuid,
     required this.title,
     required this.authors,
     this.onTap,
@@ -24,6 +27,9 @@ class BookCard extends StatelessWidget {
     this.topLeftBadge,
     this.showDetails = true,
   });
+
+  int get _numericId =>
+      int.tryParse(bookId) ?? int.tryParse(bookId.split('/').last) ?? 0;
 
   @override
   Widget build(BuildContext context) {
@@ -37,35 +43,39 @@ class BookCard extends StatelessWidget {
         children: [
           Positioned.fill(
             child: BookCoverWidget(
-              bookId:
-                  int.tryParse(bookId) ??
-                  int.tryParse(bookId.split('/').last) ??
-                  0,
+              bookId: _numericId,
               coverUrl: coverUrl,
               fit: BoxFit.cover,
               alignment: Alignment.topCenter,
             ),
           ),
 
-          if (readStatus)
-            Positioned(
-              top: 6,
-              right: 6,
-              child: Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.surface.withValues(alpha: 0.8),
-                ),
-                padding: const EdgeInsets.all(0.5),
-                child: Icon(
-                  Icons.check_circle,
-                  size: 25,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
+          Positioned(
+            top: 6,
+            right: 6,
+            child: Column(
+              spacing: 4,
+              children: [
+                if (readStatus)
+                  Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.surface.withValues(alpha: 0.8),
+                    ),
+                    padding: const EdgeInsets.all(0.5),
+                    child: Icon(
+                      Icons.check_circle,
+                      size: 25,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                if (uuid != null)
+                  DownloadedBadge(uuid: uuid!, bookId: _numericId),
+              ],
             ),
+          ),
 
           if (topLeftBadge != null)
             Positioned(
